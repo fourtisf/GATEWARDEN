@@ -286,6 +286,8 @@ Keep these hooks: they power balance testing. DevTools are disabled in packaged 
 
 **Recruit cards in the hero-card style (owner request):** shop offer cards (`.rcard.rc2`) now show portrait, name, a coloured title, three stat bars (`unitBars`: HP, DMG as attack ÷ cooldown, RNG) and one skill line with an icon, taken from `UINFO[type]` = [title, icon, skill]; "YOU OWN n" or "BUY → MERGES INTO ★★" sits above the price. The old "HP 150 · ATK 10" line and paragraph are gone; the full description is in the tooltip. A new unit type needs a `UINFO` entry (it falls back to role and description).
 
+**Unit prices and stats made "worth it" (owner request):** value per gold was listed for every unit (effective health = hp ÷ (1 − armor), damage per second = atk ÷ cd × (1 + crit)) and the outliers moved. Cheaper: Mage 15, Paladin 15, Berserker 15, Frost Mage 16, War Priest 15, Dragon 55. Stronger: Mage 65 hp / 19 atk, Paladin 190 / 10, Sniper 60 / 38, Berserker 105 / 12, Frost Mage 65 / 15, War Priest 85 hp and heal 14, Dragon 700 / 44. Hired heroes used to give less per gold than the basic unit of their class; now Captain 440 / 30, Ranger 200 / 34, Shade 230 / 24, Arcanist 180 / 46, Warden 560 / 26 at unchanged prices (40–44). Bot after this, Captain from Moonlit Ruins, 12 runs, buys every offer: 11–20 (median 14.5, 3 wins), the same band as before.
+
 **Balance reference** (bot, no upgrades, Moonlit Ruins): runs end around waves 11–20 and occasionally win. With Sanctum upgrades at level 4, it is mostly a win. Hellforge at near-max upgrades is about 50/50. Re-run bot sims after any number change.
 
 ## Conventions
