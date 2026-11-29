@@ -271,6 +271,8 @@ Keep these hooks: they power balance testing. DevTools are disabled in packaged 
 
 **Title menu tidy-up (owner request):** the title buttons are now `.menuBtns.tm`: CONTINUE and NEW RUN / PLAY full width, then a two-column `.tmGrid` (Hero Shop, Sanctum, Missions, Awards n/24, Settings, How to Play), a slim `.tmRow` (daily bonus when unclaimed, music, QUIT on desktop) and, in the demo, the wishlist button. The modal no longer touches the top and bottom of the stage (margins about 70–110 px). "ACHIEVEMENTS" is labelled "AWARDS" on this button only; the screen itself is unchanged.
 
+**Layout pass at the owner's window size (1920×880):** the Achievements screen filled the whole height and its BACK button sat under a toast; it now uses four columns with tighter rows (margins about 80 px). Toasts moved from bottom centre to top centre (`#toasts` top 104 px) so they never cover a menu's bottom buttons. Banners are hidden while any overlay is open (`#stage.ovOpen #banner`), which removes the big "THE GATE HAS FALLEN" text showing behind the result dialog. Hero select has smaller portraits and land cards (margins about 22 px, was 11). Title, Sanctum, Missions, Hero Shop, Settings, Pause, shop and result screens were checked and left as they are.
+
 **Balance reference** (bot, no upgrades, Moonlit Ruins): runs end around waves 11–20 and occasionally win. With Sanctum upgrades at level 4, it is mostly a win. Hellforge at near-max upgrades is about 50/50. Re-run bot sims after any number change.
 
 ## Conventions
