@@ -884,7 +884,7 @@ function setLang(k,then){if(!LANGS[k]||!LANG_DIR)k='en';P.settings.lang=k;docume
   if(k==='en'){if(!LMISS)LD=null;done();return;}
   const g='GW_LANG_'+k;if(window[g]){LD=window[g];LIDX();done();return;}
   const sc=document.createElement('script');sc.src=LANG_DIR+k+'.js';sc.onload=()=>{LD=window[g]||null;LIDX();done();};sc.onerror=()=>{LD=null;P.settings.lang='en';done();};document.head.appendChild(sc);}
-function initLang(){const st=document.getElementById('stage');if(!st)return;new MutationObserver(()=>{if(LD)LKICK();}).observe(st,{childList:true,subtree:true,characterData:true});
+function initLang(){const st=document.getElementById('stage');if(!st)return;new MutationObserver(rs=>{if(!LD)return;const done=new Set();for(const r of rs){if(r.type==='characterData'){const t=r.target.parentNode;if(t&&!done.has(t)){done.add(t);LDOM(t);}}else{if(r.addedNodes.length&&!done.has(r.target)){done.add(r.target);LDOM(r.target);}}}}).observe(st,{childList:true,subtree:true,characterData:true});
   let k=P.settings.lang;if(!k){const nv=(navigator.language||'en').slice(0,2).toLowerCase();k=LANGS[nv]&&LANG_DIR?nv:'en';}
   if(LMISS){LKICK();return;}setLang(k);}
 const mLevel = k => {const x=P.hxp[k]||0;let l=1;for(let i=1;i<MASTERY_XP.length;i++)if(x>=MASTERY_XP[i])l=i+1;return l;};
