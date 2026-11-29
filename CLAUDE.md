@@ -299,6 +299,8 @@ Keep these hooks: they power balance testing. DevTools are disabled in packaged 
 
 **Readable road buttons (owner: "the font hurts my eyes"):** the wave / road buttons in the shop (`.routeBtn`) and every `.contInfo` sub-label now use Outfit instead of the Silkscreen pixel font: 17 px bold for the label, 13.5 px for the line under it, with a dark text shadow on the pink button. Silkscreen stays for titles and short tags. If the owner complains about small pixel text elsewhere, switch that element to Outfit the same way rather than enlarging Silkscreen.
 
+**Free guards come back every wave (owner asked what happens when they fall):** the four free guards carry `t.free`. `freeGuards()` now runs at the start of every wave (`startWave`): for each kind in `FREE_KINDS` (cannon, wall, arrow, frost) with no living free guard it posts a new level-1 one on an empty post and a toast says how many were rebuilt. Bought guards are untouched and still have to be re-bought. Runs saved before this flag existed get their unpaid guards marked free on the next wave. Bot, Captain from Moonlit Ruins, 8 runs: 12–20 (median 14.5, 2 wins), inside the usual band.
+
 **Balance reference** (bot, no upgrades, Moonlit Ruins): runs end around waves 11–20 and occasionally win. With Sanctum upgrades at level 4, it is mostly a win. Hellforge at near-max upgrades is about 50/50. Re-run bot sims after any number change.
 
 ## Conventions
