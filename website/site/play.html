@@ -506,6 +506,11 @@ html.portrait body::after{content:"↻  Turn your phone sideways to play";positi
 .touch .mbtn{min-height:46px}
 .touch .tog{min-width:54px;min-height:30px}
 html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lang=zh] .lvTitle{letter-spacing:1px}
+.langRow{flex-direction:column;align-items:stretch!important;gap:10px}
+.langPick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lgb{pointer-events:auto;cursor:pointer;padding:11px 6px;border-radius:11px;border:1.5px solid var(--line2);background:rgba(255,255,255,.05);color:#dfe3ff;font:700 15px 'Outfit',system-ui,sans-serif;white-space:nowrap}
+.lgb:hover{border-color:var(--teal);color:#fff}
+.lgb.on{background:linear-gradient(135deg,#5ff7da,#27c9d8);border-color:transparent;color:#052028}
 </style>
 </head>
 <body>
@@ -3672,7 +3677,7 @@ function showSettings(from){
   overlay(`<div class="modal" style="width:640px"><h2>SETTINGS</h2>
   ${slider('master','Master volume')}${slider('music','Music')}${slider('sfx','Sound effects')}
   ${tog('shake','Screen shake')}${tog('numbers','Damage numbers')}
-  ${LANG_DIR?`<div class="setRow"><label>Language</label><button class="btn mbtn ghost small" data-act="lang" style="min-width:210px">🌐 ${LANGS[P.settings.lang||'en']} ▸</button></div>`:''}
+  ${LANG_DIR?`<div class="setRow langRow"><label>🌐 Language</label><div class="langPick">${Object.keys(LANGS).map(k=>`<button class="lgb ${(P.settings.lang||'en')===k?'on':''}" data-act="lang" data-arg="${k}">${LANGS[k]}</button>`).join('')}</div></div>`:''}
   <div class="setRow"><label>Fullscreen${NATIVE?' (F11)':''}</label><button class="tog ${NATIVE?(P.settings.fullscreen?'on':''):(document.fullscreenElement?'on':'')}" data-act="fullscreen"></button></div>
   ${SETFROM==='main'&&DEV?`<div class="setRow"><label>Test mode: unlock all heroes &amp; maps</label><button class="btn mbtn ghost small" data-act="unlockAll" ${HERO_ORDER.every(k=>P.heroes[k])&&MAP_ORDER.every(k=>P.maps[k])?'disabled':''}>${HERO_ORDER.every(k=>P.heroes[k])&&MAP_ORDER.every(k=>P.maps[k])?'UNLOCKED':'UNLOCK ALL'}</button></div>`:''}
   ${SETFROM==='main'?`<div class="setRow"><label>Erase all progress</label><button class="btn mbtn ghost small" data-act="resetSave" style="${RESETARM?'background:#ff5fa2;color:#fff':''}">${RESETARM?'CLICK AGAIN TO ERASE':'RESET SAVE'}</button></div>`:''}
@@ -3811,7 +3816,7 @@ function doAct(a,arg){
   else if(a==='settingsP')showSettings('pause');
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();
-  else if(a==='lang'){const ks=Object.keys(LANGS),k=ks[(ks.indexOf(P.settings.lang||'en')+1)%ks.length];setLang(k,()=>{saveP();if(MENU==='settings')showSettings();});}
+  else if(a==='lang'){const k=LANGS[arg]?arg:'en';setLang(k,()=>{saveP();if(MENU==='settings')showSettings();});}
   else if(a==='resetSave'){if(!RESETARM){RESETARM=true;showSettings();return;}try{localStorage.removeItem(SAVE_KEY);}catch(e){}if(NATIVE)try{NATIVE.writeSave('');}catch(e){}P=loadP();RESETARM=false;applySettings();toast('Save erased','bad');showTitle();}
   else if(a==='how'){HOWPG=0;overlay(howHTML('back'));MENU='how';}
   else if(a==='howp')overlay(howHTML('pauseMenu'));
