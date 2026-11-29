@@ -389,6 +389,7 @@ button{font-family:inherit}
 #toasts{bottom:auto!important;top:140px!important}
 .card.evOff{opacity:.45;filter:grayscale(.7)}
 .hcard img{width:72px;height:72px}.hcard .hd{min-height:34px}.hcard .ht{margin-bottom:5px}.mcard{min-height:46px;padding:5px 12px}
+.howto{grid-template-columns:1fr 1fr;gap:9px 22px}.howto div{font-size:13.5px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -3389,7 +3390,7 @@ function howHTML(back){
     ['From wave 2 you can also <b>build anywhere</b> with <b>1 · 2 · 3</b>: an Arrow Tower, a Frost Pylon or a Spike Trap appears where your hero stands (these are separate from the Gate guards). Stand on one and press again to upgrade or repair it. Enemies attack your defenses and can destroy them. After every wave you <b>choose the road</b>: a safe land, or a dangerous one with better rewards.'],
     ['Boss every 5 waves. Survive 20 waves and slay the <b>DEMON LORD</b>. Every run earns <b>Soul Shards</b>, hero <b>Mastery</b> (skins & bonuses) and progress on <b>Bounties</b>. Win a map to unlock <b>Ascension</b>; try the <b>Daily Challenge</b> every day.'],
   ];
-  return `<div class="modal" style="width:860px"><h2>HOW TO PLAY</h2><div class="howto">${rows.map((r,i)=>`<div><span class="n">${i+1}</span><span>${r[0]}</span></div>`).join('')}</div><div class="mbtns"><button class="btn mbtn primary" data-act="${back}">${back==='pauseMenu'?'BACK':'GOT IT'}</button></div></div>`;
+  return `<div class="modal" style="width:1240px"><h2>HOW TO PLAY</h2><div class="howto">${rows.map((r,i)=>`<div><span class="n">${i+1}</span><span>${r[0]}</span></div>`).join('')}</div><div class="mbtns"><button class="btn mbtn primary" data-act="${back}">${back==='pauseMenu'?'BACK':'GOT IT'}</button></div></div>`;
 }
 function pauseHTML(){
   MENU='pause';return `<div class="modal" style="width:520px"><h2>PAUSED</h2><p>${HEROES[S.hero].name} · ${MAPS[S.map].name} · Wave ${S.wave} · Level ${S.level}</p><div class="menuBtns"><button class="btn mbtn primary" data-act="resume">RESUME</button><button class="btn mbtn ghost" data-act="settingsP">SETTINGS</button><button class="btn mbtn ghost" data-act="howp">HOW TO PLAY</button><button class="btn mbtn ghost" data-act="again">RESTART RUN</button><button class="btn mbtn ghost" data-act="title">SAVE &amp; QUIT TO MENU</button></div><p style="font-size:12px;margin-top:14px">Your run is saved at the start of every shop. Continue it from the main menu.</p></div>`;
