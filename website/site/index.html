@@ -406,6 +406,8 @@ button{font-family:inherit}
 .card.evOff{opacity:.45;filter:grayscale(.7)}
 .hcard img{width:72px;height:72px}.hcard .hd{min-height:34px}.hcard .ht{margin-bottom:5px}.mcard{min-height:46px;padding:5px 12px}
 .howto{grid-template-columns:1fr 1fr;gap:9px 22px}.howto div{font-size:13.5px;line-height:1.4}
+.gcard{padding:4px 8px 4px 4px}.gcard img{width:52px;height:52px}.sec span{white-space:nowrap}.tbtn:disabled,.gcard:disabled{opacity:.6}.rcard.cant{opacity:.8}
+#stage.ovOpen #toasts{top:6px!important}
 </style>
 </head>
 <body>
@@ -793,7 +795,7 @@ const coreMax = () => Math.round((350*(1+0.25*cl('fort'))+(has('gate')?150:0)+40
 const TRAIN={atk:{icon:'🗡️',name:'Weapon Drill',d:'+8% hero damage',base:25,g:1.35},hp:{icon:'💪',name:'Endurance',d:'+15 hero max HP',base:20,g:1.33},gate:{icon:'🧱',name:'Masonry',d:'+40 Gate max HP',base:30,g:1.38}};
 const trainCost = k => Math.round(TRAIN[k].base*Math.pow(TRAIN[k].g,S.train[k]));
 function unitCost(t){let c=UNIT[t].cost*(1+0.06*S.wave);if(has('discount'))c*=0.8;if(S.asc>=6)c*=1.2;if(modOn('golden'))c*=1.5;return Math.round(c);}
-const sellValue = u => Math.floor(UNIT[u.type].cost*0.5*[1,3,9][u.star-1]);
+const sellValue = u => u.paid!==undefined?u.paid:Math.floor(UNIT[u.type].cost*0.5*[1,3,9][u.star-1]);
 const repairCost = () => 12+3*S.wave;
 const EARLY_A=1.5,EARLY_B=0.3;
 const DIFFS={easy:{name:'EASY',col:'#3ef2d0',d:'Fewer and weaker enemies · the Gate survives two killing blows · Shards ×0.8',hp:0.85,sh:0.8,ls:2},normal:{name:'NORMAL',col:'#cfd4ff',d:'Gentle first waves · the Gate survives one killing blow',hp:1,sh:1,ls:1},hard:{name:'HARD',col:'#ff5fa2',d:'Full hordes from wave 1 · tougher enemies · no second chance · Shards ×1.25',hp:1.1,sh:1.25,ls:0}},DIFF_KEYS=['easy','normal','hard'];
@@ -2468,7 +2470,7 @@ function timg(k){if(TIMG[k])return TIMG[k];const cv=document.createElement('canv
 function guardCost(k,up){const n=(S.guardN&&S.guardN[k])||0;return Math.round(TOWERS[k].cost*1.2*(up?0.9*up:1+GUARD_STEP*n)*(1+GUARD_WAVE*S.wave));}
 function guardInfo(k){const G=(S.towers||[]).filter(t=>t.guard);if(G.length<GUARD_SLOTS)return {c:guardCost(k),up:null};const m=G.filter(t=>t.k===k&&t.lv<3).sort((a,b)=>a.lv-b.lv)[0];return m?{c:guardCost(k,m.lv+1),up:m}:null;}
 function guardRange(k,lv){return k==='cannon'?330+30*lv:k==='arrow'?300+40*lv:k==='frost'?210+30*lv:250+25*lv;}
-function guardRefund(t){return Math.round(TOWERS[t.k].cost*0.4*t.lv);}
+function guardRefund(t){return t.paid!==undefined?t.paid:0;}
 function sellGuard(slot){if(!shopOpen())return;const t=(S.towers||[]).find(x=>x.guard&&x.slot===+slot);if(!t)return;const g=guardRefund(t);S.towers=S.towers.filter(x=>x!==t);S.gold+=g;AU.coin();toast(`Sold ${GUARD_NAME[t.k]} for ${g} gold`);renderTowerBar();renderShop();}
 const KEEPER={cannon:{spr:'berserker',name:'Gun Captain',rng:0},arrow:{spr:'paladin',name:'Tower Knight',rng:0},frost:{spr:'frostmage',name:'Ice Warden',rng:1},wall:{spr:'knight',name:'Shieldbearer',rng:0}},KEEP_R=150;
 function postGuard(k,i){const gp=guardPos(i),t={k,lv:1,guard:1,slot:i,x:gp.x,y:gp.y,cd:0.5};t.maxHp=towerHp(k,1);t.hp=t.maxHp;(S.towers=S.towers||[]).push(t);return t;}
@@ -2482,8 +2484,8 @@ function drawKeepers(c){for(const t of S.towers||[]){const kp=t.kp,K=KEEPER[t.k]
     c.fillStyle='rgba(4,8,24,.45)';ell(c,kp.x,kp.y+2,18,7);c.fill();c.strokeStyle='rgba(255,209,102,.7)';c.lineWidth=2;ell(c,kp.x,kp.y+2,20,8);c.stroke();c.save();c.translate(kp.x+kp.at*kp.f*3,kp.y);c.scale(k*kp.f,k);c.drawImage(img,-sp.ox,-sp.oy);c.restore();}}
 function buyGuard(k){if(!shopOpen()||!GUARD_KEYS.includes(k))return;const g=guardInfo(k);if(!g){toast('No free guard post — all are at max level or taken','bad');AU.err();return;}
   if(S.gold<g.c){toast('Not enough gold','bad');AU.err();return;}S.gold-=g.c;S.towers=S.towers||[];
-  if(g.up){g.up.lv++;g.up.showR=5;g.up.maxHp=towerHp(k,g.up.lv);g.up.hp=g.up.maxHp;castFX(g.up.x,g.up.y,'#3ef2d0',false);toast(`${TOWERS[k].name} upgraded to level ${g.up.lv}`,'good');}
-  else{const used=new Set(S.towers.filter(t=>t.guard).map(t=>t.slot));let i=0;for(const o of [0,4,2,6,1,5,3,7])if(!used.has(o)){i=o;break;}const gp=guardPos(i),t={k,lv:1,guard:1,slot:i,x:gp.x,y:gp.y,cd:0.5};t.maxHp=towerHp(k,1);t.hp=t.maxHp;t.showR=5;S.towers.push(t);S.guardN=S.guardN||{};S.guardN[k]=(S.guardN[k]||0)+1;if(S.towers.filter(x=>x.guard).length>=GUARD_SLOTS)unlockAch('guards8');castFX(t.x,t.y,'#ffd166',false);toast(`${TOWERS[k].name} now guards the Gate`,'good');}
+  if(g.up){g.up.lv++;g.up.paid=(g.up.paid||0)+g.c;g.up.showR=5;g.up.maxHp=towerHp(k,g.up.lv);g.up.hp=g.up.maxHp;castFX(g.up.x,g.up.y,'#3ef2d0',false);toast(`${TOWERS[k].name} upgraded to level ${g.up.lv}`,'good');}
+  else{const used=new Set(S.towers.filter(t=>t.guard).map(t=>t.slot));let i=0;for(const o of [0,4,2,6,1,5,3,7])if(!used.has(o)){i=o;break;}const gp=guardPos(i),t={k,lv:1,guard:1,slot:i,x:gp.x,y:gp.y,cd:0.5};t.maxHp=towerHp(k,1);t.hp=t.maxHp;t.showR=5;t.paid=g.c;S.towers.push(t);S.guardN=S.guardN||{};S.guardN[k]=(S.guardN[k]||0)+1;if(S.towers.filter(x=>x.guard).length>=GUARD_SLOTS)unlockAch('guards8');castFX(t.x,t.y,'#ffd166',false);toast(`${TOWERS[k].name} now guards the Gate`,'good');}
   AU.buy();renderTowerBar();renderShop();}
 function buildTower(k){const hr=F.hero;if(S.phase!=='battle'||!hr||!hr.alive||S.paused||S.modal)return;if(S.wave<2){toast('Defenses unlock in wave 2','bad');return;}S.towers=S.towers||[];
   const near=S.towers.find(t=>t.k===k&&!t.guard&&Math.hypot(t.x-hr.x,t.y-hr.y)<70);
@@ -2929,13 +2931,13 @@ function render(){
 
 
 /* ================= army ================= */
-function summon(type,star){const u={uid:S.uid++,type,star,nm:UNIT[type].hero?'':unitName()};S.army.push(u);S.lastNew=u.uid;mergeAll();}
+function summon(type,star,paid){const u={uid:S.uid++,type,star,nm:UNIT[type].hero?'':unitName()};if(paid!==undefined)u.paid=paid;S.army.push(u);S.lastNew=u.uid;mergeAll();}
 function mergeAll(){
   let changed=true;
   while(changed){changed=false;
     for(const t of ORDER){for(let s=1;s<=2;s++){
       const grp=S.army.filter(u=>u.type===t&&u.star===s);
-      if(grp.length>=3){const take=grp.slice(0,3),idx=S.army.indexOf(take[0]);const nu={uid:S.uid++,type:t,star:s+1,nm:take[0].nm||unitName()};
+      if(grp.length>=3){const take=grp.slice(0,3),idx=S.army.indexOf(take[0]);const nu={uid:S.uid++,type:t,star:s+1,nm:take[0].nm||unitName(),paid:take.reduce((a,x)=>a+sellValue(x),0)};
         S.army=S.army.filter(u=>!take.includes(u));S.army.splice(Math.min(idx,S.army.length),0,nu);S.lastNew=nu.uid;changed=true;S.stats.bestStar=Math.max(S.stats.bestStar,s+1);toast(`${UNIT[t].name} merged to ${'★'.repeat(s+1)}`,'good');AU.merge();if(s+1===3)unlockAch('star3');}
     }}
   }
@@ -2955,7 +2957,7 @@ function buyOffer(i){
   const c=unitCost(o.t);
   if(S.gold<c){toast('Not enough gold','bad');AU.err();return;}
   if(!canRecruit(o.t)){toast('Army full — sell a unit, or buy a 3rd copy to merge','bad');AU.err();return;}
-  S.gold-=c;o.sold=true;S.stats.recruits++;summon(o.t,1);if(U.hero&&S.army.filter(u=>UNIT[u.type].hero).length>=3)unlockAch('hire3');
+  S.gold-=c;o.sold=true;S.stats.recruits++;summon(o.t,1,c);if(U.hero&&S.army.filter(u=>UNIT[u.type].hero).length>=3)unlockAch('hire3');
   syncField(S.phase==='shop');AU.buy();renderShop();
 }
 function sellUnit(uid){
@@ -3185,7 +3187,7 @@ const EVENTS=[
   {n:'Offer blood',l:'GATE −30% HEALTH',d:'Your hero deals +16% damage for the rest of the run.',can:()=>S.core.hp>S.core.max*0.4,f:()=>{S.core.hp-=S.core.max*0.3;S.train.atk+=2;HSC=null;toast('The altar accepts. +16% hero damage','good');}},
   {n:'Leave it alone',l:'NO CHANGE',d:'Some doors are better left shut.',f:()=>{}}]},
  {id:'deserter',icon:'🏳️',name:'A Deserter',txt:'A soldier from a fallen fort begs to join you, or to buy passage.',o:[
-  {n:'Take them in',l:'FREE RECRUIT',d:'A random soldier joins your army.',can:()=>S.army.length<S.armyMax,f:()=>{const k=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest'][Math.floor(Math.random()*10)];summon(k,1);syncField(true);toast(`${UNIT[k].name} joined your army`,'good');}},
+  {n:'Take them in',l:'FREE RECRUIT',d:'A random soldier joins your army.',can:()=>S.army.length<S.armyMax,f:()=>{const k=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest'][Math.floor(Math.random()*10)];summon(k,1,0);syncField(true);toast(`${UNIT[k].name} joined your army`,'good');}},
   {n:'Take their gold',l:'+35 GOLD',d:'They pay and walk on.',f:()=>{S.gold+=35;}}]},
  {id:'engineer',icon:'🛠️',name:'Old Engineer',txt:'A grey-haired builder looks over your defenses and tuts.',o:[
   {n:'Upgrade a guard',l:'+1 LEVEL',d:'One random guard below level 3 is upgraded.',can:()=>(S.towers||[]).some(t=>t.guard&&t.lv<3),f:()=>{const L=S.towers.filter(t=>t.guard&&t.lv<3),t=L[Math.floor(Math.random()*L.length)];t.lv++;t.maxHp=towerHp(t.k,t.lv);t.hp=t.maxHp;toast(`${GUARD_NAME[t.k]} upgraded to level ${t.lv}`,'good');}},
@@ -3242,7 +3244,7 @@ function renderShop(){
   <div class="shopGrid"><div><div class="sec">RECRUIT <span>· 3 of a kind merge into ★★ · slot 5 = hero for hire</span></div><div class="offers">${offers}</div>
   <div class="shopRow"><button class="sbtn" data-act="reroll" ${S.gold>=S.reroll?'':'disabled'}>REROLL · ${ICON_COIN}${S.reroll}</button><button class="sbtn" data-act="repair" ${S.core.hp<S.core.max&&S.gold>=repairCost()?'':'disabled'}>REPAIR GATE +35% · ${ICON_COIN}${repairCost()}</button></div>
   <div class="sec" style="margin-top:16px">TRAINING <span>· permanent for this run, no limit</span></div><div class="trainRow">${Object.entries(TRAIN).map(([k,t])=>`<button class="tbtn" data-act="train" data-arg="${k}" ${S.gold>=trainCost(k)?'':'disabled'}><span class="ti">${t.icon}</span><span class="tt"><b>${t.name}</b> <i>LV ${S.train[k]}</i><br><small>${t.d}</small></span><span class="tc">${ICON_COIN}${trainCost(k)}</span></button>`).join('')}</div>
-  <div class="sec" style="margin-top:12px">GATE GUARDS <span>· each has a keeper and a healing ring · ${(S.towers||[]).filter(t=>t.guard).length}/${GUARD_SLOTS} posts</span></div><div class="guardRow">${GUARD_KEYS.map(k=>{const g=guardInfo(k),T=TOWERS[k];return `<button class="gcard" data-act="guard" data-arg="${k}" data-tip="${esc(T.d+'\nRange '+guardRange(k,g&&g.up?g.up.lv+1:1)+(g&&g.up?'\nAll posts are taken: this upgrades one to level '+(g.up.lv+1)+'.':'\nIts range ring shows for a few seconds after you buy it.'))}" ${g&&S.gold>=g.c?'':'disabled'}><img src="${timg(k)}"><span class="gn">${GUARD_NAME[k]}<i>${g?(g.up?'UPGRADE':'NEW'):'MAX'}</i></span><span class="tc">${g?ICON_COIN+g.c:'—'}</span></button>`;}).join('')}</div>${(S.towers||[]).some(t=>t.guard)?`<div class="gList"><span>POSTED</span>${S.towers.filter(t=>t.guard).sort((a,b)=>a.slot-b.slot).map(t=>`<button class="gchip" data-act="gsell" data-arg="${t.slot}" data-tip="${esc(GUARD_NAME[t.k]+' · level '+t.lv+' · '+Math.round(100*(t.hp===undefined?1:t.hp/t.maxHp))+'% health\nClick to sell for '+guardRefund(t)+' gold and free the post.')}"><img src="${timg(t.k)}"><b>${t.lv}</b><i>×</i></button>`).join('')}</div>`:''}</div>
+  <div class="sec" style="margin-top:12px">GATE GUARDS <span>· keeper + healing ring · ${(S.towers||[]).filter(t=>t.guard).length}/${GUARD_SLOTS} posts</span></div><div class="guardRow">${GUARD_KEYS.map(k=>{const g=guardInfo(k),T=TOWERS[k];return `<button class="gcard" data-act="guard" data-arg="${k}" data-tip="${esc(T.d+'\nRange '+guardRange(k,g&&g.up?g.up.lv+1:1)+(g&&g.up?'\nAll posts are taken: this upgrades one to level '+(g.up.lv+1)+'.':'\nIts range ring shows for a few seconds after you buy it.'))}" ${g&&S.gold>=g.c?'':'disabled'}><img src="${timg(k)}"><span class="gn">${GUARD_NAME[k]}<i>${g?(g.up?'UPGRADE':'NEW'):'MAX'}</i></span><span class="tc">${g?ICON_COIN+g.c:'—'}</span></button>`;}).join('')}</div>${(S.towers||[]).some(t=>t.guard)?`<div class="gList"><span>POSTED</span>${S.towers.filter(t=>t.guard).sort((a,b)=>a.slot-b.slot).map(t=>`<button class="gchip" data-act="gsell" data-arg="${t.slot}" data-tip="${esc(GUARD_NAME[t.k]+' · level '+t.lv+' · '+Math.round(100*(t.hp===undefined?1:t.hp/t.maxHp))+'% health\n'+(guardRefund(t)?'Click to sell for '+guardRefund(t)+' gold (the price you paid) and free the post.':'A free guard: click to dismiss it and free the post.'))}"><img src="${timg(t.k)}"><b>${t.lv}</b><i>×</i></button>`).join('')}</div>`:''}</div>
   <div><div class="sec">YOUR ARMY <span>· ${S.army.length}/${S.armyMax}</span></div><div class="armyMini">${army}</div><div class="sec" style="margin-top:18px">SYNERGIES <span>· recruit 2 or 4 of a class</span></div><div class="syns">${syn}</div><div class="sec" style="margin-top:18px">THIS RUN</div><div class="statLine" style="margin-top:0"><span class="chip">GATE <b>${Math.ceil(S.core.hp)}/${S.core.max}</b></span><span class="chip">${H.name.toUpperCase()} DMG <b>${Math.round(hs().atk)}</b></span><span class="chip">HP <b>${Math.round(hs().maxHp)}</b></span><span class="chip">CARDS <b>${Object.values(S.cards).reduce((a,b)=>a+b,0)}</b></span><span class="chip">RELICS <b>${S.relics.length}</b></span>${ev}</div></div></div>
   ${FS?'<div class="mbtns"><button class="btn mbtn primary" data-act="fshop">BACK TO BATTLE ▶<span class="contInfo">B · ESC</span></button></div>':`${S.routeOpts&&!P.tips.route?'<p style="text-align:center;margin-top:16px;color:#b8fff0;font-size:14px"><b>NEW — choose your road.</b> Take the safe land, or a dangerous one for more gold and a chance at a chest.</p>':''}<div class="mbtns"${S.routeOpts&&!P.tips.route?' style="margin-top:8px;padding-top:10px"':''}><button class="btn mbtn ghost" data-act="pauseMenu">MENU</button>${(S.routeOpts||[{k:sceneAt(next)}]).map((o,i)=>{const bz=(next===5||next===10||next===15)?LAND_BOSS[o.k]:nb;return `<button class="btn mbtn ${o.danger?'pink':'primary'} routeBtn" data-act="next" data-arg="${i}">${bz?'BOSS: '+ED[bz].name.toUpperCase():'WAVE '+next} · ${MAPS[o.k].name.toUpperCase()} ▶<span class="contInfo">${o.danger?'DANGEROUS ROAD — enemies +35% HP, +15% damage · +40% gold · 50% bonus chest':S.routeOpts?'SAFE ROAD':''}</span></button>`;}).join('')}</div>`}</div>`);
 }
