@@ -424,6 +424,16 @@ button{font-family:inherit}
 .shop .sec span,.secT span{font-weight:500;font-size:14.5px;letter-spacing:0;color:#b9bfe8;white-space:normal}
 .shop .sec i{font-style:normal;flex:none;width:24px;height:24px;border-radius:7px;background:#3ef2d0;color:#052028;display:grid;place-items:center;font-size:14px;font-weight:800;letter-spacing:0}
 .shopHead p b{color:#ffd166}
+
+/* folded HUD rows: upgrades (bottom left) and build bar (bottom right) */
+.hfold{position:relative;pointer-events:auto}
+.hsum{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;background:rgba(14,19,58,.82);border:1px solid var(--line2);font-family:'Outfit',sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.06em;color:#cfd4ff;white-space:nowrap}
+.hsum b{padding:1px 8px;border-radius:7px;background:var(--teal);color:#04161c;font-size:13px}
+.hsum:hover,.hfold.open .hsum{border-color:var(--teal);color:#fff}
+.hpop{display:none;position:absolute;left:0;bottom:100%;padding-bottom:8px;width:520px;gap:6px;flex-wrap:wrap}
+.hfold:hover .hpop,.hfold.open .hpop{display:flex}
+.hfold.right .hpop{left:auto;right:0;width:auto;flex-wrap:nowrap;align-items:center;justify-content:flex-end}
+.hfold.right .twLbl{white-space:nowrap;padding:6px 10px;border-radius:9px;background:rgba(14,19,58,.82)}
 </style>
 </head>
 <body>
@@ -2490,7 +2500,9 @@ function hitTower(t,dmg){if(t.dead)return;t.hp-=dmg;t.flash=1;t.hitT=0;if(t.hp<=
 function towersNewWave(){for(const t of S.towers||[]){if(t.guard){const gp=guardPos(t.slot%GUARD_SLOTS);t.x=gp.x;t.y=gp.y;t.kp=null;}const m=towerHp(t.k,t.lv);t.maxHp=m;t.hp=Math.min(m,(t.hp===undefined?m:t.hp)+m*0.4);}}
 function towerMax(){return Math.min(10,3+Math.floor(S.wave/3));}
 function towerCost(k,up){const n=(S.towers||[]).filter(t=>t.k===k).length;return Math.round(TOWERS[k].cost*(up?0.8*up:1+0.35*n));}
-function renderTowerBar(){const el=$('#towerBar');if(!el)return;if(S.wave<2){el.innerHTML='';return;}const n=(S.towers||[]).filter(t=>!t.guard).length;el.innerHTML=`<div class="twLbl">DEFENSES ${n}/${towerMax()}</div>`+TW_KEYS.map((k,i)=>`<div class="bc tw" data-tw="${k}" data-tip="${esc(`${TOWERS[k].name} (${i+1}) — ${towerCost(k)} gold\n${TOWERS[k].d}\nBuilt where your hero stands. Stand on one and press again to upgrade or repair it. Enemies can destroy it.`)}">${TOWERS[k].icon}<span>${i+1}</span></div>`).join('');}
+const FOLD={b:0,t:0};
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('[data-fold]');if(h){FOLD[h.dataset.fold]^=1;h.parentNode.classList.toggle('open',!!FOLD[h.dataset.fold]);}});
+function renderTowerBar(){const el=$('#towerBar');if(!el)return;if(S.wave<2){el.innerHTML='';return;}const n=(S.towers||[]).filter(t=>!t.guard).length;el.innerHTML=`<div class="hfold right ${FOLD.t?'open':''}"><div class="hpop"><div class="twLbl">BUILD WHERE YOU STAND · ${n}/${towerMax()}</div>`+TW_KEYS.map((k,i)=>`<div class="bc tw" data-tw="${k}" data-tip="${esc(`${TOWERS[k].name} (${i+1}) — ${towerCost(k)} gold\n${TOWERS[k].d}\nBuilt where your hero stands. Stand on one and press again to upgrade or repair it. Enemies can destroy it.`)}">${TOWERS[k].icon}<span>${i+1}</span></div>`).join('')+`</div><div class="hsum" data-fold="t">🔨 BUILD <b>1·2·3</b></div></div>`;}
 const GUARD_KEYS=['cannon','arrow','frost','wall'],GUARD_STEP=0.45,GUARD_WAVE=0.07,GUARD_POW=0.68,GUARD_SLOTS=8,GUARD_R=268,GUARD_NAME={cannon:'Cannon',arrow:'Guard Tower',frost:'Frost Pylon',wall:'Barricade'},TIMG={};
 function guardPos(i){const a=Math.PI/8+i*Math.PI/4;return {x:CORE.x+Math.cos(a)*GUARD_R,y:CORE.y+Math.sin(a)*GUARD_R/1.3};}
 function timg(k){if(TIMG[k])return TIMG[k];const cv=document.createElement('canvas');cv.width=cv.height=144;const c=cv.getContext('2d');c.translate(72,k==='arrow'?141:k==='frost'?134:k==='wall'?128:110);const z=k==='arrow'?0.94:k==='frost'?1.42:k==='wall'?1.3:1.75;c.scale(z,z);drawTower(c,{k,lv:1,x:0,y:0,aim:-0.45,icon:1});return TIMG[k]=cv.toDataURL();}
@@ -3628,7 +3640,8 @@ function renderBuild(){
   const cards=Object.entries(S.cards).map(([id,l])=>{const ev=EVOS.find(v=>v.id===id);if(ev)return `<div class="bc relic" style="border-color:#ff7a59;box-shadow:0 0 12px -2px #ff7a59" data-tip="${esc(`EVOLUTION: ${ev.name}\n${ev.d}`)}">${ev.icon}</div>`;const cd=CARDS.find(x=>x.id===id);return `<div class="bc" data-tip="${esc(`${cd.name} — LV ${l}/${cd.max}\n${cd.d(Math.max(0,l-1))}`)}">${cd.icon}<span>${l}</span></div>`;}).join('');
   const rel=S.relics.map(id=>{const r=RELICS.find(x=>x.id===id);return `<div class="bc relic" data-tip="${esc(`${r.name}\n${r.desc}`)}">${r.icon}</div>`;}).join('');
   const pacts=(S.mods||[]).map(m=>`<div class="bc relic" style="border-color:#b48cff" data-tip="${esc(`PACT: ${DAILY_MODS[m].name}\n${DAILY_MODS[m].d}`)}">${DAILY_MODS[m].icon}</div>`).join('');
-  $('#buildRow').innerHTML=cards+rel+pacts;renderTowerBar();
+  const bn=Object.keys(S.cards).length+S.relics.length+(S.mods||[]).length;
+  $('#buildRow').innerHTML=bn?`<div class="hfold ${FOLD.b?'open':''}"><div class="hpop">${cards+rel+pacts}</div><div class="hsum" data-fold="b">🎒 MY UPGRADES <b>${bn}</b></div></div>`:'';renderTowerBar();
 }
 function renderAll(){prevGold=null;renderHUD();renderBuild();}
 
