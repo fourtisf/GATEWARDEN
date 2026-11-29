@@ -775,7 +775,7 @@ const coreMax = () => Math.round((350*(1+0.25*cl('fort'))+(has('gate')?150:0)+40
 const TRAIN={atk:{icon:'🗡️',name:'Weapon Drill',d:'+8% hero damage',base:25,g:1.35},hp:{icon:'💪',name:'Endurance',d:'+15 hero max HP',base:20,g:1.33},gate:{icon:'🧱',name:'Masonry',d:'+40 Gate max HP',base:30,g:1.38}};
 const trainCost = k => Math.round(TRAIN[k].base*Math.pow(TRAIN[k].g,S.train[k]));
 function unitCost(t){let c=UNIT[t].cost*(1+0.06*S.wave);if(has('discount'))c*=0.8;if(S.asc>=6)c*=1.2;if(modOn('golden'))c*=1.5;return Math.round(c);}
-const sellValue = u => u.paid!==undefined?u.paid:Math.floor(UNIT[u.type].cost*[1,3,9][u.star-1]);
+const sellValue = u => u.paid!==undefined?u.paid:unitCost(u.type)*[1,3,9][u.star-1];
 const repairCost = () => 12+3*S.wave;
 const EARLY_A=1.5,EARLY_B=0.3;
 const DIFFS={easy:{name:'EASY',col:'#3ef2d0',d:'Fewer and weaker enemies · the Gate survives two killing blows · Shards ×0.8',hp:0.85,sh:0.8,ls:2},normal:{name:'NORMAL',col:'#cfd4ff',d:'Gentle first waves · the Gate survives one killing blow',hp:1,sh:1,ls:1},hard:{name:'HARD',col:'#ff5fa2',d:'Full hordes from wave 1 · tougher enemies · no second chance · Shards ×1.25',hp:1.1,sh:1.25,ls:0}},DIFF_KEYS=['easy','normal','hard'];
@@ -3210,7 +3210,7 @@ function openShop(){
 let SHOPSEL=null;
 function renderShop(){
   const su=S.army.find(u=>u.uid===SHOPSEL);if(!su)SHOPSEL=null;
-  const sellBar=su?`<div class="sellBar"><img src="${IMG[su.type]}"><span><b>${su.nm?esc(su.nm)+' the ':''}${UNIT[su.type].name} ${'★'.repeat(su.star)}</b><br><small>${su.paid!==undefined?'You paid '+su.paid+' gold · sells for the same':'A starting soldier · sells for its base price'}</small></span><button class="sellGo" data-sell="${su.uid}">SELL · ${ICON_COIN}${sellValue(su)}</button><button class="sellNo" data-act="usel" data-arg="${su.uid}">KEEP</button></div>`:'';
+  const sellBar=su?`<div class="sellBar"><img src="${IMG[su.type]}"><span><b>${su.nm?esc(su.nm)+' the ':''}${UNIT[su.type].name} ${'★'.repeat(su.star)}</b><br><small>${su.paid!==undefined?'You paid '+su.paid+' gold · sells for the same':'A starting soldier · sells for the shop price'}</small></span><button class="sellGo" data-sell="${su.uid}">SELL · ${ICON_COIN}${sellValue(su)}</button><button class="sellNo" data-act="usel" data-arg="${su.uid}">KEEP</button></div>`:'';
   const FS=S.modal==='fshop',[bonus,intr]=S.lastBonus||[0,0], next=S.wave+1, nb=bossFor(next), H=HEROES[S.hero];
   const offers=S.offers.map((o,i)=>{const U=UNIT[o.t],d=UDEF[o.t],c=unitCost(o.t),own1=S.army.filter(u=>u.type===o.t&&u.star===1).length,full=!canRecruit(o.t);
     const nOwn=S.army.filter(u=>u.type===o.t).length,ro=(own1===2?'<b style="color:#ffd166">Buy → merges into ★★!</b><br>':nOwn?`<b style="color:#dfe3ff">You own ${nOwn}</b> · `:'')+U.desc;
