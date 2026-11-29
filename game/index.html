@@ -489,6 +489,7 @@ html.portrait body::after{content:"↻  Turn your phone sideways to play";positi
 .touch .card .ck,.touch .abil .key{display:none}
 .touch .mbtn{min-height:46px}
 .touch .tog{min-width:54px;min-height:30px}
+html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lang=zh] .lvTitle{letter-spacing:1px}
 </style>
 </head>
 <body>
@@ -852,6 +853,32 @@ function defaultP(){return {beast:{},tame:{},shards:0,best:{},perm:{might:0,vigo
 function readRaw(){if(NATIVE){try{return NATIVE.loadSave()||null;}catch(e){return null;}}try{return localStorage.getItem(SAVE_KEY);}catch(e){return null;}}
 function loadP(){const d=defaultP();try{const s=JSON.parse(readRaw()||'null');if(s){for(const k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&s[k]&&typeof s[k]==='object')d[k]=Object.assign(d[k],s[k]);else d[k]=s[k];}}}catch(e){}return d;}
 let P=loadP();
+/* ---- languages: text is written in English in the code and translated when it reaches the screen.
+   Dictionaries live in lang/<code>.js (window.GW_LANG_<code> = {english: translation}); numbers are
+   replaced by # in keys ("WAVE # / #"). Anything without an entry stays English. ---- */
+const LANG_DIR='lang/';
+const LANGS={en:'English',id:'Bahasa Indonesia',es:'Español',zh:'简体中文'};
+let LD=null,LMISS=/[?&]langrec\b/.test(location.search)?new Set():null;if(LMISS){LD={};window.__LMISS=LMISS;}
+const LC=new Map(),LNUM=/\d+(?:[.,]\d+)?/g;
+function L1(t){let r=LD[t];if(r!=null)return r;const nums=t.match(LNUM);if(nums){const tpl=LD[t.replace(LNUM,'#')];if(tpl!=null){let i=0;return tpl.replace(/#/g,()=>nums[i++]||'');}}return null;}
+function L(s){if(!LD||typeof s!=='string')return s;let c=LC.get(s);if(c!==undefined)return c;let out=s;
+  if(s.indexOf('\n')>=0&&s.trim().indexOf('\n')>=0)out=s.split('\n').map(L).join('\n');
+  else{const t=s.trim();if(t&&/[A-Za-z]{2}/.test(t)){let r=L1(t);
+    if(r==null){for(const sep of [' — ',' · ',': ']){if(t.indexOf(sep)>0){const parts=t.split(sep),tr=parts.map(x=>{const y=L1(x.trim());return y==null?x:y;});if(tr.some((x,i)=>x!==parts[i]))r=tr.join(sep);if(LMISS)parts.forEach(x=>{x=x.trim();if(/[A-Za-z]{2}/.test(x)&&L1(x)==null)LMISS.add(x.replace(LNUM,'#'));});if(r!=null||LMISS)break;}}
+      if(r==null&&LMISS&&!/ — | · /.test(t))LMISS.add(t.replace(LNUM,'#'));}
+    if(r!=null)out=s.replace(t,r);}}
+  if(LC.size<8000)LC.set(s,out);return out;}
+function LDOM(root){if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const v=n.nodeValue;if(n.__tr===v&&n.__en!=null){if(LD){const t=L(n.__en);if(t!==v){n.__tr=t;n.nodeValue=t;}}else{n.nodeValue=n.__en;n.__tr=n.__en;}continue;}
+    if(!LD)continue;if(!v||v.length<2)continue;const pn=n.parentNode&&n.parentNode.nodeName;if(pn==='SCRIPT'||pn==='STYLE')continue;const t=L(v);n.__en=v;n.__tr=t;if(t!==v)n.nodeValue=t;}}
+let LQ=false;function LKICK(){if(LQ)return;LQ=true;requestAnimationFrame(()=>{LQ=false;LDOM(document.getElementById('stage'));});}
+function setLang(k,then){if(!LANGS[k]||!LANG_DIR)k='en';P.settings.lang=k;document.documentElement.lang=k;LC.clear();
+  const done=()=>{LDOM(document.getElementById('stage'));if(then)then();};
+  if(k==='en'){if(!LMISS)LD=null;done();return;}
+  const g='GW_LANG_'+k;if(window[g]){LD=window[g];done();return;}
+  const sc=document.createElement('script');sc.src=LANG_DIR+k+'.js';sc.onload=()=>{LD=window[g]||null;done();};sc.onerror=()=>{LD=null;P.settings.lang='en';done();};document.head.appendChild(sc);}
+function initLang(){const st=document.getElementById('stage');if(!st)return;new MutationObserver(()=>{if(LD)LKICK();}).observe(st,{childList:true,subtree:true,characterData:true});
+  let k=P.settings.lang;if(!k){const nv=(navigator.language||'en').slice(0,2).toLowerCase();k=LANGS[nv]&&LANG_DIR?nv:'en';}
+  if(LMISS){LKICK();return;}setLang(k);}
 const mLevel = k => {const x=P.hxp[k]||0;let l=1;for(let i=1;i<MASTERY_XP.length;i++)if(x>=MASTERY_XP[i])l=i+1;return l;};
 function saveP(){const j=JSON.stringify(P);if(NATIVE){try{NATIVE.writeSave(j);}catch(e){}return;}try{localStorage.setItem(SAVE_KEY,j);}catch(e){}}
 const permCost = k => Math.round(PERM[k].base*Math.pow(PERM[k].g,P.perm[k]));
@@ -1592,6 +1619,7 @@ function drawCore(c){
 
 /* ================= field ================= */
 const cv=$('#cv'), ctx=cv.getContext('2d');
+{const ft=ctx.fillText.bind(ctx),st=ctx.strokeText.bind(ctx),mt=ctx.measureText.bind(ctx);ctx.fillText=(t,x,y,m)=>m===undefined?ft(LD?L(String(t)):t,x,y):ft(LD?L(String(t)):t,x,y,m);ctx.strokeText=(t,x,y,m)=>m===undefined?st(LD?L(String(t)):t,x,y):st(LD?L(String(t)):t,x,y,m);ctx.measureText=t=>mt(LD?L(String(t)):t);}
 const COREE={side:'core',x:CORE.x,y:CORE.y,r:CORE.r,h:90,sc:1,alive:true};
 const F={units:[],enemies:[],proj:[],parts:[],texts:[],slashes:[],bolts:[],meteors:[],gems:[],chests:[],fires:[],wolves:[],tele:[],bullets:[],storms:[],holes:[],smash:[],amb:[],banners:[],traps:[],clouds:[],tornados:[],totems:[],golems:[],decals:[],strikes:[],echo:[],warpT:0,goldRushT:0,impN:0,
   hero:null,heroRespawn:0,shake:0,t:0,hitStop:0,coreFlash:0,orbA:0,combo:0,comboT:0,collectT:0,
@@ -3618,6 +3646,7 @@ function showSettings(from){
   overlay(`<div class="modal" style="width:640px"><h2>SETTINGS</h2>
   ${slider('master','Master volume')}${slider('music','Music')}${slider('sfx','Sound effects')}
   ${tog('shake','Screen shake')}${tog('numbers','Damage numbers')}
+  ${LANG_DIR?`<div class="setRow"><label>Language</label><button class="btn mbtn ghost small" data-act="lang" style="min-width:210px">🌐 ${LANGS[P.settings.lang||'en']} ▸</button></div>`:''}
   <div class="setRow"><label>Fullscreen${NATIVE?' (F11)':''}</label><button class="tog ${NATIVE?(P.settings.fullscreen?'on':''):(document.fullscreenElement?'on':'')}" data-act="fullscreen"></button></div>
   ${SETFROM==='main'&&DEV?`<div class="setRow"><label>Test mode: unlock all heroes &amp; maps</label><button class="btn mbtn ghost small" data-act="unlockAll" ${HERO_ORDER.every(k=>P.heroes[k])&&MAP_ORDER.every(k=>P.maps[k])?'disabled':''}>${HERO_ORDER.every(k=>P.heroes[k])&&MAP_ORDER.every(k=>P.maps[k])?'UNLOCKED':'UNLOCK ALL'}</button></div>`:''}
   ${SETFROM==='main'?`<div class="setRow"><label>Erase all progress</label><button class="btn mbtn ghost small" data-act="resetSave" style="${RESETARM?'background:#ff5fa2;color:#fff':''}">${RESETARM?'CLICK AGAIN TO ERASE':'RESET SAVE'}</button></div>`:''}
@@ -3756,6 +3785,7 @@ function doAct(a,arg){
   else if(a==='settingsP')showSettings('pause');
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();
+  else if(a==='lang'){const ks=Object.keys(LANGS),k=ks[(ks.indexOf(P.settings.lang||'en')+1)%ks.length];setLang(k,()=>{saveP();if(MENU==='settings')showSettings();});}
   else if(a==='resetSave'){if(!RESETARM){RESETARM=true;showSettings();return;}try{localStorage.removeItem(SAVE_KEY);}catch(e){}if(NATIVE)try{NATIVE.writeSave('');}catch(e){}P=loadP();RESETARM=false;applySettings();toast('Save erased','bad');showTitle();}
   else if(a==='how'){HOWPG=0;overlay(howHTML('back'));MENU='how';}
   else if(a==='howp')overlay(howHTML('pauseMenu'));
@@ -3938,7 +3968,8 @@ function buildMapThumbs(last){const order=MAP_ORDER.filter(k=>k!==last).concat([
 function boot(){ensureQuests();fit();initTouch();if(!P.gift){P.gift=1;P.shards+=200;saveP();}if(NATIVE){try{for(const id in P.ach)NATIVE.achieve(id);}catch(e){}AU.init();}buildImages();buildMapThumbs(P.last.map||'ruins');buildSkillBar();$('#heroPortrait').src=IMG.captain;setupTitleScene();renderAll();showTitle();requestAnimationFrame(t=>{last=t;frame(t);});}
 const fontsReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 fontsReady.then(boot);
-window.__G={drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,pickGatePower,openGatePower,swapHero,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
+initLang();
+window.__G={setLang,LANGS,LDUMP(){const out=new Set(),seen=new Set(),walk=(o,d)=>{if(o==null||d>5)return;if(typeof o==='string'){if(o.length<160&&/[A-Za-z]{2}/.test(o)&&!/^[#.]|^[a-z_]+$|\(|rgba|^M[0-9 -]/.test(o))out.add(o);return;}if(typeof o==='function'){for(const l of [0,1]){try{const r=o(l,'Captain');if(typeof r==='string')out.add(r);}catch(e){}}return;}if(typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k in o){if(['col','tint','base','pats','kit','icon','id','cls','proj','tgt','role2','summon','mus','bias','extra','gate','hero','mon','spr'].includes(k))continue;walk(o[k],d+1);}};for(const t of [CARDS,RELICS,SKILLS,UNIT,UINFO,HEROES,ACH,GATE_POW,EVENTS,DAILY_MODS,MAPS,PERM,TOWERS,EVOS,SHRINES,THEMES,TUT,QUEST_T,TRAIN,ASC,BOSS_LINE,KEEPER,GUARD_NAME,UNLOCKS,RAR,BOSS_MOVE,LAND_BOSS])walk(t,0);for(const k in ED)out.add(ED[k].name);return [...out];},drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,pickGatePower,openGatePower,swapHero,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
 })();
 </script>
 </body>
