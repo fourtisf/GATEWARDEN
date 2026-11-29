@@ -8,16 +8,19 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="canonical" href="https://gatewarden.fun/">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://gatewarden.fun/">
 <meta property="og:title" content="Gatewarden — Hold the Gate">
 <meta property="og:description" content="Hordes from every side. One hero. Hold the Gate. Play the free demo in your browser.">
-<meta property="og:image" content="assets/og-image.jpg">
+<meta property="og:image" content="https://gatewarden.fun/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Gatewarden — Hold the Gate">
 <meta name="twitter:description" content="Hordes from every side. One hero. Hold the Gate. Free browser demo.">
-<meta name="twitter:image" content="assets/og-image.jpg">
+<meta name="twitter:image" content="https://gatewarden.fun/assets/og-image.jpg">
 <link rel="preload" href="fonts/silkscreen-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Gatewarden","url":"https://gatewarden.fun/","image":"https://gatewarden.fun/assets/og-image.jpg","description":"Hordes from every side. One hero. Hold the Gate. An action roguelite with a tower-defense heart.","genre":["Action roguelite","Tower defense"],"gamePlatform":["PC","Web browser"],"applicationCategory":"Game","operatingSystem":"Windows"}</script>
 <script src="config.js"></script>
 <title>Gatewarden — Hold the Gate</title>
 <style>
@@ -260,6 +263,37 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
 #lb.on{display:grid}
 #lb img{max-width:min(1500px,100%);max-height:90vh;border-radius:14px;border:1px solid var(--line2);box-shadow:0 0 80px rgba(62,242,208,.2)}
 
+/* progress bar + spotlight + trailer + faq (premium pass) */
+#prog{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--teal),var(--violet),var(--pink));box-shadow:0 0 12px rgba(62,242,208,.7)}
+.card::before,.feat div::before,.steps div::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.11),transparent 60%);z-index:1}
+.feat div{position:relative;overflow:hidden}
+.card:hover::before,.feat div:hover::before,.steps div:hover::after{opacity:1}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.trailer{padding:96px 0 0}
+.tv{position:relative;max-width:1060px;margin:0 auto;border-radius:22px;padding:3px;background:conic-gradient(from var(--ang),#3ef2d0,#9d7bff,#ff5fa2,#9d7bff,#3ef2d0);animation:ang 7s linear infinite;box-shadow:0 40px 120px rgba(0,0,0,.65),0 0 90px rgba(120,100,255,.25)}
+@keyframes ang{to{--ang:360deg}}
+.tv .in{border-radius:19px;overflow:hidden;background:#080c26}
+.tv .bar{display:flex;align-items:center;gap:8px;padding:11px 16px;background:#0e1440;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute);font-weight:600;letter-spacing:.04em}
+.tv .bar i{width:11px;height:11px;border-radius:50%;background:#ff5fa2}.tv .bar i+i{background:#9d7bff}.tv .bar i+i+i{background:#3ef2d0;margin-right:10px}
+.tv .bar b{margin-left:auto;color:var(--teal);font-weight:700;display:flex;align-items:center;gap:8px}
+.tv .bar b::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);animation:blink 1.6s infinite}
+.tv video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#080c26}
+.tv .go{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);z-index:3}
+.tv .go:hover{transform:translateX(-50%) translateY(-2px)}
+.trailer .cap{text-align:center;margin-top:60px;font-size:17px;color:var(--mute)}
+.lineup{display:flex;justify-content:center;align-items:flex-end;margin:0 auto 10px;max-width:700px}
+.lineup img{width:20%;margin:0 -1%;filter:drop-shadow(0 12px 12px rgba(0,0,0,.5));animation:bob 3.2s ease-in-out infinite}
+.lineup img:nth-child(2){animation-delay:-.6s}.lineup img:nth-child(3){width:25%;animation-delay:-1.2s}.lineup img:nth-child(4){animation-delay:-1.8s}.lineup img:nth-child(5){animation-delay:-2.4s}
+.faq{max-width:860px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:border-color .2s}
+.faq details[open]{border-color:rgba(62,242,208,.5);background:linear-gradient(180deg,var(--panel2),var(--panel))}
+.faq summary{list-style:none;cursor:pointer;padding:20px 24px;font-size:19.5px;font-weight:700;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:rgba(62,242,208,.12);color:var(--teal);font-size:22px;font-weight:600;transition:transform .25s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{padding:0 24px 22px;font-size:17.5px}
+@media (max-width:620px){.tv .go{position:static;transform:none;width:calc(100% - 24px);margin:12px}.tv .go:hover{transform:none}.trailer .cap{margin-top:20px}.trailer{padding-top:64px}}
+
 .rv{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}
@@ -315,10 +349,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
 </head>
 <body>
 
+<div id="prog"></div>
 <header class="nav" id="nav">
   <div class="wrap">
     <a class="brand" href="#top"><img src="assets/icon-192.png" alt="" width="38" height="38"><span>GATE<b>WARDEN</b></span></a>
     <nav>
+      <a href="#watch">Gameplay</a>
       <a href="#different">The big ideas</a>
       <a href="#heroes">Heroes</a>
       <a href="#lands">Lands</a>
@@ -372,6 +408,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
   <div class="c"><b data-n="35">35</b><span>monsters to tame</span></div>
   <div class="c"><b data-n="20">20</b><span>waves per run</span></div>
 </div></div></div>
+
+<section class="trailer" id="watch"><div class="wrap">
+  <div class="head c rv">
+    <span class="tag">Real gameplay</span>
+    <h2>Twenty seconds <em>at the Gate</em></h2>
+    <p>No cutscenes, no mock-ups. This is the game as it plays — wave seven, guards posted, the Gate awake.</p>
+  </div>
+  <div class="tv rv"><div class="in">
+    <div class="bar"><i></i><i></i><i></i>GATEWARDEN — WAVE 7<b>GAMEPLAY</b></div>
+    <video id="vid" muted loop playsinline preload="none" poster="assets/gameplay-poster.jpg" src="assets/gameplay.mp4"></video>
+  </div><a class="btn play big go" href="play.html">▶ Play it yourself — free</a></div>
+  <p class="cap rv">Captured from the browser demo.</p>
+</div></section>
 
 <section id="different">
   <div class="wrap">
@@ -551,9 +600,25 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
   </div>
 </section>
 
+<section id="faq">
+  <div class="wrap">
+    <div class="head c rv">
+      <span class="tag">Questions</span>
+      <h2>Good to <em>know</em></h2>
+    </div>
+    <div class="faq rv">
+      <details open><summary>Is the demo really free?</summary><p>Yes. It runs in your browser with no account, no download and no ads. All five heroes and all eight lands are in it, up to wave ten.</p></details>
+      <details><summary>What does the full game add?</summary><p>All twenty waves and the final boss, Ascension levels for a harder climb, Steam achievements, cloud saves and every update after launch.</p></details>
+      <details><summary>Which platforms?</summary><p>Windows on Steam, built with controllers and Steam Deck in mind. The demo plays in any modern desktop browser; phones work with touch controls, but the game is designed for a bigger screen.</p></details>
+      <details><summary>When does it launch, and what will it cost?</summary><p>The Steam page opens soon. Price and date will be announced there — wishlist it and Steam will tell you the moment it is out.</p></details>
+      <details><summary>Does my demo progress carry over?</summary><p>Demo progress is saved in your browser. The Steam version keeps its own save, synced with Steam Cloud.</p></details>
+    </div>
+  </div>
+</section>
+
 <section class="final" id="wishlist">
   <div class="wrap rv">
-    <svg class="crystal" viewBox="0 0 100 150" aria-hidden="true"><path d="M50 4 92 62 50 146 8 62Z" fill="url(#cg)" stroke="#2a0f3c" stroke-width="5" stroke-linejoin="round"/><path d="M50 4 50 146M8 62 50 78 92 62" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"/><path d="M50 4 8 62 50 78Z" fill="rgba(255,255,255,.28)"/></svg>
+    <div class="lineup" aria-hidden="true"><img src="assets/art/hero_warden.png" alt="" loading="lazy"><img src="assets/art/hero_ranger.png" alt="" loading="lazy"><img src="assets/art/hero_captain.png" alt="" loading="lazy"><img src="assets/art/hero_arcanist.png" alt="" loading="lazy"><img src="assets/art/hero_shade.png" alt="" loading="lazy"></div>
     <span class="tag">The Gate is waiting</span>
     <h2>Can you hold it for <em>20 waves?</em></h2>
     <p data-steam-text>The free demo has all five heroes and the first ten waves. The full game is coming to Steam.</p>
@@ -627,6 +692,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');if(!calm)e.target.querySelectorAll('[data-n]').forEach(count);io.unobserve(e.target);}});},{threshold:.1});
     rv.forEach(function(el){io.observe(el);});
   }else rv.forEach(function(el){el.classList.add('in');});
+
+  /* progress bar, spotlight, trailer */
+  var prog=$('#prog');addEventListener('scroll',function(){var h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-innerHeight)*100)+'%';},{passive:true});
+  $$('.card,.feat div,.steps div').forEach(function(el){el.addEventListener('mousemove',function(e){var r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px');});});
+  var vid=$('#vid');
+  if(vid&&'IntersectionObserver' in window&&!calm){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){vid.controls=true;});}else vid.pause();});},{threshold:.35}).observe(vid);}
+  else if(vid)vid.controls=true;
 
   /* lightbox */
   var lb=$('#lb'),li=lb.querySelector('img');

@@ -35,15 +35,16 @@ if 'src="config.js"' not in html:
     errs.append("index.html does not load config.js")
 
 # every local file referenced from index.html must exist
-refs = set(re.findall(r'(?:src|href|content)="((?:fonts|assets)/[^"]+)"', html))
+refs = set(re.findall(r'(?:src|href|content|poster)="((?:fonts|assets)/[^"]+)"', html))
 refs |= set(re.findall(r"url\(((?:fonts|assets)/[^)]+)\)", html))
 for r in sorted(refs):
     if not os.path.isfile(os.path.join(d, r)):
         errs.append(f"missing referenced file {r}")
 
 # no external scripts/styles
-for m in re.findall(r'<(?:script|link)[^>]+(?:src|href)="(https?://[^"]+)"', html):
-    errs.append(f"external resource {m}")
+for tag, m in re.findall(r'(<(?:script|link)[^>]+(?:src|href)="(https?://[^"]+)"[^>]*>)', html):
+    if 'rel="canonical"' not in tag:
+        errs.append(f"external resource {m}")
 
 cfg = open(os.path.join(d, "config.js"), encoding="utf-8").read()
 if "window.GW_CONFIG" not in cfg:
