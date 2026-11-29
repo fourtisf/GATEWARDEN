@@ -214,5 +214,41 @@
     "icon": "achievement_icons/GW_WRATH.jpg",
     "icon_locked": "achievement_icons/GW_WRATH_locked.jpg",
     "in_game_reward_soul_shards": 30
+  },
+  {
+    "api_name": "GW_TAME10",
+    "display_name": "Beast Master",
+    "description": "Tame 10 kinds of monster",
+    "hidden": false,
+    "icon": "achievement_icons/GW_TAME10.jpg",
+    "icon_locked": "achievement_icons/GW_TAME10_locked.jpg",
+    "in_game_reward_soul_shards": 50
+  },
+  {
+    "api_name": "GW_TAMEBOSS",
+    "display_name": "Kingmaker",
+    "description": "Tame a boss",
+    "hidden": false,
+    "icon": "achievement_icons/GW_TAMEBOSS.jpg",
+    "icon_locked": "achievement_icons/GW_TAMEBOSS_locked.jpg",
+    "in_game_reward_soul_shards": 60
+  },
+  {
+    "api_name": "GW_GATE4",
+    "display_name": "Living Fortress",
+    "description": "Give the Gate 4 powers in one run",
+    "hidden": false,
+    "icon": "achievement_icons/GW_GATE4.jpg",
+    "icon_locked": "achievement_icons/GW_GATE4_locked.jpg",
+    "in_game_reward_soul_shards": 50
+  },
+  {
+    "api_name": "GW_SWAP5",
+    "display_name": "Tag Team",
+    "description": "Swap heroes 5 times in one run",
+    "hidden": false,
+    "icon": "achievement_icons/GW_SWAP5.jpg",
+    "icon_locked": "achievement_icons/GW_SWAP5_locked.jpg",
+    "in_game_reward_soul_shards": 30
   }
 ]

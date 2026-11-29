@@ -20,7 +20,10 @@ Gatewarden is a fast, crunchy action roguelite where you personally fight on the
 - Level up and pick from 25+ upgrade cards and 20 relics.
 - Max a weapon and pair it with the right card to unlock one of **6 evolutions**, like Crescent Storm, Storm Halo or Twin Cast.
 - Recruit eleven kinds of soldiers, from Knights and Archers to Paladins, Snipers, Berserkers and Dragons. Three of a kind merge into ★★ and ★★★ units, with class synergies on top.
-- **Hire the other heroes** to fight beside you, and open the shop at any moment: the battle pauses while you buy.
+- **Tame the horde.** Defeat enough of any monster, bosses included, and it joins your Bestiary: 35 monsters that can then be hired to fight for the Gate.
+- **The Gate fights back.** Choose Gate powers through the run: a prism beam, a storm crown, a time ward, a shockwave, a healing heart, a war forge.
+- **Hire the other heroes and play as them.** Press TAB to swap places with a hired hero and take over their weapon, skills and ultimate.
+- Open the shop at any moment: the battle pauses while you buy.
 - Post **Gate guards** around the crystal: cannons, guard towers, frost pylons and barricades with archers, each with its own attack.
 
 **Read the battlefield**
@@ -33,7 +36,7 @@ Gatewarden is a fast, crunchy action roguelite where you personally fight on the
 - Soul Shards and the **Sanctum**: permanent upgrades and new heroes.
 - **Hero Mastery** levels with bonuses and unlockable skins.
 - Three difficulty levels, then **Ascension 1–10** on every land for those who want more.
-- A **Daily Challenge** with rotating modifiers, plus rotating **Bounties** and 24 Steam achievements.
+- A **Daily Challenge** with rotating modifiers, plus rotating **Bounties** and 28 Steam achievements.
 - Full controller support, Steam Cloud saves, and Endless mode after you beat the Demon Lord.
 
 ## Suggested tags

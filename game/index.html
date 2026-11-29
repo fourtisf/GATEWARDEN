@@ -396,6 +396,7 @@ button{font-family:inherit}
 .rc2 img{width:62px;height:62px;margin-top:6px}.rc2 .rn{font-size:15.5px;font-weight:800;line-height:1.15}.rc2 .rt{font-family:'Silkscreen',monospace;font-size:8.5px;letter-spacing:.8px;color:var(--hc);margin:2px 0 5px;text-align:center;line-height:1.2;min-height:20px;display:flex;align-items:center;justify-content:center}.rc2 .sbar{width:100%;margin-top:3px;font-size:8.5px}.rc2 .sbar span{width:24px}.rc2 .rk{display:flex;gap:5px;align-items:flex-start;width:100%;margin-top:7px;font-size:11px;line-height:1.25;color:#dfe3ff;text-align:left;min-height:28px}.rc2 .rk span{flex:none}.rc2 .rown{font-family:'Silkscreen',monospace;font-size:8.5px;letter-spacing:.5px;color:var(--muted);margin-top:3px;min-height:12px}.rc2 .rown.mg2{color:#ffd166}.rc2 .rbuy{margin-top:5px}
 .armyMini.am8{grid-template-columns:repeat(8,1fr);gap:6px}.armyMini.am10{grid-template-columns:repeat(10,1fr);gap:5px}.am8 .ucard{height:68px}.am8 .ucard img{width:42px;height:42px}.am8 .ucard .nm,.am10 .ucard .nm{display:none}.am8 .ucard .mg,.am10 .ucard .mg{font-size:7.5px;top:3px;right:4px}.am8 .ucard .st{font-size:10px}.am10 .ucard{height:54px}.am10 .ucard img{width:34px;height:34px}.am10 .ucard .st{font-size:8.5px;letter-spacing:0}
 .bgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin-top:14px}.bcard{padding:6px 4px 7px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center}.bcard img{width:52px;height:52px;filter:grayscale(1) brightness(.5)}.bcard.got{border-color:rgba(125,255,176,.6);background:rgba(125,255,176,.08)}.bcard.got img{filter:none}.bcard.bboss{border-style:dashed}.bcard .bn{font-size:11px;font-weight:700;line-height:1.15;min-height:26px;display:flex;align-items:center;justify-content:center}.bcard .qbar{height:5px;margin:3px 8px 0}.bcard .bp{font-family:'Silkscreen',monospace;font-size:8.5px;color:var(--muted);margin-top:3px}.bcard .bt{font-family:'Silkscreen',monospace;font-size:9px;color:#7dffb0;margin-top:5px}
+#swapBtn{left:166px;top:98px;height:42px;padding:0 12px;display:flex;align-items:center;gap:9px;pointer-events:auto;cursor:pointer;border-radius:13px;border:1.5px solid rgba(62,242,208,.75);background:linear-gradient(180deg,rgba(18,58,78,.92),rgba(14,30,62,.92));color:#b8fff0;font-family:'Silkscreen',monospace;font-size:12.5px;letter-spacing:1.5px;box-shadow:0 8px 22px -12px #3ef2d0;transition:.15s}#swapBtn:hover{border-color:#8ffcea;transform:translateY(-1px)}#swapBtn.cd{opacity:.45}#swapBtn kbd{font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:0;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#cfd4ff}
 </style>
 </head>
 <body>
@@ -404,6 +405,7 @@ button{font-family:inherit}
   <canvas id="cv" width="1600" height="900"></canvas>
   <div id="lowHp"></div>
   <div id="flash"></div>
+  <button id="swapBtn" class="hud" data-tip="Take control of your next hired hero. They swap places with you. 5 second cooldown."><span>⇄ SWAP HERO</span><kbd>TAB</kbd></button>
   <button id="shopBtn" class="hud" data-tip="Recruit units and heroes, train and repair. The battle pauses while the shop is open."><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.6 4h14.8L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-4.5h4V20"/></svg><span>SHOP</span><kbd>B</kbd></button>
   <div id="hudTL" class="hud glass">
     <img id="heroPortrait" alt="">
@@ -449,7 +451,7 @@ function hexA(h,a){let k=_hc[h];if(!k){const n=parseInt(h.slice(1),16);k=_hc[h]=
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const ICON_COIN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffd166" stroke="#a8740f" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#a8740f" stroke-width="2"/></svg>';
 const ICON_SHARD='<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2l6 8-6 12-6-12z" fill="#b48cff" stroke="#e1d4ff" stroke-width="1.5"/></svg>';
-const VERSION='v0.9.0 · Early Access';
+const VERSION='v0.10.0 · Early Access';
 const NATIVE=window.gwNative||null;
 const DEV=NATIVE?!!NATIVE.dev:true;
 
@@ -546,7 +548,7 @@ for(const k of Object.keys(ED)){const d=ED[k];if(d.nest||d.treasure||k==='slimel
   UDEF[key]={hp:boss?[700,1000,900,1500][t]:Math.round(d.hp*2.3+20),atk:boss?[30,40,34,58][t]:Math.round(d.atk*1.7+3),range:Math.max(26,d.range),cd:d.bomb?2:clamp(d.cd,0.6,1.6),spd:clamp(d.spd,60,130),role:ranged?'back':'front',r:d.r,h:d.h,
     proj:ranged?(d.heal?'spark':boss?'orb':'arrow'):undefined,heal:d.heal?Math.round(d.heal*0.8):undefined,splash:ranged&&boss?70:undefined,armor:d.heavy?0.15:0,leech:d.leech?0.25:undefined};
   MON_NEED[k]=boss?2:clamp(Math.round(20+d.hp*0.3),20,80);MONS.push(key);}
-function beastKill(k){if(!MON_NEED[k])return;P.beast[k]=(P.beast[k]||0)+1;if(!P.tame[k]&&P.beast[k]>=MON_NEED[k]){P.tame[k]=1;saveP();if(!TEST.turbo){banner('MONSTER TAMED',`${UNIT['m_'+k].name} can now be hired in the shop`,'#7dffb0');AU.chest();}}}
+function beastKill(k){if(!MON_NEED[k])return;P.beast[k]=(P.beast[k]||0)+1;if(!P.tame[k]&&P.beast[k]>=MON_NEED[k]){P.tame[k]=1;if(Object.keys(P.tame).length>=10)unlockAch('tame10');if(ED[k].boss)unlockAch('tameboss');saveP();if(!TEST.turbo){banner('MONSTER TAMED',`${UNIT['m_'+k].name} can now be hired in the shop`,'#7dffb0');AU.chest();}}}
 const BOSS_BY_WAVE={5:'king',10:'colossus',15:'witch',20:'demon'};
 const BOSS_CYCLE=['king','colossus','witch','demon'];
 const AFFIX={swift:{lbl:'SWIFT',col:'#5cc8ff'},armored:{lbl:'ARMORED',col:'#ffd166'},explosive:{lbl:'EXPLOSIVE',col:'#ff7a59'},vampiric:{lbl:'VAMPIRIC',col:'#ff5fa2'}};
@@ -693,6 +695,10 @@ const ACH=[
   {id:'guards8',icon:'🏯',name:'Fortress',d:'Fill all 8 guard posts around the Gate',r:40},
   {id:'hire3',icon:'🤝',name:'Band of Heroes',d:'Have 3 hired heroes in your army',r:40},
   {id:'wrath',icon:'⚡',name:'Not Today',d:"Clear a wave in which the Gate's Wrath saved you",r:30},
+  {id:'tame10',icon:'🐾',name:'Beast Master',d:'Tame 10 kinds of monster',r:50},
+  {id:'tameboss',icon:'🦁',name:'Kingmaker',d:'Tame a boss',r:60},
+  {id:'gate4',icon:'💎',name:'Living Fortress',d:'Give the Gate 4 powers in one run',r:50},
+  {id:'swap5',icon:'🔁',name:'Tag Team',d:'Swap heroes 5 times in one run',r:30},
 ];
 const SKILLS={
   rush:{icon:'⚔️',name:'Blade Rush',cd:6,col:'#3ef2d0',aim:true,desc:'Dash through enemies toward the cursor, slashing everything in your path.'},
@@ -1693,7 +1699,7 @@ function tryDash(){
 function healHero(a){const hr=F.hero;if(!hr||!hr.alive)return;hr.hp=Math.min(hr.maxHp,hr.hp+a);}
 function heroControl(h){
   const hr=F.hero;if(!hr||S.phase==='title'||S.phase==='shop')return;
-  for(const k of ['dash','q','e','shock','f'])S.cd[k]=Math.max(0,S.cd[k]-h);
+  for(const k of ['dash','q','e','shock','f'])S.cd[k]=Math.max(0,S.cd[k]-h);if(F.swapCd>0)F.swapCd-=h;
   if(hr.shieldT>0){hr.shieldT-=h;if(hr.shieldT<=0)hr.shield=0;}
   if(!hr.alive){F.heroRespawn-=h;if(F.heroRespawn<=0){hr.alive=true;refreshHero(true);hr.x=CORE.x;hr.y=CORE.y+110;hr.inv=1.5;summonFX(hr.x,hr.y,HEROES[S.hero].col);AU.summon();}return;}
   hr.cdT=Math.max(0,hr.cdT-h);hr.inv=Math.max(0,hr.inv-h);hr.moving=false;hr.ghostT=(hr.ghostT||0)-h;
@@ -2953,7 +2959,7 @@ function buyOffer(i){
   const c=unitCost(o.t);
   if(S.gold<c){toast('Not enough gold','bad');AU.err();return;}
   if(!canRecruit(o.t)){toast('Army full — sell a unit, or buy a 3rd copy to merge','bad');AU.err();return;}
-  S.gold-=c;o.sold=true;S.stats.recruits++;summon(o.t,1,c);if(U.hero&&S.army.filter(u=>UNIT[u.type].hero).length>=3)unlockAch('hire3');
+  S.gold-=c;o.sold=true;S.stats.recruits++;summon(o.t,1,c);if(U.hero&&S.army.filter(u=>UNIT[u.type].hero).length>=3)unlockAch('hire3');if(U.hero&&!P.tips.swap){P.tips.swap=1;saveP();setTimeout(()=>toast('Press TAB in battle to play as your hired hero','good'),700);}
   syncField(S.phase==='shop');AU.buy();renderShop();
 }
 function sellUnit(uid){
@@ -3173,7 +3179,7 @@ function gpChoices(){return shuffle(Object.keys(GATE_POW).filter(k=>!gpHas(k))).
 function openGatePower(){const ch=gpChoices();S.modal='gatepow';S.gpCh=ch;AU.levelup();
   overlay(`<div class="modal" style="width:960px;background:linear-gradient(180deg,rgba(20,58,86,.95),rgba(16,22,66,.96))"><div style="font-size:44px;line-height:1">💎</div><div class="lvTitle" style="color:#b8fff0;font-size:38px;margin-top:6px">THE GATE AWAKENS</div><p>Choose a power for the Gate. It lasts for the rest of this run.</p>
   <div class="pactRow">${ch.map((k,i)=>`<div class="card" style="--rc:${GATE_POW[k].col};animation-delay:${i*0.06}s" data-act="gatepow" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">GATE POWER</span><div class="ci">${GATE_POW[k].icon}</div><div class="cn">${GATE_POW[k].name}</div><div class="cd">${GATE_POW[k].d}</div></div>`).join('')}</div></div>`);}
-function pickGatePower(i){if(S.modal!=='gatepow')return;const k=S.gpCh[i];if(!k)return;S.gatePow=(S.gatePow||[]).concat(k);S.gpWave=S.wave;S.modal=null;hideOverlay();AU.evo();toast(`Gate power: ${GATE_POW[k].icon} ${GATE_POW[k].name}`,'good');renderBuild();afterCollect();}
+function pickGatePower(i){if(S.modal!=='gatepow')return;const k=S.gpCh[i];if(!k)return;S.gatePow=(S.gatePow||[]).concat(k);if(S.gatePow.length>=4)unlockAch('gate4');S.gpWave=S.wave;S.modal=null;hideOverlay();AU.evo();toast(`Gate power: ${GATE_POW[k].icon} ${GATE_POW[k].name}`,'good');renderBuild();afterCollect();}
 function gateTick(h){const P0=S.gatePow;if(!P0||!P0.length||S.phase!=='battle')return;const g=F.gp||(F.gp={laser:0.6,storm:3,pulse:5}),w=S.wave,near=(e,r)=>Math.hypot(e.x-CORE.x,(e.y-CORE.y)*1.3)<r;
   if(gpHas('laser')){g.laser-=h;if(g.laser<=0){let b=null,bd=560;for(const e of F.enemies){if(!e.alive)continue;const d=Math.hypot(e.x-CORE.x,e.y-CORE.y);if(d<bd){bd=d;b=e;}}if(b){g.laser=1.0;F.bolts.push({x1:CORE.x,y1:CORE.y-112,x2:b.x,y2:b.y-b.h*b.sc*0.5,life:.16,max:.16});hitEnemy(b,8+2.6*w,'gate',{});burst(b.x,b.y-b.h*b.sc*0.5,'#3ef2d0',5,140);}else g.laser=0.2;}}
   if(gpHas('storm')){g.storm-=h;if(g.storm<=0){const L=shuffle(F.enemies.filter(e=>e.alive&&near(e,640))).slice(0,4);if(L.length){g.storm=6;for(const e of L){hitEnemy(e,18+5*w,'gate',{});F.bolts.push({sky:true,x:e.x,y:e.y-e.h*e.sc*0.5,life:.2,max:.2});}if(!TEST.turbo)AU.boom();}else g.storm=0.5;}}
@@ -3182,6 +3188,17 @@ function gateTick(h){const P0=S.gatePow;if(!P0||!P0.length||S.phase!=='battle')r
   if(gpHas('heart')){if(S.core.hp>0&&S.core.hp<S.core.max)S.core.hp=Math.min(S.core.max,S.core.hp+S.core.max*0.01*h);const hr=F.hero;if(F.atBase&&hr&&hr.alive)healHero(hr.maxHp*BASE_HEAL_H*h);for(const u of F.units)if(u.alive&&u.hp<u.maxHp&&near(u,BASE_R))u.hp=Math.min(u.maxHp,u.hp+u.maxHp*BASE_HEAL_U*h);}}
 function drawGatePow(c){const P0=S.gatePow;if(!P0||!P0.length||(S.phase!=='battle'&&S.phase!=='collect'))return;c.save();if(gpHas('time')){c.strokeStyle='rgba(155,232,255,.3)';c.lineWidth=2;c.setLineDash([3,9]);ell(c,CORE.x,CORE.y,340,340/1.3);c.stroke();c.setLineDash([]);}
   c.font='20px sans-serif';c.textAlign='center';c.textBaseline='middle';P0.forEach((k,i)=>{const a=F.t*0.9+i/P0.length*Math.PI*2,x=CORE.x+Math.cos(a)*66,y=CORE.y-92+Math.sin(a)*18;c.globalAlpha=0.55+0.45*(Math.sin(a)*0.5+0.5);c.fillStyle='rgba(8,10,34,.75)';c.beginPath();c.arc(x,y,14,0,Math.PI*2);c.fill();c.strokeStyle=GATE_POW[k].col;c.lineWidth=1.8;c.stroke();c.globalAlpha=1;c.fillStyle='#fff';c.fillText(GATE_POW[k].icon,x,y+1);});c.restore();}
+/* ---------- take control of a hired hero ---------- */
+function hiredAlive(){return S.army.filter(u=>UNIT[u.type].hero&&(F.units||[]).some(e=>e.uid===u.uid&&e.alive));}
+function swapHero(){const hr=F.hero;if(S.phase!=='battle'||!hr||!hr.alive||S.paused||S.modal||S.daily||F.endFx)return;
+  if(!S.army.some(u=>UNIT[u.type].hero)){toast('Hire a hero in the shop (slot 5), then press TAB to play as them','bad');return;}
+  if(F.swapCd>0){toast(`Swap ready in ${Math.ceil(F.swapCd)}s`,'bad');AU.err();return;}
+  const L=hiredAlive();if(!L.length){toast('Your hired heroes have fallen this wave','bad');AU.err();return;}
+  S.swapI=(S.swapI||0)+1;const u=L[S.swapI%L.length],e=F.units.find(x=>x.uid===u.uid),oldK=S.hero,newK=UNIT[u.type].hero,hx=hr.x,hy=hr.y,r0=hr.hp/hr.maxHp,r1=e.hp/e.maxHp,face=hr.face;
+  S.hero=newK;u.type='x'+oldK;HSC=null;F.units=F.units.filter(x=>x!==e);
+  const nh=makeHero(),st=hs();nh.x=e.x;nh.y=e.y;nh.maxHp=st.maxHp;nh.spd=st.spd;nh.hp=Math.max(1,st.maxHp*Math.max(0.35,r1));nh.inv=1.2;nh.face=face;F.hero=nh;
+  syncField(false);const ne=F.units.find(x=>x.uid===u.uid);if(ne){ne.x=hx;ne.y=hy;ne.hp=Math.max(1,ne.maxHp*Math.max(0.35,r0));ne.spawnDelay=0;}
+  S.swaps=(S.swaps||0)+1;if(S.swaps>=5)unlockAch('swap5');F.swapCd=5;setArmed(null);setupRunUI();renderBuild();castFX(nh.x,nh.y,HEROES[newK].col,true);castFX(hx,hy,HEROES[oldK].col,false);AU.evo();floatText(nh.x,nh.y-100,'NOW PLAYING '+HEROES[newK].name.toUpperCase(),HEROES[newK].col,16,1.4);barkLater(0.4,()=>barkHero('start'));}
 /* ---------- rally, wave challenges, road events ---------- */
 const RALLY_R=235,RALLY=1.15;
 function mkChal(){if(S.wave<2||!WV||WV.boss||S.daily)return null;const w=S.wave,k=['kills','gate','combo'][Math.floor(Math.random()*3)],rew=Math.round(10+2.2*w);
@@ -3443,6 +3460,7 @@ function howHTML(back){
     ['<b>Fight beside your allies.</b> Inside the pink ring around your hero, your army, guards and keepers deal <b>+15% damage</b>. Most waves set a <b>challenge</b> at the top of the screen for bonus gold, and between waves you may meet a traveller with a <b>choice</b> to make.'],
     ['<b>Tame the horde.</b> Defeat enough of any monster, bosses too, and it is added to your <b>Bestiary</b>. Tamed monsters appear in shop slot 4 and fight for you, marked by a green ring.'],
     ['<b>The Gate fights back.</b> After waves 2, 5, 10 and 15 you choose a <b>Gate power</b>: a beam, lightning, a time ward, a shockwave, a healing heart or a war forge. Every run builds a different Gate.'],
+    ['<b>Play as any hero you hire.</b> Press <b>TAB</b> to swap places with a hired hero and take control of them: their weapon, skills and ultimate become yours. Swap again to switch back.'],
     ['The world is bigger than the screen — watch the <b>minimap</b>. <b>Shrines</b> (diamonds) give a timed boost when you step on them. <b>Nests</b> (orange squares) keep spawning enemies until you destroy them. Each land has pools with their own effect.'],
     ['<b>The battlefield changes every wave.</b> Each land has its own terrain, pools and enemies, so every wave plays differently. The land you pick sets where you start and how tough the enemies are.'],
     ['From wave 2 you can also <b>build anywhere</b> with <b>1 · 2 · 3</b>: an Arrow Tower, a Frost Pylon or a Spike Trap appears where your hero stands (these are separate from the Gate guards). Stand on one and press again to upgrade or repair it. Enemies attack your defenses and can destroy them. After every wave you <b>choose the road</b>: a safe land, or a dangerous one with better rewards.'],
@@ -3487,6 +3505,7 @@ function renderHUD(){
   const inGame=!['title'].includes(S.phase);
   ['#hudTL','#hudTC','#hudTR','#skillBar','#buildRow','#comboBox','#towerBar'].forEach(s=>$(s).style.display=inGame?'':'none');
   $('#shopBtn').style.display=inGame&&S.phase==='battle'&&!F.endFx?'':'none';
+  {const sb=$('#swapBtn'),on=inGame&&S.phase==='battle'&&!F.endFx&&!S.daily&&S.army.some(u=>UNIT[u.type].hero);sb.style.display=on?'':'none';if(on)sb.classList.toggle('cd',F.swapCd>0);}
   {const lb=$('#lvBtn'),show=inGame&&S.phase==='battle'&&S.pending>0&&!S.modal;lb.style.display=show?'':'none';if(show)lb.textContent=`⬆ LEVEL UP${S.pending>1?' ×'+S.pending:''} — PRESS C`;}
   if(!inGame)return;
   const hr=F.hero;
@@ -3590,7 +3609,7 @@ function doAct(a,arg){
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.set;if(!k)return;P.settings[k]=e.target.value/100;applySettings();saveP();});
 $('#speedBtn').addEventListener('click',()=>cycleSpeed());
 $('#lvBtn').addEventListener('click',()=>{if(S.pending>0&&S.phase==='battle'&&!S.modal)openLevelUp();});
-$('#shopBtn').addEventListener('click',()=>toggleFieldShop());$('#musicBtn').addEventListener('click',()=>toggleMusic());musicBtnSync();
+$('#shopBtn').addEventListener('click',()=>toggleFieldShop());$('#swapBtn').addEventListener('click',()=>swapHero());$('#musicBtn').addEventListener('click',()=>toggleMusic());musicBtnSync();
 $('#armyBtn').addEventListener('click',()=>toggleFormation());
 $('#pauseBtn').addEventListener('click',()=>togglePause());
 function cycleSpeed(){S.speed=S.speed>=2?1:2;renderHUD();}
@@ -3615,6 +3634,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Escape'){if(armed){setArmed(null);return;}if(S.paused&&MENU==='settings'){overlay(pauseHTML());MENU='pause';return;}togglePause();return;}
   if(S.paused||ov)return;
   if(e.code==='KeyB'){toggleFieldShop();return;}
+  if(e.code==='Tab'||e.code==='KeyX'){e.preventDefault();swapHero();return;}
   if(e.code==='KeyC'){if(S.pending>0&&S.phase==='battle'&&!S.modal)openLevelUp();return;}
   if(/^Digit[1-3]$/.test(e.code)&&S.phase==='battle'){buildTower(TW_KEYS[+e.code.slice(5)-1]);return;}
   if(e.code==='ShiftLeft'||e.code==='ShiftRight')tryDash();
@@ -3732,7 +3752,7 @@ function buildMapThumbs(last){const order=MAP_ORDER.filter(k=>k!==last).concat([
 function boot(){ensureQuests();fit();initTouch();if(!P.gift){P.gift=1;P.shards+=200;saveP();}if(NATIVE){try{for(const id in P.ach)NATIVE.achieve(id);}catch(e){}AU.init();}buildImages();buildMapThumbs(P.last.map||'ruins');buildSkillBar();$('#heroPortrait').src=IMG.captain;setupTitleScene();renderAll();showTitle();requestAnimationFrame(t=>{last=t;frame(t);});}
 const fontsReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 fontsReady.then(boot);
-window.__G={drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,pickGatePower,openGatePower,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
+window.__G={drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,pickGatePower,openGatePower,swapHero,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
 })();
 </script>
 </body>
