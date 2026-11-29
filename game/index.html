@@ -469,6 +469,9 @@ html.portrait body::after{content:"↻  Turn your phone sideways to play";positi
 .touch .keys{display:none}
 .touch .menuBtns.tm{margin-top:12px;gap:8px}
 .touch #shopBtn kbd,.touch #swapBtn kbd,.touch #shopBtn .kb,.touch #swapBtn .kb{display:none}
+.gwLogo{display:block;height:214px;width:auto;margin:-8px auto 0;filter:drop-shadow(0 12px 26px rgba(0,0,0,.5))}
+.touch .gwLogo{height:150px;margin:-6px auto -4px}
+.touch .modal.menu .tagline{display:none}
 </style>
 </head>
 <body>
@@ -615,8 +618,9 @@ const ED = {
 };
 /* ---------- tamed monsters: every enemy type can be earned as a recruit ---------- */
 const MONS=[],MON_NEED={};
+const BOSS_MOVE={king:['Royal Slam','Every 4th attack slams the ground and hurts everything around it.'],colossus:['Bone Quake','Every 4th attack shakes the ground: area damage and a short stun.'],witch:['Hex Volley','Every 4th attack curses up to five enemies at once.'],demon:['Hellfire Ring','Every 4th attack bursts into a huge ring of fire.']};
 for(const k of Object.keys(ED)){const d=ED[k];if(d.nest||d.treasure||k==='slimelet')continue;const key='m_'+k,boss=!!d.boss,t=d.tier||0,ranged=d.range>100;
-  UNIT[key]={name:k==='demon'?'Demon Lord':d.name,col:boss?'#ff5fa2':'#7dffb0',role:boss?'BOSS':'MONSTER',mon:k,cost:boss?[70,85,95,125][t]:clamp(Math.round(7+d.hp*0.07+d.atk*0.55),9,30),unlock:boss?6:0,desc:boss?'A tamed boss. Enormous health and crushing blows.':'A tamed monster that now fights for the Gate.'};
+  UNIT[key]={name:k==='demon'?'Demon Lord':d.name,col:boss?'#ff5fa2':'#7dffb0',role:boss?'BOSS':'MONSTER',mon:k,cost:boss?[70,85,95,125][t]:clamp(Math.round(7+d.hp*0.07+d.atk*0.55),9,30),unlock:boss?6:0,desc:boss?'A tamed boss. '+BOSS_MOVE[d.base||k][0]+': '+BOSS_MOVE[d.base||k][1]:'A tamed monster that now fights for the Gate.'};
   UDEF[key]={hp:boss?[700,1000,900,1500][t]:Math.round(d.hp*2.3+20),atk:boss?[30,40,34,58][t]:Math.round(d.atk*1.7+3),range:Math.max(26,d.range),cd:d.bomb?2:clamp(d.cd,0.6,1.6),spd:clamp(d.spd,60,130),role:ranged?'back':'front',r:d.r,h:d.h,
     proj:ranged?(d.heal?'spark':boss?'orb':'arrow'):undefined,heal:d.heal?Math.round(d.heal*0.8):undefined,splash:ranged&&boss?70:undefined,armor:d.heavy?0.15:0,leech:d.leech?0.25:undefined};
   MON_NEED[k]=boss?2:clamp(Math.round(20+d.hp*0.3),20,80);MONS.push(key);}
@@ -2286,7 +2290,15 @@ function updateBattle(h){
   updateProj(h,foes);
   F.enemies=F.enemies.filter(e=>e.alive);
 }
+function bossMoveOf(type){const m=UNIT[type]&&UNIT[type].mon,d=m&&ED[m];return d&&d.boss?(d.base||m):null;}
+function bossSkill(u,k){const bm=(1+(u.buffP||0))*(u.blessT>0?1.25:1),A=u.atk*bm,near=r=>F.enemies.filter(e=>e.alive&&Math.hypot(e.x-u.x,(e.y-u.y)*1.3)<r);
+  if(k==='witch'){const t=F.enemies.filter(e=>e.alive&&Math.hypot(e.x-u.x,e.y-u.y)<440).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y)).slice(0,5);for(const e of t){hitEnemy(e,A*1.7,'unit');burst(e.x,e.y-e.h*e.sc*0.5,'#b48cff',10,170);ring(e.x,e.y,'#b48cff',46,.35);}ring(u.x,u.y,'#b48cff',90,.4);}
+  else{const R=k==='demon'?240:k==='colossus'?190:150,M=k==='demon'?2.6:k==='colossus'?1.8:2.2,col=k==='demon'?'#ff5fa2':k==='colossus'?'#9be8ff':'#3ef2d0';
+    for(const e of near(R)){hitEnemy(e,A*M,'unit');if(k==='colossus'&&!e.boss)e.frozen=Math.max(e.frozen||0,1.1);}
+    ring(u.x,u.y,col,R,.5);ring(u.x,u.y,'#ffffff',R*0.6,.35);burst(u.x,u.y-20,col,26,300);shake(k==='demon'?8:5);}
+  if(!TEST.turbo)AU.tone(k==='witch'?520:140,.18,'sawtooth',.05,.5);}
 function unitAttack(u,tgt){
+  {const bk=bossMoveOf(u.type);if(bk){u.bsk=(u.bsk||0)+1;if(u.bsk>=4){u.bsk=0;bossSkill(u,bk);}}}
   const bm=(1+(u.buffP||0))*(u.blessT>0?1.25:1);
   if(!u.proj){
     let dmg=u.atk*bm,crit=false;
@@ -3272,6 +3284,7 @@ function saveRun(){
 
 /* ================= flow ================= */
 function startWave(pick){
+  if(S.phase==='shop'&&S.wave>=1){S.resume={pick:pick||0};saveRun();delete S.resume;}
   {const back=freeGuards();renderTowerBar();}
   if(S.routeOpts&&!P.tips.route){P.tips.route=1;saveP();}
   const ro=(S.routeOpts||[])[pick||0];S.wave++;S.scene=ro?ro.k:MAP_ORDER[(MAP_ORDER.indexOf(S.map)+S.wave-1)%MAP_ORDER.length];S.danger=!!(ro&&ro.danger);S.routeOpts=null;buildBG(S.scene);S.phase='battle';S.modal=null;S.phoenixUsed=false;S.cardReroll=Math.max(S.cardReroll,1+P.perm.reroll+(mLevel(S.hero)>=5?1:0));S.stats.hurtWave=0;
@@ -3451,6 +3464,7 @@ function continueRun(){
   S=Object.assign(newState(r.hero,r.map),r);S.speed=sp;S.phase='shop';S.modal=null;S.paused=false;HSC=null;
   resetField();buildBG(scn());F.hero=makeHero();refreshHero(true);
   WV=null;setupRunUI();syncField(true);renderBuild();renderShop();renderAll();syncMusic();
+  if(S.resume){const pk=S.resume.pick;delete S.resume;startWave(pk);setTimeout(()=>toast(`Wave ${S.wave} restarted — everything you bought is kept`,'good'),900);}
 }
 function setupRunUI(){$('#heroPortrait').src=IMG[S.hero];$('#heroName').textContent=HEROES[S.hero].name.toUpperCase();buildSkillBar();}
 function toTitle(){
@@ -3469,11 +3483,12 @@ function setupTitleScene(){
 /* ================= menus ================= */
 let MENU='main', HSEL=null, MSEL=null, RESETARM=false;
 const DEMO=false;
+const GW_LOGO='logo.webp';
 function showTitle(){
   MENU='main';RESETARM=false;
   const r=P.run;
   overlay(`<div class="titleWrap"><div class="modal menu" style="background:linear-gradient(180deg,rgba(30,38,104,.86),rgba(16,22,66,.9))">
-  <div class="bigLogo" style="font-size:62px">GATE<span>WARDEN</span></div><p class="tagline">Hordes from every side. One hero. Hold the Gate.</p>
+  ${GW_LOGO?`<img class="gwLogo" src="${GW_LOGO}" alt="Gatewarden" onerror="this.style.display='none';this.nextElementSibling.style.display=''"><div class="bigLogo" style="font-size:62px;display:none">GATE<span>WARDEN</span></div>`:`<div class="bigLogo" style="font-size:62px">GATE<span>WARDEN</span></div>`}<p class="tagline">Hordes from every side. One hero. Hold the Gate.</p>
   <div class="shardLine">${ICON_SHARD} ${P.shards} SOUL SHARDS</div>${rankBarHTML()}
   <div class="menuBtns tm">
    ${r?`<button class="btn mbtn primary" data-act="continue">CONTINUE<span class="contInfo">WAVE ${r.wave+1} · ${HEROES[r.hero].name.toUpperCase()} · ${MAPS[r.map].name.toUpperCase()}</span></button>`:''}
@@ -3606,7 +3621,7 @@ function howHTML(back){
   <div class="mbtns">${HOWPG===0?`<button class="btn mbtn ghost" data-act="howPg" data-arg="1">NEXT ▸</button>`:''}<button class="btn mbtn primary" data-act="${back}">${back==='pauseMenu'?'BACK':'GOT IT'}</button></div></div>`;
 }
 function pauseHTML(){
-  MENU='pause';return `<div class="modal" style="width:520px"><h2>PAUSED</h2><p>${HEROES[S.hero].name} · ${MAPS[S.map].name} · Wave ${S.wave} · Level ${S.level}</p><div class="menuBtns"><button class="btn mbtn primary" data-act="resume">RESUME</button><button class="btn mbtn ghost" data-act="settingsP">SETTINGS</button><button class="btn mbtn ghost" data-act="howp">HOW TO PLAY</button><button class="btn mbtn ghost" data-act="again">RESTART RUN</button><button class="btn mbtn ghost" data-act="title">SAVE &amp; QUIT TO MENU</button></div><p style="font-size:12px;margin-top:14px">Your run is saved at the start of every shop. Continue it from the main menu.</p></div>`;
+  MENU='pause';return `<div class="modal" style="width:520px"><h2>PAUSED</h2><p>${HEROES[S.hero].name} · ${MAPS[S.map].name} · Wave ${S.wave} · Level ${S.level}</p><div class="menuBtns"><button class="btn mbtn primary" data-act="resume">RESUME</button><button class="btn mbtn ghost" data-act="settingsP">SETTINGS</button><button class="btn mbtn ghost" data-act="howp">HOW TO PLAY</button><button class="btn mbtn ghost" data-act="again">RESTART RUN</button><button class="btn mbtn ghost" data-act="title">SAVE &amp; QUIT TO MENU</button></div><p style="font-size:12px;margin-top:14px">Your run is saved when each wave starts. Continue restarts the current wave with everything you bought.</p></div>`;
 }
 function togglePause(){
   if(S.phase==='shop'){if(S.paused){S.paused=false;renderShop();}else{S.paused=true;overlay(pauseHTML());}return;}
