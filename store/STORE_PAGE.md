@@ -50,13 +50,19 @@ Single-player · Steam Achievements · Full Controller Support · Steam Cloud ·
 - **Recommended:** Windows 10/11 64-bit · quad-core · 8 GB RAM · dedicated GPU · 500 MB storage
 
 ## AI content disclosure (Steamworks Content Survey) — draft, edit to match reality
-"Pre-generated content: parts of the game code, the vector character/enemy art, sound effects and procedural music were created with the help of generative AI tools and then reviewed, edited and tested by the developers. The game does not generate AI content while you play."
+"Pre-generated content: parts of the game code, the vector character/enemy art, the logo and some synthesised sound effects were created with the help of generative AI tools and then reviewed, edited and tested by the developers. The music and the recorded sound effects are human-made CC0 works (see game/audio/CREDITS.txt). The game does not generate AI content while you play."
 
 ## Pricing note
 Small action roguelites in this genre are commonly priced around US$4.99–9.99, often with a 10–20% launch discount. This is a market reference, not financial advice. Decide based on your content amount and goals.
 
 ## Assets included (store/)
+- trailer/gatewarden-trailer-1080p.mp4 — 29-second trailer, 1920×1080, 30 fps, with music (upload under Store Page → Trailers)
+- logo/ — the mascot logo (transparent and on dark) and the round icon
 - screenshots/ — ten 1920×1080 PNGs from real gameplay
 - capsules/ — header 920×430, small 462×174, main 1232×706, vertical 748×896, library capsule 600×900, library header 920×430, library hero 3840×1240 (no text), library logo 1280×720 (transparent), page background 1438×810, community icon 184×184
 
-These capsules are **drafts** generated from the game's own art. Capsule art drives clicks more than anything else on Steam, so commissioning a professional capsule before launch is strongly recommended.
+These capsules use the mascot logo over blurred gameplay. Capsule art drives clicks more than anything else on Steam, so commissioning a professional capsule before launch is strongly recommended.
+
+## Audio credits (all CC0, no attribution legally required; listed as a courtesy)
+- Music: "Medieval: Exploration" (menu and shop), "Battle Theme A" by cynicmusic.com (battle), "Epic Boss Battle" by Juhani Junkala (bosses), "Determined Pursuit" (trailer). Source: OpenGameArt.org.
+- Sound effects: "RPG Sound Pack" by artisticdude and "50 RPG sound effects" by Kenney. Source: OpenGameArt.org.

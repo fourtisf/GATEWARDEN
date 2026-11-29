@@ -292,7 +292,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
 .faq summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:rgba(62,242,208,.12);color:var(--teal);font-size:22px;font-weight:600;transition:transform .25s}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq p{padding:0 24px 22px;font-size:17.5px}
-@media (max-width:620px){.tv .go{position:static;transform:none;width:calc(100% - 24px);margin:12px}.tv .go:hover{transform:none}.trailer .cap{margin-top:20px}.trailer{padding-top:64px}}
+@media (max-width:620px){.tv .go{position:relative;left:auto;bottom:auto;transform:none;width:calc(100% - 24px);margin:12px}.tv .go:hover{transform:none}.trailer .cap{margin-top:20px}.trailer{padding-top:64px}}
 
 /* mascot logo */
 h1{margin:14px 0 6px;white-space:normal;text-shadow:none;font-size:0;line-height:0}
@@ -363,7 +363,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   <div class="wrap">
     <a class="brand" href="#top"><img src="assets/icon-192.png" alt="" width="46" height="46"><span>GATE<b>WARDEN</b></span></a>
     <nav>
-      <a href="#watch">Gameplay</a>
+      <a href="#watch">Trailer</a>
       <a href="#different">The big ideas</a>
       <a href="#heroes">Heroes</a>
       <a href="#lands">Lands</a>
@@ -420,15 +420,15 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
 
 <section class="trailer" id="watch"><div class="wrap">
   <div class="head c rv">
-    <span class="tag">Real gameplay</span>
-    <h2>Twenty seconds <em>at the Gate</em></h2>
-    <p>No cutscenes, no mock-ups. This is the game as it plays — wave seven, guards posted, the Gate awake.</p>
+    <span class="tag">Trailer</span>
+    <h2>Watch the <em>trailer</em></h2>
+    <p>Thirty seconds of real gameplay — no cutscenes, no mock-ups. Sound on.</p>
   </div>
   <div class="tv rv"><div class="in">
-    <div class="bar"><i></i><i></i><i></i>GATEWARDEN — WAVE 7<b>GAMEPLAY</b></div>
-    <video id="vid" muted loop playsinline preload="none" poster="assets/gameplay-poster.jpg" src="assets/gameplay.mp4"></video>
+    <div class="bar"><i></i><i></i><i></i>GATEWARDEN — OFFICIAL TRAILER<b>0:29</b></div>
+    <video id="vid" controls playsinline preload="none" poster="assets/trailer-poster.jpg" src="assets/trailer.mp4"></video>
   </div><a class="btn play big go" href="play">▶ Play it yourself — free</a></div>
-  <p class="cap rv">Captured from the browser demo.</p>
+  <p class="cap rv">Captured from the game. Music and sound effects are in the demo too.</p>
 </div></section>
 
 <section id="different">
@@ -706,8 +706,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   var prog=$('#prog');addEventListener('scroll',function(){var h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-innerHeight)*100)+'%';},{passive:true});
   $$('.card,.feat div,.steps div').forEach(function(el){el.addEventListener('mousemove',function(e){var r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px');});});
   var vid=$('#vid');
-  if(vid&&'IntersectionObserver' in window&&!calm){new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){vid.controls=true;});}else vid.pause();});},{threshold:.35}).observe(vid);}
-  else if(vid)vid.controls=true;
+  if(vid&&'IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)vid.pause();});},{threshold:.2}).observe(vid);}
 
   /* lightbox */
   var lb=$('#lb'),li=lb.querySelector('img');

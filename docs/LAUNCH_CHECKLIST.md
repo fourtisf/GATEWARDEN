@@ -27,7 +27,8 @@ Berikan AppID dan Depot ID ke Claude Code, lalu minta:
 Semua bahan sudah ada di folder `store/`:
 - **Teks**: `store/STORE_PAGE.md` berisi deskripsi pendek, deskripsi lengkap, tag, dan system requirements.
 - **Gambar**: `store/capsules/` (semua ukuran capsule wajib) dan `store/screenshots/` (10 screenshot 1920×1080).
-- **Trailer**: sangat disarankan, 30–60 detik gameplay. Belum ada; bisa direkam dengan OBS saat bermain.
+- **Trailer**: sudah ada, `store/trailer/gatewarden-trailer-1080p.mp4` (29 detik, 1080p, dengan musik). Upload di *Store Page → Trailers*.
+- **Logo**: `store/logo/` (logo transparan dan ikon bulat).
 - **AI Disclosure**: Steam mewajibkan pengungkapan konten AI di *Content Survey*. Draft teksnya ada di `STORE_PAGE.md`. Isi dengan jujur, karena game ini dibuat dengan bantuan AI.
 - **Content Survey / rating**: isi kuesioner kekerasan. Game ini berisi kekerasan fantasi kartun, tanpa darah atau gore.
 - Kirim halaman toko untuk direview, lalu **publish sebagai Coming Soon**. Mulai saat itu orang sudah bisa wishlist.
@@ -66,9 +67,9 @@ Semua bahan sudah ada di folder `store/`:
 - Minggu pertama: balas review, perbaiki bug cepat, dan rilis update kecil supaya game naik di algoritma Steam.
 
 ## Yang sebaiknya ditambah sebelum/sesudah rilis
-- Trailer 30–60 detik.
+- Trailer versi lebih panjang (45–60 detik) yang disunting editor, kalau ingin lebih menjual.
 - Capsule art profesional.
-- Musik asli. Musik sekarang dibuat otomatis oleh kode; boleh dipakai, tapi musik buatan komposer akan terasa lebih premium.
+- Musik khusus. Sekarang game memakai musik dan efek suara CC0 (bebas dipakai komersial, daftar di `game/audio/CREDITS.txt`); musik pesanan dari komposer akan membuat game lebih khas.
 - Bahasa: Inggris sudah ada. Indonesia, Mandarin (Simplified), dan Portugis-Brasil memperbesar pasar.
 - Demo untuk Next Fest.
 
