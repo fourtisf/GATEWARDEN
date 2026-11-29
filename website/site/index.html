@@ -303,6 +303,11 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
 .logo2{width:min(420px,80%);height:auto;margin:0 auto 18px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
 @media (max-width:1040px){.hero .wrap{grid-template-columns:minmax(0,1fr)}h1 .logo{width:min(340px,84%)}}
 
+#lang{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.07);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;font:700 14px 'Outfit',system-ui,sans-serif;cursor:pointer;margin-left:4px}
+#lang option{background:#121a47;color:#fff}
+.nav nav+#lang{margin-left:0}
+@media (max-width:1040px){#lang{margin-left:auto}.nav .btn{margin-left:0}.nav .wrap{gap:10px}}
+
 .rv{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}
@@ -370,6 +375,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
       <a href="#bestiary">Bestiary</a>
       <a href="#screens">Screenshots</a>
     </nav>
+    <select id="lang" aria-label="Language"><option value="en">EN</option><option value="id">ID</option><option value="es">ES</option><option value="zh">中文</option></select>
     <a class="btn play sm" href="play">▶ Play free demo</a>
   </div>
 </header>
@@ -653,10 +659,24 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   $('#yr').textContent=new Date().getFullYear();
 
+  /* languages: dictionaries in assets/lang/site-<code>.js keyed by the English innerHTML of each text element */
+  var SD=null,SL='en',SLANGS={en:1,id:1,es:1,zh:1},TITLE0=document.title;
+  function leafOk(el){for(var i=0;i<el.children.length;i++){var c=el.children[i];if(['EM','B','BR','I'].indexOf(c.tagName)<0||c.children.length||c.className)return false;}return true;}
+  function gwApply(){var els=document.querySelectorAll('main *, header *, footer *, .dock *');for(var i=0;i<els.length;i++){var el=els[i],tg=el.tagName.toUpperCase();
+    if(['SCRIPT','STYLE','SVG','IMG','VIDEO','CANVAS','BR','EM','I','SELECT','OPTION'].indexOf(tg)>=0||el.closest('svg'))continue;
+    if(tg==='B'&&el.parentElement&&leafOk(el.parentElement)&&el.parentElement.childNodes.length>1)continue;if(!leafOk(el))continue;
+    var h=el.innerHTML.trim();if(el.__tr===undefined||h!==el.__tr){if(!/[A-Za-z]{2}/.test(el.textContent))continue;el.__en=h;}
+    var t=(SD&&SD[el.__en])||el.__en;if(t!==h)el.innerHTML=t;el.__tr=el.innerHTML.trim();}
+    document.title=(SD&&SD[TITLE0])||TITLE0;document.documentElement.lang=SL;}
+  function gwLang(k){if(!SLANGS[k])k='en';SL=k;try{localStorage.setItem('gw.lang',k);}catch(e){}var sel=$('#lang');if(sel)sel.value=k;
+    if(k==='en'){SD=null;gwApply();return;}var g='GW_SITE_'+k;if(window[g]){SD=window[g];gwApply();return;}
+    var sc=document.createElement('script');sc.src='assets'+'/lang/site-'+k+'.js';sc.onload=function(){SD=window[g]||null;gwApply();};sc.onerror=function(){SD=null;gwApply();};document.head.appendChild(sc);}
+  $('#lang').addEventListener('change',function(){gwLang(this.value);});
+
   /* Steam buttons */
   $$('[data-steam]').forEach(function(a){
     if(url){a.href=url;a.target='_blank';a.rel='noopener';a.textContent='★ Wishlist on Steam';}
-    else{a.addEventListener('click',function(e){e.preventDefault();a.textContent='Steam page opens soon — play the demo now';});}
+    else{a.addEventListener('click',function(e){e.preventDefault();a.textContent='Steam page opens soon — play the demo now';gwApply();});}
   });
   if(url){
     $('[data-steam-pill]').textContent='Wishlist now on Steam · Free demo out now';
@@ -677,7 +697,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
     $('#hImg').src=ART+'hero_'+h[0]+'.png';$('#hImg').alt=h[1];$('#hRole').textContent=h[2];$('#hName').textContent=h[1];
     $('#hQuote').textContent='“'+h[4]+'”';$('#hDesc').textContent=h[5];
     $('#hChips').innerHTML=h[6].map(function(c){return '<span>'+c+'</span>';}).join('');
-    tabs.querySelectorAll('.tab').forEach(function(t,j){t.classList.toggle('on',j===i);t.setAttribute('aria-pressed',j===i);});}
+    tabs.querySelectorAll('.tab').forEach(function(t,j){t.classList.toggle('on',j===i);t.setAttribute('aria-pressed',j===i);});gwApply();}
   H.forEach(function(h,i){var b=document.createElement('button');b.className='tab';b.style.setProperty('--c',h[3]);
     b.innerHTML='<i><img src="'+ART+'hero_'+h[0]+'.png" alt="" loading="lazy"></i><div><b>'+h[1]+'</b><span>'+h[2]+'</span></div>';
     b.addEventListener('click',function(){auto=false;pick(i);});tabs.appendChild(b);});
@@ -690,6 +710,8 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   $('#beasts').innerHTML=M.map(function(m){return '<div class="beast'+(m[2]?' boss':'')+'"><img src="'+ART+'mon_'+m[0]+'.png" alt="" loading="lazy"><b>'+m[1]+'</b></div>';}).join('');
   var row=M.concat([['colossus']]).map(function(m){return '<img src="'+ART+'mon_'+m[0]+'.png" alt="" loading="lazy">';}).join('');
   $('#track').innerHTML=row+row;
+
+  (function(){var k='';try{k=localStorage.getItem('gw.lang')||'';}catch(e){}if(!k)k=(navigator.language||'en').slice(0,2).toLowerCase();gwLang(SLANGS[k]?k:'en');})();
 
   /* nav, dock, reveal, counters */
   var nav=$('#nav'),dock=$('#dock');
