@@ -210,7 +210,8 @@ section{padding:112px 0;position:relative}
 .land span{font-size:14px;color:#c5c9ee}
 
 /* bestiary */
-.beasts{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.beasts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+.beast b{overflow-wrap:anywhere}
 .beast{position:relative;border-radius:16px;background:linear-gradient(180deg,#151b4e,#0e1338);border:1px solid var(--line);padding:12px 6px 10px;text-align:center;transition:all .2s}
 .beast img{width:78%;margin:0 auto 4px;transition:transform .25s;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
 .beast b{font-size:14.5px;font-weight:600;color:#dfe2ff;display:block;line-height:1.2}
@@ -332,7 +333,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   .split.rev .frame{order:0}
   .split+.split{margin-top:72px}
   .lands{grid-template-columns:repeat(2,1fr)}
-  .beasts{grid-template-columns:repeat(4,1fr)}
+  .beasts{grid-template-columns:repeat(4,minmax(0,1fr))}
   .gal{grid-template-columns:repeat(2,1fr)}
   .feat{grid-template-columns:repeat(2,1fr)}
   .stats .grid{grid-template-columns:repeat(3,1fr)}
