@@ -480,6 +480,11 @@ html.portrait body::after{content:"↻  Turn your phone sideways to play";positi
 .touch .hcard img{width:60px;height:60px}
 .touch .hcard{padding:8px 10px}
 .touch .selInfo{margin-top:8px}
+.touch .mscroll>.menuBtns,.touch .mscroll>.rankBar{margin-left:auto;margin-right:auto}
+.touch .mscroll>.rankBar{width:380px;max-width:100%;margin-top:10px}
+.touch .keys{display:none}
+.touch .menuBtns.tm{margin-top:12px;gap:8px}
+.touch #shopBtn kbd,.touch #swapBtn kbd,.touch #shopBtn .kb,.touch #swapBtn .kb{display:none}
 </style>
 </head>
 <body>
@@ -2538,7 +2543,7 @@ function pickPact(i){if(S.modal!=='pact')return;const m=S.pactCh[i];S.pactWave=S
 const TUT=[['move','Move',()=>TOUCH?'drag the left side':'W A S D'],['atk','Defeat an enemy',()=>TOUCH?'automatic when close':'hold click or SPACE'],['dash','Dash',()=>TOUCH?'tap the dash button':'SHIFT'],['skill','Use a skill',()=>TOUCH?'tap a skill button':'Q · E · R'],['shrine','Step on a shrine',()=>'◆ on the minimap'],['shop','Open the shop',()=>TOUCH?'tap SHOP':'B']];
 function tutTick(hr){const t=F.tut;if(hr&&hr.moving)t.move=1;if(S.stats.heroKills>0)t.atk=1;if(S.cd.dash>0)t.dash=1;if(S.stats.casts>0)t.skill=1;if(F.shrineUsed)t.shrine=1;
   if(TUT.every(x=>t[x[0]])){F.tut=null;P.tips.tut=1;S.gold+=30;saveP();banner('TRAINING COMPLETE','+30 gold — now hold the Gate!','#3ef2d0');AU.chest();}}
-function drawTut(c){const t=F.tut;if(!t||S.phase!=='battle')return;const x=18,y=152,w=318,h=40+TUT.length*26;c.save();c.fillStyle='rgba(8,10,34,.82)';rr(c,x,y,w,h,12);c.fill();c.strokeStyle='rgba(62,242,208,.5)';c.lineWidth=1.5;c.stroke();
+function drawTut(c){const t=F.tut;if(!t||S.phase!=='battle')return;const x=TOUCH?VW-336:18,y=TOUCH?236:152,w=318,h=40+TUT.length*26;c.save();c.fillStyle='rgba(8,10,34,.82)';rr(c,x,y,w,h,12);c.fill();c.strokeStyle='rgba(62,242,208,.5)';c.lineWidth=1.5;c.stroke();
   c.textAlign='left';c.font='700 12px Silkscreen, monospace';c.fillStyle='#3ef2d0';c.fillText('TRAINING · +30 GOLD',x+14,y+24);
   TUT.forEach((r,i)=>{const yy=y+50+i*26,ok=!!t[r[0]];c.strokeStyle=ok?'#3ef2d0':'rgba(255,255,255,.45)';c.lineWidth=2;rr(c,x+14,yy-12,14,14,3);c.stroke();if(ok){c.fillStyle='#3ef2d0';c.fill();}
     c.font='600 13.5px Outfit, sans-serif';c.fillStyle=ok?'rgba(207,212,255,.5)':'#fff';c.fillText(r[1],x+38,yy);c.font='12px Outfit, sans-serif';c.fillStyle=ok?'rgba(143,152,201,.5)':'#aab2e0';c.textAlign='right';c.fillText(r[2](),x+w-14,yy);c.textAlign='left';});c.restore();}
