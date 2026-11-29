@@ -22,7 +22,7 @@ if os.path.isfile(game):
     g = open(game, encoding="utf-8").read()
     if 'src="config.js"' not in g:
         errs.append("play.html does not load config.js")
-    if 'href="play.html"' not in html:
+    if 'href="play"' not in html and 'href="play.html"' not in html:
         errs.append("index.html (landing) has no link to play.html")
     html += "\n" + g
 
