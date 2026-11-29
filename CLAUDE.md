@@ -297,6 +297,8 @@ Keep these hooks: they power balance testing. DevTools are disabled in packaged 
 - Achievements 25–28: `tame10`, `tameboss`, `gate4`, `swap5` (Steam entries and icons added). How to Play has a row for each idea. `sim2.js` answers the `gatepow` modal.
 - Bot after all three (Captain from Moonlit Ruins, 8 runs, buys every offer including tamed monsters, random Gate powers, never swaps): 10–20 (median 13.5, 1 win), the same band as before the update. Swapping heroes and choosing monsters deliberately are unmeasured.
 
+**Readable road buttons (owner: "the font hurts my eyes"):** the wave / road buttons in the shop (`.routeBtn`) and every `.contInfo` sub-label now use Outfit instead of the Silkscreen pixel font: 17 px bold for the label, 13.5 px for the line under it, with a dark text shadow on the pink button. Silkscreen stays for titles and short tags. If the owner complains about small pixel text elsewhere, switch that element to Outfit the same way rather than enlarging Silkscreen.
+
 **Balance reference** (bot, no upgrades, Moonlit Ruins): runs end around waves 11–20 and occasionally win. With Sanctum upgrades at level 4, it is mostly a win. Hellforge at near-max upgrades is about 50/50. Re-run bot sims after any number change.
 
 ## Conventions
