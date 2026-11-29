@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Gatewarden — hordes from every side, one hero, hold the Gate. An action roguelite with a tower-defense heart. Play the free demo in your browser, wishlist on Steam.">
-<meta name="theme-color" content="#0a0f2e">
+<meta name="theme-color" content="#070b22">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="Gatewarden — Hold the Gate">
 <meta name="twitter:description" content="Hordes from every side. One hero. Hold the Gate. Free browser demo.">
 <meta name="twitter:image" content="assets/og-image.jpg">
-<link rel="preload" href="fonts/outfit-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/silkscreen-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="config.js"></script>
 <title>Gatewarden — Hold the Gate</title>
@@ -29,145 +29,287 @@
 @font-face{font-family:'Outfit';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/outfit-latin-800-normal.woff2) format('woff2')}
 @font-face{font-family:'Silkscreen';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/silkscreen-latin-700-normal.woff2) format('woff2')}
 :root{
-  --bg:#070b22;--bg2:#0c1236;--panel:#121a47;--panel2:#1a1f55;--line:rgba(140,150,255,.18);
-  --teal:#3ef2d0;--pink:#ff5fa2;--violet:#9d7bff;--ink:#eef0ff;--mute:#aab0dc;
+  --bg:#070b22;--bg2:#0b1132;--panel:#111844;--panel2:#1a2058;--line:rgba(140,150,255,.18);--line2:rgba(140,150,255,.32);
+  --teal:#3ef2d0;--pink:#ff5fa2;--violet:#9d7bff;--ink:#f1f2ff;--mute:#aeb4e0;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Outfit',system-ui,sans-serif;font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-.tag{font-family:'Silkscreen',monospace;font-weight:700;font-size:13px;letter-spacing:.22em;color:var(--teal);text-transform:uppercase}
+button{font:inherit;color:inherit}
+.wrap{max-width:1220px;margin:0 auto;padding:0 24px}
+.tag{display:inline-flex;align-items:center;gap:12px;font-family:'Silkscreen',monospace;font-weight:700;font-size:13px;letter-spacing:.2em;color:var(--teal);text-transform:uppercase}
+.tag::before{content:"";width:28px;height:2px;background:linear-gradient(90deg,var(--teal),transparent)}
 h1,h2,h3{margin:0;line-height:1.08;font-weight:800;letter-spacing:-.02em}
-h2{font-size:clamp(32px,4.6vw,54px)}
-h3{font-size:24px;letter-spacing:-.01em}
+h2{font-size:clamp(34px,4.8vw,58px)}
+h2 em{font-style:normal;background:linear-gradient(100deg,var(--teal),#7bdcff 45%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font-size:25px;letter-spacing:-.01em}
 p{margin:0;color:var(--mute)}
 
 /* nav */
 .nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .25s,border-color .25s;border-bottom:1px solid transparent}
-.nav.on{background:rgba(7,11,34,.88);backdrop-filter:blur(12px);border-color:var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:28px;height:72px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:21px;letter-spacing:.08em}
-.brand img{width:36px;height:36px;border-radius:9px}
-.nav nav{display:flex;gap:26px;margin-left:auto;font-size:16px;font-weight:500;color:var(--mute)}
+.nav.on{background:rgba(7,11,34,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:74px}
+.brand{display:flex;align-items:center;gap:12px;font-family:'Silkscreen',monospace;font-weight:700;font-size:19px;letter-spacing:.14em}
+.brand b{color:var(--teal);font-weight:700}
+.brand img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 18px rgba(62,242,208,.35)}
+.nav nav{display:flex;gap:28px;margin-left:auto;font-size:16px;font-weight:500;color:var(--mute)}
+.nav nav a{position:relative;padding:6px 0}
+.nav nav a::after{content:"";position:absolute;left:0;right:100%;bottom:0;height:2px;background:var(--teal);transition:right .25s}
 .nav nav a:hover{color:var(--ink)}
+.nav nav a:hover::after{right:0}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;font-weight:800;font-size:18px;letter-spacing:.03em;padding:17px 30px;border:2px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s;white-space:nowrap}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;font-weight:800;font-size:18px;letter-spacing:.03em;padding:17px 30px;border:2px solid transparent;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s;white-space:nowrap;overflow:hidden}
 .btn:hover{transform:translateY(-2px)}
-.btn.play{background:linear-gradient(135deg,#3ef2d0,#27c9d8);color:#062028;box-shadow:0 10px 34px rgba(62,242,208,.34)}
-.btn.play:hover{box-shadow:0 14px 44px rgba(62,242,208,.5)}
-.btn.wish{background:rgba(255,95,162,.12);border-color:var(--pink);color:#ffd3e6}
-.btn.wish:hover{background:rgba(255,95,162,.24);box-shadow:0 10px 34px rgba(255,95,162,.28)}
+.btn.play{background:linear-gradient(135deg,#5ff7da,#27c9d8);color:#052028;box-shadow:0 10px 34px rgba(62,242,208,.36),inset 0 -3px 0 rgba(0,60,70,.25)}
+.btn.play::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sheen 3.4s infinite}
+@keyframes sheen{0%,55%{left:-60%}100%{left:130%}}
+.btn.play:hover{box-shadow:0 16px 50px rgba(62,242,208,.55),inset 0 -3px 0 rgba(0,60,70,.25)}
+.btn.wish{background:rgba(255,95,162,.12);border-color:var(--pink);color:#ffd6e8}
+.btn.wish:hover{background:rgba(255,95,162,.26);box-shadow:0 10px 34px rgba(255,95,162,.3)}
 .btn.sm{padding:11px 20px;font-size:15px;border-radius:11px}
-.btn.big{padding:21px 40px;font-size:21px}
+.btn.big{padding:21px 38px;font-size:21px;border-radius:16px}
 
 /* hero */
-.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:120px 0 90px;isolation:isolate;overflow:hidden}
-.hero .wrap{width:100%}
-.hero .bg{position:absolute;inset:0;z-index:-2;background:url(assets/shots/battle_captain.jpg) center/cover no-repeat;transform:scale(1.06);filter:saturate(1.15)}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
-  radial-gradient(1000px 560px at 26% 46%,rgba(7,11,34,.93),rgba(7,11,34,.55) 60%,transparent),
-  linear-gradient(180deg,rgba(7,11,34,.72) 0%,rgba(7,11,34,.35) 40%,var(--bg) 100%)}
-.hero .in{max-width:800px}
-.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.4);color:var(--teal);font-weight:600;font-size:15px}
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:118px 0 110px;isolation:isolate;overflow:hidden}
+.hero .bg{position:absolute;inset:-4%;z-index:-3;background:url(assets/shots/battle_captain.jpg) center/cover no-repeat;filter:blur(3px) saturate(1.2);opacity:.5;animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.05) translate(0,0)}to{transform:scale(1.14) translate(-2%,-2%)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(720px 520px at 76% 48%,rgba(62,242,208,.16),transparent 70%),
+  radial-gradient(620px 460px at 82% 62%,rgba(255,95,162,.16),transparent 70%),
+  linear-gradient(90deg,rgba(7,11,34,.96) 0%,rgba(7,11,34,.82) 42%,rgba(7,11,34,.5) 100%),
+  linear-gradient(180deg,rgba(7,11,34,.5) 0%,transparent 30%,var(--bg) 100%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(140,150,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(140,150,255,.07) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 70% 50%,#000 10%,transparent 68%);-webkit-mask-image:radial-gradient(ellipse at 70% 50%,#000 10%,transparent 68%)}
+#motes{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+.hero .wrap{width:100%;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:30px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.42);color:var(--teal);font-weight:600;font-size:15px}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);animation:blink 1.6s infinite}
 @keyframes blink{50%{opacity:.3}}
-h1{font-size:clamp(44px,8.6vw,104px);white-space:nowrap;letter-spacing:.02em;margin:22px 0 10px;background:linear-gradient(180deg,#fff 20%,#b9c2ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(120,110,255,.45))}
-.lead{font-size:clamp(22px,2.6vw,30px);font-weight:700;color:var(--ink);line-height:1.25}
-.lead b{color:var(--pink)}
-.sub{font-size:19px;margin:16px 0 34px;max-width:590px;color:#c9cdf0}
+h1{font-family:'Silkscreen',monospace;font-weight:700;font-size:clamp(34px,4.9vw,66px);letter-spacing:.04em;line-height:1;margin:24px 0 18px;white-space:nowrap;color:#fff;text-shadow:0 0 34px rgba(170,160,255,.7),0 6px 0 rgba(30,24,90,.9)}
+h1 b{font-weight:700;color:var(--teal);text-shadow:0 0 34px rgba(62,242,208,.75),0 6px 0 rgba(8,70,70,.9)}
+.lead{font-size:clamp(22px,2.5vw,31px);font-weight:700;color:var(--ink);line-height:1.25}
+.lead b{color:var(--pink);font-size:1.25em}
+.sub{font-size:19.5px;margin:16px 0 34px;max-width:560px;color:#cdd1f3}
 .cta{display:flex;flex-wrap:wrap;gap:16px}
-.note{margin-top:18px;font-size:15px;color:var(--mute)}
+.hero .btn.big{padding:19px 26px;font-size:19px}
+.note{margin-top:20px;font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 20px}
+.note span::before{content:"✓";color:var(--teal);font-weight:800;margin-right:7px}
+
+/* hero stage */
+.stage{position:relative;aspect-ratio:1/1;width:100%;max-width:640px;margin-left:auto}
+.stage .halo{position:absolute;left:50%;top:44%;width:86%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,95,162,.3),rgba(157,123,255,.18) 40%,transparent 68%);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.08);opacity:.8}}
+.ring{position:absolute;left:50%;top:76%;width:92%;aspect-ratio:2.6/1;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed rgba(62,242,208,.55);box-shadow:0 0 40px rgba(62,242,208,.25),inset 0 0 50px rgba(62,242,208,.14);animation:spin 40s linear infinite}
+.ring.r2{width:66%;border:2px solid rgba(255,95,162,.45);box-shadow:0 0 30px rgba(255,95,162,.25);animation:none}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.crystal{position:absolute;left:50%;top:6%;width:25%;transform:translateX(-50%);animation:float 4.5s ease-in-out infinite;filter:drop-shadow(0 0 28px rgba(255,95,162,.85))}
+@keyframes float{50%{transform:translateX(-50%) translateY(-14px)}}
+.stage .h{position:absolute;bottom:9%;width:33%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55));animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.stage .h1{left:-2%;bottom:17%;width:28%;animation-delay:-.4s}
+.stage .h2{left:15%;bottom:9%;width:32%;animation-delay:-1.2s}
+.stage .h3{left:33.5%;bottom:3%;width:38%;animation-delay:-2s;z-index:2}
+.stage .h4{left:55%;bottom:9%;width:32%;animation-delay:-.8s}
+.stage .h5{left:74%;bottom:17%;width:28%;animation-delay:-1.7s}
+.stage .m{position:absolute;width:15%;opacity:.5;filter:drop-shadow(0 0 12px rgba(255,60,90,.6));animation:creep 5s ease-in-out infinite}
+.stage .m1{left:-6%;top:18%}.stage .m2{right:-5%;top:12%;transform:scaleX(-1);animation-name:creep2}.stage .m3{right:-9%;top:44%;width:17%;transform:scaleX(-1);animation-name:creep2;animation-delay:-2s}.stage .m4{left:-10%;top:46%;animation-delay:-3s}
+@keyframes creep{50%{transform:translate(12px,5px)}}
+@keyframes creep2{50%{transform:scaleX(-1) translate(12px,5px)}}
+.scroll{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:13px;letter-spacing:.2em;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll::after{content:"";width:2px;height:28px;background:linear-gradient(var(--teal),transparent);animation:drop 1.8s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}60%{transform:scaleY(1);transform-origin:top}100%{opacity:0}}
+
+/* monster marquee */
+.march{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(90deg,#0d0a2c,#150c36,#0d0a2c);overflow:hidden;position:relative}
+.march::before,.march::after{content:"";position:absolute;top:0;bottom:0;width:140px;z-index:2;pointer-events:none}
+.march::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.march::after{right:0;background:linear-gradient(-90deg,var(--bg),transparent)}
+.march .track{display:flex;width:max-content;animation:march 46s linear infinite;padding:14px 0}
+.march img{width:92px;height:92px;margin:0 22px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+@keyframes march{to{transform:translateX(-50%)}}
 
 /* stats */
-.stats{margin-top:-46px;position:relative;z-index:2}
-.stats .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.stats .c{background:var(--bg2);padding:26px 12px;text-align:center}
-.stats b{display:block;font-size:44px;font-weight:800;line-height:1;background:linear-gradient(135deg,var(--teal),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stats span{font-size:15px;color:var(--mute);font-weight:500}
+.stats{padding:64px 0 0}
+.stats .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.stats .c{background:linear-gradient(180deg,#0f1640,#0b1132);padding:30px 12px;text-align:center}
+.stats b{display:block;font-size:52px;font-weight:800;line-height:1;background:linear-gradient(135deg,var(--teal),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{font-size:15.5px;color:var(--mute);font-weight:500}
 
-section{padding:104px 0}
-.head{max-width:760px;margin-bottom:52px}
-.head h2{margin:14px 0 16px}
-.head p{font-size:20px}
+section{padding:112px 0;position:relative}
+.head{max-width:780px;margin-bottom:56px}
+.head.c{text-align:center;margin-left:auto;margin-right:auto}
+.head.c .tag::after{content:"";width:28px;height:2px;background:linear-gradient(-90deg,var(--teal),transparent)}
+.head h2{margin:16px 0 18px}
+.head p{font-size:20.5px}
+.alt{background:linear-gradient(180deg,var(--bg),var(--bg2) 22%,var(--bg2) 78%,var(--bg))}
 
 /* pillars */
-.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.card{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:22px;padding:32px 28px;overflow:hidden;transition:transform .2s,border-color .2s}
-.card:hover{transform:translateY(-4px);border-color:rgba(62,242,208,.5)}
-.card::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c,var(--teal))}
-.card .ic{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.06);border:1px solid var(--line);margin-bottom:20px}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:24px;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-6px);border-color:var(--c);box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 40px color-mix(in srgb,var(--c) 25%,transparent)}
+.card .art{position:relative;height:210px;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),#0d1238;border-bottom:1px solid var(--line);overflow:hidden}
+.card .art img{height:150px;width:auto;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5));transition:transform .3s}
+.card:hover .art img{transform:scale(1.08)}
+.card .art .duo{display:flex;align-items:flex-end;gap:2px}
+.card .art .arrow{font-size:34px;font-weight:800;color:var(--c);margin:0 8px 46px}
+.card .num{position:absolute;left:18px;top:14px;font-family:'Silkscreen',monospace;font-weight:700;font-size:15px;color:var(--c);letter-spacing:.1em}
+.card .tx{padding:28px 28px 30px}
 .card h3{margin-bottom:10px}
-.card p{font-size:17px}
-.card .k{display:inline-block;margin-top:16px;font-size:14px;font-weight:700;color:var(--c,var(--teal));letter-spacing:.06em}
+.card p{font-size:17.5px}
+.card .k{display:inline-block;margin-top:18px;padding:6px 12px;border-radius:8px;font-size:13.5px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);letter-spacing:.06em}
+
+/* heroes */
+.roster{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:stretch}
+.tabs{display:grid;gap:12px}
+.tab{display:flex;align-items:center;gap:14px;text-align:left;padding:10px 16px 10px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:all .2s}
+.tab i{flex:none;width:62px;height:62px;border-radius:12px;background:#0b1034;overflow:hidden;display:block}
+.tab img{width:100%;height:100%;transform:scale(1.75);transform-origin:50% 30%}
+.tab b{display:block;font-size:20px;line-height:1.2}
+.tab span{font-size:13px;color:var(--mute);letter-spacing:.08em;font-weight:600}
+.tab:hover{border-color:var(--line2);transform:translateX(4px)}
+.tab.on{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 26%,var(--panel)),var(--panel));border-color:var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 22%,transparent)}
+.tab.on span{color:var(--c)}
+.show{position:relative;border-radius:26px;border:1px solid var(--line);background:radial-gradient(520px 380px at 26% 60%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),linear-gradient(135deg,#141a4c,#0c1236);display:grid;grid-template-columns:42% 1fr;align-items:center;overflow:hidden;min-height:440px;transition:background .3s}
+.show .big{width:100%;max-width:390px;margin:0 auto;filter:drop-shadow(0 18px 18px rgba(0,0,0,.55));animation:bob 3.2s ease-in-out infinite}
+.show .info{padding:36px 40px 36px 8px}
+.show .role{font-family:'Silkscreen',monospace;font-weight:700;font-size:14px;letter-spacing:.16em;color:var(--c)}
+.show h3{font-size:clamp(38px,4.4vw,56px);margin:8px 0 14px}
+.show blockquote{margin:0 0 18px;padding-left:18px;border-left:3px solid var(--c);font-size:21px;font-style:italic;color:#e3e5ff;line-height:1.4}
+.show p{font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chips span{padding:7px 13px;border-radius:9px;font-size:14.5px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#dfe2ff}
 
 /* split */
-.split{display:grid;grid-template-columns:1.15fr 1fr;gap:54px;align-items:center}
-.split.rev .shot{order:2}
-.shot{border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(157,123,255,.15)}
-.split h2{font-size:clamp(28px,3.6vw,42px);margin:12px 0 16px}
-.split p{font-size:18.5px}
-.list{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:12px}
-.list li{position:relative;padding-left:30px;color:#d5d8f5;font-size:17.5px}
-.list li::before{content:"";position:absolute;left:0;top:.5em;width:14px;height:14px;border-radius:4px;background:var(--teal);transform:rotate(45deg) scale(.7);box-shadow:0 0 12px rgba(62,242,208,.6)}
-.alt{background:linear-gradient(180deg,var(--bg),var(--bg2) 30%,var(--bg2) 70%,var(--bg))}
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:center}
+.split+.split{margin-top:104px}
+.split.rev .frame{order:2}
+.frame{position:relative;border-radius:18px;padding:10px;background:linear-gradient(135deg,rgba(62,242,208,.5),rgba(157,123,255,.25) 40%,rgba(255,95,162,.5));box-shadow:0 34px 90px rgba(0,0,0,.6);transition:transform .4s;display:block}
+.frame img{border-radius:10px;width:100%}
+.frame:hover{transform:translateY(-6px) scale(1.01)}
+.frame::after{content:"⤢";position:absolute;right:22px;top:20px;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(7,11,34,.8);border:1px solid var(--line2);font-size:20px;opacity:0;transition:opacity .2s}
+.frame:hover::after{opacity:1}
+.split h2{font-size:clamp(29px,3.6vw,44px);margin:14px 0 16px}
+.split p{font-size:19px}
+.list{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:13px}
+.list li{position:relative;padding-left:32px;color:#d9dcf8;font-size:17.5px}
+.list li::before{content:"";position:absolute;left:2px;top:.48em;width:13px;height:13px;border-radius:3px;background:var(--teal);transform:rotate(45deg);box-shadow:0 0 12px rgba(62,242,208,.7)}
+
+/* lands */
+.lands{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.land{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:12/7;background:var(--panel);transition:transform .25s,border-color .25s}
+.land img{width:100%;height:100%;object-fit:cover;transition:transform .5s;filter:saturate(1.2) brightness(1.15)}
+.land:hover{transform:translateY(-4px);border-color:var(--teal)}
+.land:hover img{transform:scale(1.12)}
+.land div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;background:linear-gradient(transparent 30%,rgba(7,11,34,.92))}
+.land b{font-size:19px;line-height:1.2}
+.land span{font-size:14px;color:#c5c9ee}
+
+/* bestiary */
+.beasts{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.beast{position:relative;border-radius:16px;background:linear-gradient(180deg,#151b4e,#0e1338);border:1px solid var(--line);padding:12px 6px 10px;text-align:center;transition:all .2s}
+.beast img{width:78%;margin:0 auto 4px;transition:transform .25s;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.beast b{font-size:14.5px;font-weight:600;color:#dfe2ff;display:block;line-height:1.2}
+.beast:hover{border-color:var(--teal);background:linear-gradient(180deg,#17355a,#0e1d44);transform:translateY(-4px);box-shadow:0 0 26px rgba(62,242,208,.25)}
+.beast:hover img{transform:scale(1.14)}
+.beast.boss{border-color:rgba(255,95,162,.45)}
+.beast.boss::before{content:"BOSS";position:absolute;left:8px;top:8px;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--pink)}
 
 /* gallery */
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .gal a{border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative;display:block;aspect-ratio:16/9;background:var(--panel)}
-.gal img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.gal a:first-child{grid-column:span 2;grid-row:span 2}
+.gal img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .gal a:hover img{transform:scale(1.06)}
-.gal span{position:absolute;left:0;right:0;bottom:0;padding:26px 16px 12px;font-size:15px;font-weight:600;background:linear-gradient(transparent,rgba(7,11,34,.92))}
+.gal a:hover{border-color:var(--teal)}
+.gal span{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;font-size:15.5px;font-weight:600;background:linear-gradient(transparent,rgba(7,11,34,.94))}
 
 /* features */
 .feat{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.feat div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
-.feat b{display:block;font-size:18px;margin-bottom:6px;color:var(--ink)}
+.feat div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 22px;transition:border-color .2s,transform .2s}
+.feat div:hover{border-color:var(--line2);transform:translateY(-3px)}
+.feat b{display:block;font-size:18.5px;margin-bottom:6px;color:var(--ink)}
 .feat span{font-size:15.5px;color:var(--mute);line-height:1.5;display:block}
-.feat i{font-style:normal;font-size:26px;display:block;margin-bottom:10px}
+.feat i{font-style:normal;font-size:24px;width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.3);margin-bottom:14px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
+.steps div{position:relative;padding:30px 26px 28px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
+.steps div::before{counter-increment:s;content:"0" counter(s);font-family:'Silkscreen',monospace;font-weight:700;font-size:40px;color:transparent;-webkit-text-stroke:1.5px var(--teal);display:block;margin-bottom:12px;line-height:1}
+.steps b{font-size:22px;display:block;margin-bottom:8px}
+.steps span{color:var(--mute);font-size:17px}
 
 /* final */
-.final{text-align:center;padding:120px 0;position:relative;isolation:isolate}
-.final::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(700px 380px at 50% 50%,rgba(255,95,162,.2),transparent 70%),radial-gradient(900px 480px at 50% 60%,rgba(62,242,208,.12),transparent 70%)}
-.final h2{font-size:clamp(38px,6vw,72px);margin:14px 0 18px}
-.final p{font-size:21px;max-width:620px;margin:0 auto 36px}
+.final{text-align:center;padding:130px 0 140px;isolation:isolate;overflow:hidden}
+.final::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(700px 400px at 50% 46%,rgba(255,95,162,.24),transparent 70%),radial-gradient(1000px 520px at 50% 60%,rgba(62,242,208,.14),transparent 70%)}
+.final .crystal{position:static;display:block;width:96px;margin:0 auto 26px;transform:none;animation:bob 4s ease-in-out infinite}
+.final h2{font-size:clamp(40px,6.2vw,76px);margin:16px 0 18px}
+.final p{font-size:21.5px;max-width:640px;margin:0 auto 38px}
 .final .cta{justify-content:center}
 footer{border-top:1px solid var(--line);padding:34px 0;font-size:15px;color:var(--mute)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justify-content:space-between}
 
+/* mobile sticky cta */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(7,11,34,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:none;transform:translateY(110%);transition:transform .3s}
+.dock.on{transform:none}
+.dock .btn{width:100%}
+
 /* lightbox */
-#lb{position:fixed;inset:0;z-index:99;background:rgba(4,6,20,.94);display:none;place-items:center;padding:24px;cursor:zoom-out}
+#lb{position:fixed;inset:0;z-index:99;background:rgba(4,6,20,.95);display:none;place-items:center;padding:24px;cursor:zoom-out}
 #lb.on{display:grid}
-#lb img{max-width:min(1280px,100%);max-height:90vh;border-radius:14px;border:1px solid var(--line)}
+#lb img{max-width:min(1500px,100%);max-height:90vh;border-radius:14px;border:1px solid var(--line2);box-shadow:0 0 80px rgba(62,242,208,.2)}
 
-.rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s}
+.rv{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}.pill i{animation:none}}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
-@media (max-width:980px){
-  .pillars{grid-template-columns:1fr}
-  .split,.split.rev{grid-template-columns:1fr;gap:28px}
-  .split.rev .shot{order:0}
+@media (max-width:1040px){
+  .hero .wrap{grid-template-columns:1fr;gap:10px}
+  .hero{padding:110px 0 70px;min-height:0}
+  .stage{margin:10px auto 0;max-width:520px}
+  .scroll{display:none}
+  .pillars,.steps{grid-template-columns:1fr}
+  .roster{grid-template-columns:1fr}
+  .roster>*{min-width:0}
+  .tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .tab i{width:48px;height:48px}
+  .tab{flex-direction:column;padding:8px 4px;gap:6px;text-align:center}
+  .tab span{display:none}
+  .tab b{font-size:13.5px}
+  .tab div{min-width:0}
+  .tab:hover{transform:none}
+  .split,.split.rev{grid-template-columns:1fr;gap:30px}
+  .split.rev .frame{order:0}
+  .split+.split{margin-top:72px}
+  .lands{grid-template-columns:repeat(2,1fr)}
+  .beasts{grid-template-columns:repeat(4,1fr)}
   .gal{grid-template-columns:repeat(2,1fr)}
   .feat{grid-template-columns:repeat(2,1fr)}
   .stats .grid{grid-template-columns:repeat(3,1fr)}
-  .stats .c:nth-child(n+4){grid-column:span 1}
   .nav nav{display:none}
   .nav .btn{margin-left:auto}
-  section{padding:76px 0}
+  section{padding:80px 0}
 }
-@media (max-width:560px){
+@media (max-width:620px){
   body{font-size:17px}
   .wrap{padding:0 16px}
-  .hero{padding:104px 0 80px;min-height:0}
+  .brand span{display:none}
   .cta .btn{width:100%}
-  .gal,.feat{grid-template-columns:1fr}
+  .show{grid-template-columns:1fr;text-align:left}
+  .show .big{max-width:230px;margin-top:18px}
+  .show .info{padding:8px 22px 28px}
+  .gal{grid-template-columns:1fr}
+  .gal a:first-child{grid-column:auto;grid-row:auto}
+  .feat{grid-template-columns:1fr}
   .stats .grid{grid-template-columns:repeat(2,1fr)}
   .stats .c:last-child{grid-column:span 2}
-  .stats b{font-size:36px}
-  .brand span{display:none}
+  .stats b{font-size:40px}
+  .march img{width:68px;height:68px;margin:0 14px}
+  .dock{display:block}
+  footer{padding-bottom:96px}
+  .card .art{height:180px}
 }
 </style>
 </head>
@@ -175,11 +317,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/icon-192.png" alt="" width="36" height="36"><span>GATEWARDEN</span></a>
+    <a class="brand" href="#top"><img src="assets/icon-192.png" alt="" width="38" height="38"><span>GATE<b>WARDEN</b></span></a>
     <nav>
-      <a href="#different">What's different</a>
+      <a href="#different">The big ideas</a>
+      <a href="#heroes">Heroes</a>
+      <a href="#lands">Lands</a>
+      <a href="#bestiary">Bestiary</a>
       <a href="#screens">Screenshots</a>
-      <a href="#features">Features</a>
     </nav>
     <a class="btn play sm" href="play.html">▶ Play free demo</a>
   </div>
@@ -188,79 +332,120 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
 <main id="top">
 <section class="hero">
   <div class="bg"></div>
-  <div class="wrap"><div class="in">
-    <span class="pill"><i></i><span data-steam-pill>Coming soon to Steam · Free demo out now</span></span>
-    <h1>GATEWARDEN</h1>
-    <p class="lead">Hordes from every side. One hero. <b>Hold the Gate.</b></p>
-    <p class="sub">An action roguelite with a tower-defense heart. Fight in the thick of it, raise an army, tame the monsters you slay — and make the Gate itself fight back.</p>
-    <div class="cta">
-      <a class="btn play big" href="play.html">▶ Play the free demo</a>
-      <a class="btn wish big" data-steam href="#wishlist">Coming soon to Steam</a>
+  <canvas id="motes"></canvas>
+  <div class="wrap">
+    <div>
+      <span class="pill"><i></i><span data-steam-pill>Coming soon to Steam · Free demo out now</span></span>
+      <h1>GATE<b>WARDEN</b></h1>
+      <p class="lead">Hordes from every side. One hero.<br><b>Hold the Gate.</b></p>
+      <p class="sub">An action roguelite with a tower-defense heart. Fight in the thick of it, raise an army, tame the monsters you slay — and make the Gate itself fight back.</p>
+      <div class="cta">
+        <a class="btn play big" href="play.html">▶ Play the free demo</a>
+        <a class="btn wish big" data-steam href="#wishlist">Coming soon to Steam</a>
+      </div>
+      <p class="note"><span>Runs in your browser</span><span>No download, no sign-up</span><span>Keyboard, mouse or gamepad</span></p>
     </div>
-    <p class="note">Runs in your browser · no download, no sign-up · keyboard, mouse or gamepad</p>
-  </div></div>
+    <div class="stage" aria-hidden="true">
+      <div class="halo"></div>
+      <div class="ring"></div><div class="ring r2"></div>
+      <img class="m m1" src="assets/art/mon_bat.png" alt="">
+      <img class="m m2" src="assets/art/mon_ghost.png" alt="">
+      <img class="m m3" src="assets/art/mon_brute.png" alt="">
+      <img class="m m4" src="assets/art/mon_goblin.png" alt="">
+      <svg class="crystal" viewBox="0 0 100 150"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0e4"/><stop offset=".5" stop-color="#ff5fa2"/><stop offset="1" stop-color="#b3267a"/></linearGradient></defs><path d="M50 4 92 62 50 146 8 62Z" fill="url(#cg)" stroke="#2a0f3c" stroke-width="5" stroke-linejoin="round"/><path d="M50 4 50 146M8 62 50 78 92 62" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"/><path d="M50 4 8 62 50 78Z" fill="rgba(255,255,255,.28)"/></svg>
+      <img class="h h1" src="assets/art/hero_warden.png" alt="">
+      <img class="h h2" src="assets/art/hero_ranger.png" alt="">
+      <img class="h h4" src="assets/art/hero_arcanist.png" alt="">
+      <img class="h h5" src="assets/art/hero_shade.png" alt="">
+      <img class="h h3" src="assets/art/hero_captain.png" alt="">
+    </div>
+  </div>
+  <div class="scroll">SCROLL</div>
 </section>
 
+<div class="march" aria-hidden="true"><div class="track" id="track"></div></div>
+
 <div class="stats"><div class="wrap"><div class="grid rv">
-  <div class="c"><b>5</b><span>playable heroes</span></div>
-  <div class="c"><b>8</b><span>lands to defend</span></div>
-  <div class="c"><b>9</b><span>bosses</span></div>
-  <div class="c"><b>35</b><span>monsters to tame</span></div>
-  <div class="c"><b>20</b><span>waves per run</span></div>
+  <div class="c"><b data-n="5">5</b><span>playable heroes</span></div>
+  <div class="c"><b data-n="8">8</b><span>lands to defend</span></div>
+  <div class="c"><b data-n="9">9</b><span>bosses</span></div>
+  <div class="c"><b data-n="35">35</b><span>monsters to tame</span></div>
+  <div class="c"><b data-n="20">20</b><span>waves per run</span></div>
 </div></div></div>
 
 <section id="different">
   <div class="wrap">
     <div class="head rv">
       <span class="tag">Not just another horde game</span>
-      <h2>Three ideas that change every run</h2>
-      <p>You are not a lone survivor and not a hand in the sky placing towers. You are the Warden — in the fight, with everything you have built standing behind you.</p>
+      <h2>Three ideas that <em>change every run</em></h2>
+      <p>You are not a lone survivor, and not a hand in the sky placing towers. You are the Warden — in the fight, with everything you have built standing behind you.</p>
     </div>
     <div class="pillars">
       <div class="card rv" style="--c:#3ef2d0">
-        <div class="ic">🐉</div>
-        <h3>Tame the horde</h3>
-        <p>Slay enough of any monster and it joins your side. Goblins, wraiths, golems — even bosses — become soldiers you can recruit, merge and command.</p>
-        <span class="k">35 ENTRIES IN THE BESTIARY</span>
+        <div class="art"><span class="num">01</span><div class="duo"><img src="assets/art/mon_brute.png" alt="" loading="lazy"><span class="arrow">→</span><img src="assets/art/hero_captain.png" alt="" loading="lazy"></div></div>
+        <div class="tx"><h3>Tame the horde</h3>
+        <p>Slay enough of any monster and it joins your side. Goblins, wraiths, golems — even bosses — become soldiers you recruit, merge and command.</p>
+        <span class="k">35 ENTRIES IN THE BESTIARY</span></div>
       </div>
-      <div class="card rv" style="--c:#ff5fa2">
-        <div class="ic">💎</div>
-        <h3>The Gate fights back</h3>
+      <div class="card rv d1" style="--c:#ff5fa2">
+        <div class="art"><span class="num">02</span><svg viewBox="0 0 100 150" style="height:150px;filter:drop-shadow(0 0 22px rgba(255,95,162,.9))"><path d="M50 4 92 62 50 146 8 62Z" fill="url(#cg)" stroke="#2a0f3c" stroke-width="5" stroke-linejoin="round"/><path d="M50 4 50 146M8 62 50 78 92 62" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"/><path d="M50 4 8 62 50 78Z" fill="rgba(255,255,255,.28)"/></svg></div>
+        <div class="tx"><h3>The Gate fights back</h3>
         <p>The thing you protect is a weapon. Awaken it with lasers, lightning storms, time fields and shockwaves — a different arsenal every run.</p>
-        <span class="k">6 GATE POWERS</span>
+        <span class="k">6 GATE POWERS</span></div>
       </div>
-      <div class="card rv" style="--c:#9d7bff">
-        <div class="ic">⚔️</div>
-        <h3>Play as any hero you hire</h3>
+      <div class="card rv d2" style="--c:#9d7bff">
+        <div class="art"><span class="num">03</span><div class="duo"><img src="assets/art/hero_shade.png" alt="" loading="lazy"><span class="arrow">⇄</span><img src="assets/art/hero_arcanist.png" alt="" loading="lazy"></div></div>
+        <div class="tx"><h3>Play as any hero you hire</h3>
         <p>Hire other heroes into your army, then swap bodies with them mid-battle. One key, a new move set, a new way out of trouble.</p>
-        <span class="k">SWAP IN AN INSTANT</span>
+        <span class="k">SWAP IN AN INSTANT</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="alt">
+<section id="heroes" class="alt">
   <div class="wrap">
-    <div class="split rv">
-      <a class="shot" href="assets/shots/boss_witch.jpg" data-lb><img src="assets/shots/boss_witch.jpg" alt="A boss fight at the Gate" loading="lazy" width="1280" height="720"></a>
-      <div>
-        <span class="tag">Fight</span>
-        <h2>You are in the battle, not above it</h2>
-        <p>Dash, strike and unleash ultimates while enemies pour in from every direction. Allies near you hit harder, so where you stand matters.</p>
-        <ul class="list">
-          <li>Five heroes with their own weapons, skills and ultimates</li>
-          <li>Nine bosses with telegraphed attack patterns</li>
-          <li>Shrines, enemy nests, lost chests and wave challenges</li>
-        </ul>
+    <div class="head rv">
+      <span class="tag">Choose your Warden</span>
+      <h2>Five heroes. <em>Five ways to hold the line.</em></h2>
+      <p>Each has their own weapon, skills, ultimate and voice. Play one, hire the others, swap between them when the fight turns.</p>
+    </div>
+    <div class="roster rv">
+      <div class="tabs" id="tabs"></div>
+      <div class="show" id="show">
+        <img class="big" id="hImg" src="assets/art/hero_captain.png" alt="Captain">
+        <div class="info">
+          <div class="role" id="hRole">BLADE OF THE GATE</div>
+          <h3 id="hName">Captain</h3>
+          <blockquote id="hQuote">“I was born behind this Gate. I will die in front of it.”</blockquote>
+          <p id="hDesc">Balanced swordsman. Wide slashes — every third swing spins.</p>
+          <div class="chips" id="hChips"></div>
+        </div>
       </div>
     </div>
   </div>
-  <div class="wrap" style="margin-top:96px">
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="split rv">
+      <a class="frame" href="assets/shots/boss_witch.jpg" data-lb><img src="assets/shots/boss_witch.jpg" alt="A boss telegraphs its charge at the hero" loading="lazy" width="1600" height="900"></a>
+      <div>
+        <span class="tag">Fight</span>
+        <h2>You are in the battle, <em>not above it</em></h2>
+        <p>Dash, strike and unleash ultimates while enemies pour in from every direction. Allies near you hit harder, so where you stand matters.</p>
+        <ul class="list">
+          <li>Nine bosses with telegraphed attack patterns</li>
+          <li>Shrines, enemy nests, lost chests and wave challenges</li>
+          <li>Level up mid-fight and build a new weapon set every run</li>
+        </ul>
+      </div>
+    </div>
     <div class="split rev rv">
-      <a class="shot" href="assets/shots/shop_army.jpg" data-lb><img src="assets/shots/shop_army.jpg" alt="The shop: recruit soldiers and post guards" loading="lazy" width="1280" height="720"></a>
+      <a class="frame" href="assets/shots/shop_army.jpg" data-lb><img src="assets/shots/shop_army.jpg" alt="The field shop: recruit soldiers and post guards" loading="lazy" width="1600" height="900"></a>
       <div>
         <span class="tag">Build</span>
-        <h2>An army with no limit, a fortress that rebuilds</h2>
+        <h2>An army with no limit, <em>a fortress that rebuilds</em></h2>
         <p>Recruit and merge soldiers, post cannons, towers and barricades around the Gate — each with its own keeper — and open the shop any time, even mid-fight.</p>
         <ul class="list">
           <li>20+ unit types, each with a signature skill</li>
@@ -269,16 +454,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
         </ul>
       </div>
     </div>
-  </div>
-  <div class="wrap" style="margin-top:96px">
     <div class="split rv">
-      <a class="shot" href="assets/shots/hellforge_arcanist.jpg" data-lb><img src="assets/shots/hellforge_arcanist.jpg" alt="The Hellforge land" loading="lazy" width="1280" height="720"></a>
+      <a class="frame" href="assets/shots/gate_power.jpg" data-lb><img src="assets/shots/gate_power.jpg" alt="Choosing a Gate power" loading="lazy" width="1600" height="900"></a>
       <div>
         <span class="tag">Choose</span>
-        <h2>Every wave, a new land and a new gamble</h2>
-        <p>The battlefield changes each wave. Pick the safe road or the dangerous one, strike pacts for power at a price, and meet strangers on the way.</p>
+        <h2>Every wave, <em>a new gamble</em></h2>
+        <p>Awaken the Gate, pick the safe road or the dangerous one, strike pacts for power at a price, and meet strangers on the way.</p>
         <ul class="list">
-          <li>Eight lands with their own terrain, enemies, boss and music</li>
+          <li>Gate powers, relics, cards and evolutions</li>
           <li>Road events, pacts and risky shortcuts</li>
           <li>Easy, Normal, Hard — then Ascension for the brave</li>
         </ul>
@@ -287,28 +470,59 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
   </div>
 </section>
 
-<section id="screens">
+<section id="lands" class="alt">
   <div class="wrap">
-    <div class="head rv">
-      <span class="tag">Screenshots</span>
-      <h2>See it in motion</h2>
+    <div class="head c rv">
+      <span class="tag">Eight lands</span>
+      <h2>The battlefield <em>changes every wave</em></h2>
+      <p>Each land has its own terrain, enemies, boss, music — and a pool that helps or hurts whoever steps in it.</p>
     </div>
-    <div class="gal rv">
-      <a href="assets/shots/battle_captain.jpg" data-lb><img src="assets/shots/battle_captain.jpg" alt="" loading="lazy"><span>Hold the Gate with guards and army</span></a>
-      <a href="assets/shots/frozen_ranger.jpg" data-lb><img src="assets/shots/frozen_ranger.jpg" alt="" loading="lazy"><span>The Frozen Pass</span></a>
-      <a href="assets/shots/boss_witch.jpg" data-lb><img src="assets/shots/boss_witch.jpg" alt="" loading="lazy"><span>Boss waves</span></a>
-      <a href="assets/shots/new_skill.jpg" data-lb><img src="assets/shots/new_skill.jpg" alt="" loading="lazy"><span>Pick new skills as you level</span></a>
-      <a href="assets/shots/hero_select.jpg" data-lb><img src="assets/shots/hero_select.jpg" alt="" loading="lazy"><span>Five heroes, eight lands</span></a>
-      <a href="assets/shots/hellforge_arcanist.jpg" data-lb><img src="assets/shots/hellforge_arcanist.jpg" alt="" loading="lazy"><span>The Hellforge</span></a>
+    <div class="lands rv">
+      <div class="land"><img src="assets/art/land_0.jpg" alt="" loading="lazy"><div><b>Moonlit Ruins</b><span>Healing moon pools</span></div></div>
+      <div class="land"><img src="assets/art/land_1.jpg" alt="" loading="lazy"><div><b>Crystal Caverns</b><span>Skills recharge faster</span></div></div>
+      <div class="land"><img src="assets/art/land_2.jpg" alt="" loading="lazy"><div><b>Frozen Pass</b><span>Ice that makes you fast</span></div></div>
+      <div class="land"><img src="assets/art/land_3.jpg" alt="" loading="lazy"><div><b>Sunscar Dunes</b><span>Quicksand slows everyone</span></div></div>
+      <div class="land"><img src="assets/art/land_4.jpg" alt="" loading="lazy"><div><b>Witchmarsh</b><span>Toxic, poisonous bogs</span></div></div>
+      <div class="land"><img src="assets/art/land_5.jpg" alt="" loading="lazy"><div><b>Bloodmoon Graveyard</b><span>Wells of raw power</span></div></div>
+      <div class="land"><img src="assets/art/land_6.jpg" alt="" loading="lazy"><div><b>Stormpeak</b><span>Pools that shock the horde</span></div></div>
+      <div class="land"><img src="assets/art/land_7.jpg" alt="" loading="lazy"><div><b>Hellforge</b><span>Lava burns friend and foe</span></div></div>
     </div>
   </div>
 </section>
 
-<section id="features" class="alt">
+<section id="bestiary">
+  <div class="wrap">
+    <div class="head c rv">
+      <span class="tag">The Bestiary</span>
+      <h2>Today's enemy. <em>Tomorrow's soldier.</em></h2>
+      <p>Every monster you defeat is counted. Slay enough of a kind and it can be hired in the shop — bosses included.</p>
+    </div>
+    <div class="beasts rv" id="beasts"></div>
+  </div>
+</section>
+
+<section id="screens" class="alt">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="tag">Screenshots</span>
+      <h2>See it <em>in action</em></h2>
+    </div>
+    <div class="gal rv">
+      <a href="assets/shots/battle_captain.jpg" data-lb><img src="assets/shots/battle_captain.jpg" alt="" loading="lazy"><span>Hold the Gate with guards, army and Gate powers</span></a>
+      <a href="assets/shots/bestiary.jpg" data-lb><img src="assets/shots/bestiary.jpg" alt="" loading="lazy"><span>The Bestiary</span></a>
+      <a href="assets/shots/hero_select.jpg" data-lb><img src="assets/shots/hero_select.jpg" alt="" loading="lazy"><span>Five heroes, eight lands</span></a>
+      <a href="assets/shots/hellforge_arcanist.jpg" data-lb><img src="assets/shots/hellforge_arcanist.jpg" alt="" loading="lazy"><span>Arcanist under siege</span></a>
+      <a href="assets/shots/frozen_ranger.jpg" data-lb><img src="assets/shots/frozen_ranger.jpg" alt="" loading="lazy"><span>Ranger on the road</span></a>
+      <a href="assets/shots/boss_witch.jpg" data-lb><img src="assets/shots/boss_witch.jpg" alt="" loading="lazy"><span>Boss waves</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="features">
   <div class="wrap">
     <div class="head rv">
       <span class="tag">Built to be replayed</span>
-      <h2>Reasons to come back tomorrow</h2>
+      <h2>Reasons to <em>come back tomorrow</em></h2>
     </div>
     <div class="feat rv">
       <div><i>📅</i><b>Daily Challenge</b><span>A fresh set of rules every day, the same for everyone.</span></div>
@@ -323,10 +537,25 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
   </div>
 </section>
 
+<section class="alt">
+  <div class="wrap">
+    <div class="head c rv">
+      <span class="tag">Start in ten seconds</span>
+      <h2>No download. <em>Just play.</em></h2>
+    </div>
+    <div class="steps rv">
+      <div><b>Press play</b><span>The demo opens right here in your browser. Nothing to install, nothing to sign.</span></div>
+      <div><b>Pick a hero</b><span>All five are in the demo. Choose a starting land and a difficulty that suits you.</span></div>
+      <div><b>Hold the Gate</b><span>Survive ten waves in the demo — twenty in the full game on Steam.</span></div>
+    </div>
+  </div>
+</section>
+
 <section class="final" id="wishlist">
   <div class="wrap rv">
+    <svg class="crystal" viewBox="0 0 100 150" aria-hidden="true"><path d="M50 4 92 62 50 146 8 62Z" fill="url(#cg)" stroke="#2a0f3c" stroke-width="5" stroke-linejoin="round"/><path d="M50 4 50 146M8 62 50 78 92 62" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5"/><path d="M50 4 8 62 50 78Z" fill="rgba(255,255,255,.28)"/></svg>
     <span class="tag">The Gate is waiting</span>
-    <h2>Can you hold it for 20 waves?</h2>
+    <h2>Can you hold it for <em>20 waves?</em></h2>
     <p data-steam-text>The free demo has all five heroes and the first ten waves. The full game is coming to Steam.</p>
     <div class="cta">
       <a class="btn play big" href="play.html">▶ Play the free demo</a>
@@ -341,33 +570,82 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center;justif
   <span>Windows · Steam Deck in mind · English</span>
 </div></footer>
 
+<div class="dock" id="dock"><a class="btn play" href="play.html">▶ Play the free demo</a></div>
 <div id="lb"><img alt=""></div>
 
 <script>
 (function(){
-  var C=window.GW_CONFIG||{},url=C.steamUrl||'';
-  document.getElementById('yr').textContent=new Date().getFullYear();
-  document.querySelectorAll('[data-steam]').forEach(function(a){
+  var ART='assets'+'/art/',C=window.GW_CONFIG||{},url=C.steamUrl||'',$=function(s){return document.querySelector(s);},$$=function(s){return document.querySelectorAll(s);};
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  $('#yr').textContent=new Date().getFullYear();
+
+  /* Steam buttons */
+  $$('[data-steam]').forEach(function(a){
     if(url){a.href=url;a.target='_blank';a.rel='noopener';a.textContent='★ Wishlist on Steam';}
     else{a.addEventListener('click',function(e){e.preventDefault();a.textContent='Steam page opens soon — play the demo now';});}
   });
   if(url){
-    var p=document.querySelector('[data-steam-pill]');if(p)p.textContent='Wishlist now on Steam · Free demo out now';
-    var t=document.querySelector('[data-steam-text]');if(t)t.textContent='The free demo has all five heroes and the first ten waves. Wishlist the full game on Steam to hear the moment it launches.';
+    $('[data-steam-pill]').textContent='Wishlist now on Steam · Free demo out now';
+    $('[data-steam-text]').textContent='The free demo has all five heroes and the first ten waves. Wishlist the full game on Steam to hear the moment it launches.';
   }
-  if(C.demo===false){document.querySelectorAll('a.play').forEach(function(a){a.textContent='▶ Play now';});}
-  var nav=document.getElementById('nav');
-  function sc(){nav.classList.toggle('on',window.scrollY>30);}
-  sc();window.addEventListener('scroll',sc,{passive:true});
-  var rv=document.querySelectorAll('.rv');
+  if(C.demo===false){$$('a.play').forEach(function(a){a.textContent='▶ Play now';});}
+
+  /* heroes */
+  var H=[
+   ['captain','Captain','BLADE OF THE GATE','#3ef2d0','I was born behind this Gate. I will die in front of it.','A balanced swordsman with wide slashes — every third swing spins through everything around him.',['Sword','Balanced','Great first pick']],
+   ['ranger','Ranger','MOONLIT ARCHER','#a6f56b','Every arrow has a name on it.','Piercing arrows from a safe distance. Every fourth shot fans out into five.',['Bow','Long range','Piercing']],
+   ['shade','Shade','TWIN-BLADE ASSASSIN','#ff5fa2','Gold first. Glory is for the dead.','Fast and fragile, with a deadly critical chance. Strike first, strike hard, vanish.',['Twin blades','+20% crit','High risk']],
+   ['arcanist','Arcanist','STARFIRE MAGE','#b48cff','The stars are just mana that learned to wait.','Hurls exploding star orbs. Every third cast erupts in a nova that clears the field.',['Staff','Area damage','Glass cannon']],
+   ['warden','Warden','IRONCLAD BULWARK','#5cc8ff','I am the wall. Walls do not retreat.','Crushing hammer blows that knock enemies back — and armour that shrugs off the rest.',['Hammer','Knockback','Takes 15% less damage']]
+  ];
+  var tabs=$('#tabs'),show=$('#show');
+  function pick(i){var h=H[i];show.style.setProperty('--c',h[3]);
+    $('#hImg').src=ART+'hero_'+h[0]+'.png';$('#hImg').alt=h[1];$('#hRole').textContent=h[2];$('#hName').textContent=h[1];
+    $('#hQuote').textContent='“'+h[4]+'”';$('#hDesc').textContent=h[5];
+    $('#hChips').innerHTML=h[6].map(function(c){return '<span>'+c+'</span>';}).join('');
+    tabs.querySelectorAll('.tab').forEach(function(t,j){t.classList.toggle('on',j===i);t.setAttribute('aria-pressed',j===i);});}
+  H.forEach(function(h,i){var b=document.createElement('button');b.className='tab';b.style.setProperty('--c',h[3]);
+    b.innerHTML='<i><img src="'+ART+'hero_'+h[0]+'.png" alt="" loading="lazy"></i><div><b>'+h[1]+'</b><span>'+h[2]+'</span></div>';
+    b.addEventListener('click',function(){auto=false;pick(i);});tabs.appendChild(b);});
+  var cur=0,auto=!calm;pick(0);
+  setInterval(function(){if(!auto)return;var r=show.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;cur=(cur+1)%H.length;pick(cur);},4200);
+
+  /* monsters */
+  var M=[['goblin','Goblin'],['skel','Bone Archer'],['bat','Cave Bat'],['wolf','Dire Wolf'],['slime','Gel Slime'],['brute','Orc Brute'],['shield','Shieldbearer'],['charger','Tusker'],
+         ['shaman','Hex Shaman'],['bomber','Boomshroom'],['ghost','Grave Wraith'],['beetle','Scarab'],['crystalgolem','Geode Golem'],['king','Goblin King',1],['witch','Hex Witch',1],['demon','Demon Lord',1]];
+  $('#beasts').innerHTML=M.map(function(m){return '<div class="beast'+(m[2]?' boss':'')+'"><img src="'+ART+'mon_'+m[0]+'.png" alt="" loading="lazy"><b>'+m[1]+'</b></div>';}).join('');
+  var row=M.concat([['colossus']]).map(function(m){return '<img src="'+ART+'mon_'+m[0]+'.png" alt="" loading="lazy">';}).join('');
+  $('#track').innerHTML=row+row;
+
+  /* nav, dock, reveal, counters */
+  var nav=$('#nav'),dock=$('#dock');
+  function sc(){nav.classList.toggle('on',scrollY>30);dock.classList.toggle('on',scrollY>innerHeight*.7);}
+  sc();addEventListener('scroll',sc,{passive:true});
+  function count(el){var n=+el.dataset.n,t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/1100);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);})(t0);}
+  var rv=$$('.rv');
   if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');if(!calm)e.target.querySelectorAll('[data-n]').forEach(count);io.unobserve(e.target);}});},{threshold:.1});
     rv.forEach(function(el){io.observe(el);});
   }else rv.forEach(function(el){el.classList.add('in');});
-  var lb=document.getElementById('lb'),li=lb.querySelector('img');
-  document.querySelectorAll('[data-lb]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();li.src=a.getAttribute('href');lb.classList.add('on');});});
+
+  /* lightbox */
+  var lb=$('#lb'),li=lb.querySelector('img');
+  $$('[data-lb]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();li.src=a.getAttribute('href');lb.classList.add('on');});});
   lb.addEventListener('click',function(){lb.classList.remove('on');});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on');});
+  addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on');});
+
+  /* hero parallax + motes */
+  var st=$('.stage');
+  if(!calm&&matchMedia('(pointer:fine)').matches){$('.hero').addEventListener('mousemove',function(e){var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;st.style.transform='translate('+(-x*18)+'px,'+(-y*12)+'px)';});}
+  var cv=$('#motes');
+  if(!calm&&cv.getContext){var c=cv.getContext('2d'),P=[],W,Hh;
+    function rs(){W=cv.width=cv.offsetWidth;Hh=cv.height=cv.offsetHeight;}rs();addEventListener('resize',rs);
+    for(var i=0;i<46;i++)P.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.4,s:.02+Math.random()*.05,p:Math.random()*6.3,k:Math.random()<.55});
+    (function tick(t){if(cv.getBoundingClientRect().bottom>0){c.clearRect(0,0,W,Hh);
+      for(var i=0;i<P.length;i++){var m=P[i];m.y-=m.s/60;if(m.y<-.02){m.y=1.02;m.x=Math.random();}
+        var x=(m.x+Math.sin(t/1600+m.p)*.012)*W,y=m.y*Hh;c.globalAlpha=.25+.45*Math.abs(Math.sin(t/900+m.p));
+        c.fillStyle=m.k?'#3ef2d0':'#ff5fa2';c.shadowColor=c.fillStyle;c.shadowBlur=10;c.beginPath();c.arc(x,y,m.r,0,6.3);c.fill();}}
+      requestAnimationFrame(tick);})(0);}
 })();
 </script>
 </body>
