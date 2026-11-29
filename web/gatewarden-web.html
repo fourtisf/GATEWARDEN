@@ -1413,7 +1413,7 @@ function buildBG(mapKey){
   const mc=MINI.getContext('2d');mc.clearRect(0,0,220,124);mc.drawImage(BG,0,0,WW,WH,0,0,220,124);for(const o of SCN)mc.drawImage(o.img,(o.x-o.ox)*220/WW,(o.y-o.oy)*124/WH,o.w*330/WW,o.hh*186/WH);
   F.amb=[];
 }
-const REGEN_WAIT=5,RESPAWN_T=4,BASE_R=200,BASE_HEAL_H=0.03,BASE_HEAL_U=0.012;
+const REGEN_WAIT=5,RESPAWN_T=4,BASE_R=200,BASE_HEAL_H=0.03,BASE_HEAL_U=0.012,WALL_R=105,WALL_HEAL_H=0.012,WALL_HEAL_U=0.004,TOWER_TRICKLE=0.0015;
 function drawRespawn(c){const hr=F.hero;if(!hr||hr.alive||S.phase!=='battle'||F.endFx)return;const t=Math.max(0,F.heroRespawn),n=Math.max(1,Math.ceil(t)),col=HEROES[S.hero].col,x=VW/2,y=196,fr=1-clamp(t/RESPAWN_T,0,1),pop=1+Math.max(0,(t%1)-0.8)*1.2;c.save();
   c.fillStyle='rgba(8,10,34,.82)';rr(c,x-170,y-92,340,196,18);c.fill();c.strokeStyle=hexA(col,.55);c.lineWidth=2;c.stroke();
   c.textAlign='center';c.textBaseline='middle';c.font='700 15px Silkscreen, monospace';c.fillStyle='#ff9cc2';c.fillText('HERO DOWN',x,y-66);
@@ -1423,7 +1423,7 @@ function drawRespawn(c){const hr=F.hero;if(!hr||hr.alive||S.phase!=='battle'||F.
 function drawHeroBar(c){const e=F.hero;if(!e||!e.alive||(S.phase!=='battle'&&S.phase!=='collect'))return;const w=58,x=e.x,y=e.y-e.h*e.sc-14,p=clamp(e.hp/e.maxHp,0,1);c.save();
   c.fillStyle='rgba(5,8,26,.85)';rr(c,x-w/2-2,y-2,w+4,10,4);c.fill();c.fillStyle=e.flash>0?'#ffffff':p>0.5?'#ff5fa2':p>0.25?'#ffd166':'#ff3b5c';if(p>0){rr(c,x-w/2,y,Math.max(3,w*p),6,2.5);c.fill();}
   c.restore();}
-function drawCoreBar(c){if(S.phase!=='battle'&&S.phase!=='collect')return;{c.save();c.strokeStyle=`rgba(125,255,176,${F.atBase?0.55+Math.sin(F.t*5)*0.15:0.2})`;c.lineWidth=F.atBase?3:2;c.setLineDash([10,9]);c.lineDashOffset=-F.t*14;ell(c,CORE.x,CORE.y,BASE_R,BASE_R/1.3);c.stroke();c.setLineDash([]);if(F.atBase&&F.hero.hp<F.hero.maxHp){c.font='700 11px Silkscreen, monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(5,8,26,.9)';c.strokeText('HEALING',F.hero.x,F.hero.y+26);c.fillStyle='#7dffb0';c.fillText('HEALING',F.hero.x,F.hero.y+26);}c.restore();}const w=120,x=CORE.x,y=CORE.y-148,p=clamp(S.core.hp/S.core.max,0,1);c.save();
+function drawCoreBar(c){if(S.phase!=='battle'&&S.phase!=='collect')return;{c.save();c.strokeStyle=`rgba(125,255,176,${F.atBase?0.55+Math.sin(F.t*5)*0.15:0.2})`;c.lineWidth=F.atBase?3:2;c.setLineDash([10,9]);c.lineDashOffset=-F.t*14;ell(c,CORE.x,CORE.y,BASE_R,BASE_R/1.3);c.stroke();c.setLineDash([]);for(const t of S.towers||[]){if(t.k!=='wall'||t.dead)continue;const on=F.atWall&&F.hero&&Math.hypot(F.hero.x-t.x,(F.hero.y-t.y)*1.3)<WALL_R;c.strokeStyle=`rgba(125,255,176,${on?0.55+Math.sin(F.t*5)*0.15:0.2})`;c.lineWidth=on?2.5:1.8;c.setLineDash([8,8]);c.lineDashOffset=-F.t*12;ell(c,t.x,t.y,WALL_R,WALL_R/1.3);c.stroke();}c.setLineDash([]);if((F.atBase||F.atWall)&&F.hero.hp<F.hero.maxHp){c.font='700 11px Silkscreen, monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(5,8,26,.9)';c.strokeText('HEALING',F.hero.x,F.hero.y+26);c.fillStyle='#7dffb0';c.fillText('HEALING',F.hero.x,F.hero.y+26);}c.restore();}const w=120,x=CORE.x,y=CORE.y-148,p=clamp(S.core.hp/S.core.max,0,1);c.save();
   c.fillStyle='rgba(5,8,26,.85)';rr(c,x-w/2-2,y-2,w+4,13,5);c.fill();c.fillStyle=F.coreFlash>0?'#ffffff':p>0.5?'#3ef2d0':p>0.25?'#ffd166':'#ff5f7a';if(p>0){rr(c,x-w/2,y,Math.max(4,w*p),9,3.5);c.fill();}
   c.font='700 11px Silkscreen, monospace';c.textAlign='center';c.textBaseline='alphabetic';c.lineWidth=3;c.strokeStyle='rgba(5,8,26,.9)';const tx=`GATE ${Math.ceil(S.core.hp)}/${S.core.max}`;c.strokeText(tx,x,y-6);c.fillStyle='#dfe3ff';c.fillText(tx,x,y-6);
   if(F.coreRegen){const b=(F.t*1.6)%1;c.globalAlpha=1-b;c.font='700 13px Silkscreen, monospace';c.strokeText('+',x+w/2+12,y+9-b*12);c.fillStyle='#7dffb0';c.fillText('+',x+w/2+12,y+9-b*12);}
@@ -2308,9 +2308,9 @@ function drawBarks(c){const B=F.barks;if(!B||!B.length)return;c.save();c.textAli
   c.restore();}
 function worldTick(h){
   barkTick(h);
-  if(S.phase==='battle'){const nearGate=e=>Math.hypot(e.x-CORE.x,(e.y-CORE.y)*1.3)<BASE_R;F.baseT=(F.baseT||0)-h;const pl=F.baseT<=0;if(pl)F.baseT=0.45;
-    const hr0=F.hero;F.atBase=!!(hr0&&hr0.alive&&nearGate(hr0));if(F.atBase&&hr0.hp<hr0.maxHp){healHero(hr0.maxHp*BASE_HEAL_H*h);if(pl)addPart({type:'plus',x:hr0.x+rand(-14,14),y:hr0.y-34,vx:0,vy:-50,life:.6,max:.6});}
-    for(const u of F.units)if(u.alive&&u.hp<u.maxHp&&nearGate(u)){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*BASE_HEAL_U*h);if(pl&&Math.random()<0.5)addPart({type:'plus',x:u.x+rand(-10,10),y:u.y-30,vx:0,vy:-50,life:.6,max:.6});}}
+  if(S.phase==='battle'){const nearGate=e=>Math.hypot(e.x-CORE.x,(e.y-CORE.y)*1.3)<BASE_R,WL=(S.towers||[]).filter(t=>t.k==='wall'&&!t.dead),nearWall=e=>WL.some(t=>Math.hypot(e.x-t.x,(e.y-t.y)*1.3)<WALL_R);F.baseT=(F.baseT||0)-h;const pl=F.baseT<=0;if(pl)F.baseT=0.45;
+    const hr0=F.hero;F.atBase=!!(hr0&&hr0.alive&&nearGate(hr0));F.atWall=!F.atBase&&!!(hr0&&hr0.alive&&WL.length&&nearWall(hr0));if((F.atBase||F.atWall)&&hr0.hp<hr0.maxHp){healHero(hr0.maxHp*(F.atBase?BASE_HEAL_H:WALL_HEAL_H)*h);if(pl)addPart({type:'plus',x:hr0.x+rand(-14,14),y:hr0.y-34,vx:0,vy:-50,life:.6,max:.6});}
+    for(const u of F.units){if(!u.alive||u.hp>=u.maxHp)continue;const r=nearGate(u)?BASE_HEAL_U:WL.length&&nearWall(u)?WALL_HEAL_U:0;if(r){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*r*h);if(pl&&Math.random()<0.5)addPart({type:'plus',x:u.x+rand(-10,10),y:u.y-30,vx:0,vy:-50,life:.6,max:.6});}}}
   F.coreHitT=(F.coreHitT||0)+h;F.coreRegen=S.phase==='battle'&&F.coreHitT>REGEN_WAIT&&S.core.hp>0&&S.core.hp<S.core.max;if(F.coreRegen)S.core.hp=Math.min(S.core.max,S.core.hp+S.core.max*0.003*h);
   const hr=F.hero,b=F.buff||(F.buff={});
   if(b.fury>0)b.fury-=h;if(b.haste>0)b.haste-=h;if(F.heroSlow>0)F.heroSlow-=h;
@@ -2418,7 +2418,7 @@ function drawTut(c){const t=F.tut;if(!t||S.phase!=='battle')return;const x=18,y=
   TUT.forEach((r,i)=>{const yy=y+50+i*26,ok=!!t[r[0]];c.strokeStyle=ok?'#3ef2d0':'rgba(255,255,255,.45)';c.lineWidth=2;rr(c,x+14,yy-12,14,14,3);c.stroke();if(ok){c.fillStyle='#3ef2d0';c.fill();}
     c.font='600 13.5px Outfit, sans-serif';c.fillStyle=ok?'rgba(207,212,255,.5)':'#fff';c.fillText(r[1],x+38,yy);c.font='12px Outfit, sans-serif';c.fillStyle=ok?'rgba(143,152,201,.5)':'#aab2e0';c.textAlign='right';c.fillText(r[2](),x+w-14,yy);c.textAlign='left';});c.restore();}
 /* ================= defenses: towers and traps ================= */
-const TOWERS={arrow:{icon:'🏹',name:'Arrow Tower',cost:35,d:'Shoots the nearest enemy in range.'},frost:{icon:'❄️',name:'Frost Pylon',cost:45,d:'Slows every enemy around it and fires ice shards.'},spike:{icon:'🪤',name:'Spike Trap',cost:25,d:'Hurts ground enemies that walk over it.'},cannon:{icon:'💣',name:'Cannon',cost:50,d:'Lobs heavy shells that blast a whole group.'},wall:{icon:'🧱',name:'Barricade',cost:30,d:'A tough wall with an archer inside. Shoots arrows and stabs enemies beside it.'}};
+const TOWERS={arrow:{icon:'🏹',name:'Arrow Tower',cost:35,d:'Shoots the nearest enemy in range.'},frost:{icon:'❄️',name:'Frost Pylon',cost:45,d:'Slows every enemy around it and fires ice shards.'},spike:{icon:'🪤',name:'Spike Trap',cost:25,d:'Hurts ground enemies that walk over it.'},cannon:{icon:'💣',name:'Cannon',cost:50,d:'Lobs heavy shells that blast a whole group.'},wall:{icon:'🧱',name:'Barricade',cost:30,d:'A tough wall with an archer inside. Shoots arrows, stabs enemies beside it, and heals you and your army inside its ring.'}};
 const TW_KEYS=['arrow','frost','spike'];
 function towerHp(k,lv){return Math.round(({arrow:95,frost:75,spike:70,cannon:120,wall:260})[k]*(0.6+0.4*lv)*(1+0.12*S.wave));}
 function towerNear(e){for(const t of S.towers||[]){if(t.k==='spike'||t.dead)continue;if(Math.hypot(e.x-t.x,(e.y-t.y)*1.3)<56+e.r)return t;}return null;}
@@ -2461,7 +2461,7 @@ function drawTShots(c){for(const t of S.towers||[])if(t.showR>0&&S.phase==='batt
     else{c.save();c.translate(a.x,a.y);c.rotate(an);c.strokeStyle='rgba(62,242,208,.35)';c.lineWidth=3;c.beginPath();c.moveTo(-28,0);c.lineTo(-10,0);c.stroke();c.strokeStyle='#eaf0ff';c.lineWidth=2.6;c.lineCap='round';c.beginPath();c.moveTo(-12,0);c.lineTo(8,0);c.stroke();c.fillStyle='#3ef2d0';c.beginPath();c.moveTo(13,0);c.lineTo(5,-4.5);c.lineTo(5,4.5);c.closePath();c.fill();c.fillStyle='#ff5fa2';c.fillRect(-13,-3,4,6);c.restore();}}
   c.restore();}
 function towerTick(h){const w=S.wave;tshotTick(h);if((S.towers||[]).some(t=>t.dead)){S.towers=S.towers.filter(t=>!t.dead);renderTowerBar();}
-  for(const t of S.towers||[]){if(t.maxHp===undefined){t.maxHp=towerHp(t.k,t.lv);t.hp=t.maxHp;}if(t.flash>0)t.flash-=h*4;t.hitT=(t.hitT||0)+h;t.regen=t.k!=='spike'&&t.hitT>REGEN_WAIT&&t.hp<t.maxHp;if(t.regen)t.hp=Math.min(t.maxHp,t.hp+t.maxHp*0.012*h);
+  for(const t of S.towers||[]){if(t.maxHp===undefined){t.maxHp=towerHp(t.k,t.lv);t.hp=t.maxHp;}if(t.flash>0)t.flash-=h*4;t.hitT=(t.hitT||0)+h;t.regen=t.k!=='spike'&&t.hitT>REGEN_WAIT&&t.hp<t.maxHp;if(t.regen)t.hp=Math.min(t.maxHp,t.hp+t.maxHp*0.012*h);else if(t.k!=='spike'&&t.hp<t.maxHp&&S.phase==='battle')t.hp=Math.min(t.maxHp,t.hp+t.maxHp*TOWER_TRICKLE*h);
     if(t.k!=='spike'&&WV&&WV.bossEnt&&WV.bossEnt.alive&&Math.hypot(WV.bossEnt.x-t.x,WV.bossEnt.y-t.y)<120){hitTower(t,99999);continue;}
     t.cd-=h;if(t.cd>0)continue;
   if(t.k==='arrow'){let b=null,bd=300+40*t.lv;for(const e of F.enemies){if(!e.alive)continue;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d<bd){bd=d;b=e;}}

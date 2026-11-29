@@ -263,6 +263,8 @@ Keep these hooks: they power balance testing. DevTools are disabled in packaged 
 - Store: `store/STORE_PAGE.md` rewritten for 5 heroes, 8 lands, 9 bosses, hired heroes, the anytime shop, Gate guards and difficulty; `store/screenshots/*.png` regenerated from this build (bot-made drafts, not hand-picked). `05_evolution.png` was renamed `05_new_skill.png` because it shows the level-5 skill pick, not an evolution.
 - Difficulty measured with the bot, Captain from Moonlit Ruins, 8 runs each: easy 17–20 (5 wins), hard 8–20 (median 11, 1 win); normal from the previous pass 10–20 (median 15, 1 win in 10). Version is 0.9.0 in `package.json`, the lockfile and `VERSION`.
 
+**Barricade healing ring and tower trickle (owner request):** every barricade has its own dashed green ring (`WALL_R` = 105 px, drawn in `drawCoreBar`). Inside it the hero regains `WALL_HEAL_H` = 1.2% of max health per second and army units `WALL_HEAL_U` = 0.4% (`F.atWall`, in `worldTick`; the Gate ring wins when both apply, they do not stack). All defenses except spike traps also regain `TOWER_TRICKLE` = 0.15% per second while under attack, on top of the 1.2% after 5 quiet seconds. The first numbers (1.5% / 0.8% / 0.4%) let the guard bot win 5 of 8; with these it is 11–20, median 15.5, 2 wins in 10, the same as before the feature.
+
 **Balance reference** (bot, no upgrades, Moonlit Ruins): runs end around waves 11–20 and occasionally win. With Sanctum upgrades at level 4, it is mostly a win. Hellforge at near-max upgrades is about 50/50. Re-run bot sims after any number change.
 
 ## Conventions
