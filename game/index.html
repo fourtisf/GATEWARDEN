@@ -394,6 +394,7 @@ button{font-family:inherit}
 #stage.ovOpen #toasts{top:6px!important}
 .ucard[data-act]{cursor:pointer;transition:.12s}.ucard[data-act]:hover{border-color:#ff9cc2;transform:translateY(-2px)}.ucard.usel{border-color:#ff5fa2!important;box-shadow:0 0 0 2px #ff5fa2;background:rgba(255,95,162,.12)}.sellBar{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 10px;border-radius:12px;background:rgba(255,95,162,.1);border:1px solid rgba(255,95,162,.55);text-align:left}.sellBar img{width:36px;height:36px;flex:none}.sellBar span{flex:1;font-size:13px;line-height:1.25}.sellBar small{color:#cfd4ff;font-size:11.5px}.sellGo,.sellNo{height:34px;padding:0 14px;border-radius:10px;font-family:'Silkscreen',monospace;font-size:12px;letter-spacing:1px;cursor:pointer;display:flex;align-items:center;gap:5px}.sellGo{border:none;background:linear-gradient(180deg,#ff9cc2,#ff5fa2);color:#2a0b22}.sellGo svg{width:13px;height:13px}.sellNo{border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--text)}
 .rc2 img{width:62px;height:62px;margin-top:6px}.rc2 .rn{font-size:15.5px;font-weight:800;line-height:1.15}.rc2 .rt{font-family:'Silkscreen',monospace;font-size:8.5px;letter-spacing:.8px;color:var(--hc);margin:2px 0 5px;text-align:center;line-height:1.2;min-height:20px;display:flex;align-items:center;justify-content:center}.rc2 .sbar{width:100%;margin-top:3px;font-size:8.5px}.rc2 .sbar span{width:24px}.rc2 .rk{display:flex;gap:5px;align-items:flex-start;width:100%;margin-top:7px;font-size:11px;line-height:1.25;color:#dfe3ff;text-align:left;min-height:28px}.rc2 .rk span{flex:none}.rc2 .rown{font-family:'Silkscreen',monospace;font-size:8.5px;letter-spacing:.5px;color:var(--muted);margin-top:3px;min-height:12px}.rc2 .rown.mg2{color:#ffd166}.rc2 .rbuy{margin-top:5px}
+.armyMini.am8{grid-template-columns:repeat(8,1fr);gap:6px}.armyMini.am10{grid-template-columns:repeat(10,1fr);gap:5px}.am8 .ucard{height:68px}.am8 .ucard img{width:42px;height:42px}.am8 .ucard .nm,.am10 .ucard .nm{display:none}.am8 .ucard .mg,.am10 .ucard .mg{font-size:7.5px;top:3px;right:4px}.am8 .ucard .st{font-size:10px}.am10 .ucard{height:54px}.am10 .ucard img{width:34px;height:34px}.am10 .ucard .st{font-size:8.5px;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -617,7 +618,7 @@ const RELICS = [
   {id:'discount',icon:'🏷️',name:'Quartermaster',desc:'Recruits cost 20% less.'},
   {id:'piggy',icon:'🐷',name:'Piggy Bank',desc:'Interest cap +5 (max 10 per wave).'},
   {id:'gate',icon:'🛡️',name:'Aegis Stone',desc:'Gate +150 max HP and full repair.'},
-  {id:'banner',icon:'🚩',name:'Royal Banner',desc:'+1 army slot.'},
+  {id:'banner',icon:'🚩',name:'Royal Banner',desc:'Soldiers cost 15% less.'},
   {id:'drum',icon:'🥁',name:'War Drum',desc:'Units attack 20% faster.'},
   {id:'rations',icon:'🍖',name:'Iron Rations',desc:'Units +25% max HP.'},
   {id:'quiver',icon:'🏹',name:'Bodkin Arrows',desc:'Archers deal +40% damage.'},
@@ -731,7 +732,7 @@ const QUEST_T=[
 ];
 const COMBO_TIERS=[[300,'GODLIKE','#ff7a59'],[200,'LEGENDARY','#ff7a59'],[100,'UNSTOPPABLE','#ff5fa2'],[50,'RAMPAGE','#a98bff'],[25,'KILLING SPREE','#5cc8ff'],[10,'COMBO','#3ef2d0']];
 const xpNeed = L => Math.floor(8+6*L+0.9*L*L);
-const hpMult = w => (1 + 0.22*(w-1) + 0.009*(w-1)*(w-1))*MAPS[S.map].hp*ascHp()*(diffK()?DIFFS[diffK()].hp:1)*(modOn('swarm')?0.75:1)*(modOn('giants')?1.5:1)*(S.danger?1.35:1);
+const hpMult = w => (1 + 0.22*(w-1) + 0.009*(w-1)*(w-1))*MAPS[S.map].hp*ascHp()*hordeMul()*(diffK()?DIFFS[diffK()].hp:1)*(modOn('swarm')?0.75:1)*(modOn('giants')?1.5:1)*(S.danger?1.35:1);
 const ascHp = () => (S.asc>=1?1.15:1)*(S.asc>=10?1.25:1);
 const atkMult = w => (1 + 0.09*(w-1))*(S.map==='hell'?1.15:1)*(S.asc>=7?1.2:1)*(S.danger?1.15:1);
 const HERO_SRC=new Set(['hero','blade','wolf','bolt','wave','meteor','shock','fire','thunder','storm','hole','quake','skill']);
@@ -775,8 +776,11 @@ const synCount = k => S.army.filter(u=>ucls(u.type)===k).length;
 const coreMax = () => Math.round((350*(1+0.25*cl('fort'))+(has('gate')?150:0)+40*S.train.gate+30*P.perm.fortress)*(S.asc>=3?0.8:1));
 const TRAIN={atk:{icon:'🗡️',name:'Hero Damage',d:'+8% hero damage',base:25,g:1.35},hp:{icon:'💪',name:'Hero Health',d:'+15 hero health',base:20,g:1.33},gate:{icon:'🧱',name:'Gate Health',d:'+40 Gate health',base:30,g:1.38}};
 const trainCost = k => Math.round(TRAIN[k].base*Math.pow(TRAIN[k].g,S.train[k]));
-function unitCost(t){let c=UNIT[t].cost*(1+0.06*S.wave);if(has('discount'))c*=0.8;if(S.asc>=6)c*=1.2;if(modOn('golden'))c*=1.5;return Math.round(c);}
-const sellValue = u => u.paid!==undefined?u.paid:unitCost(u.type)*[1,3,9][u.star-1];
+const ARMY_FREE=8,ARMY_STEP=0.3,ARMY_HORDE=0.09,ARMY_HARD=40;
+const hordeMul = () => 1+ARMY_HORDE*Math.max(0,(S.army?S.army.length:0)-ARMY_FREE);
+const armyTax = () => Math.pow(1+ARMY_STEP,Math.max(0,(S.army?S.army.length:0)-ARMY_FREE+1));
+function unitCost(t){let c=UNIT[t].cost*(1+0.06*S.wave)*armyTax();if(has('banner'))c*=0.85;if(has('discount'))c*=0.8;if(S.asc>=6)c*=1.2;if(modOn('golden'))c*=1.5;return Math.round(c);}
+const sellValue = u => u.paid!==undefined?u.paid:Math.round(UNIT[u.type].cost*(1+0.06*S.wave))*[1,3,9][u.star-1];
 const repairCost = () => 12+3*S.wave;
 const EARLY_A=1.5,EARLY_B=0.3;
 const DIFFS={easy:{name:'EASY',col:'#3ef2d0',d:'Fewer and weaker enemies · the Gate survives two killing blows · Shards ×0.8',hp:0.85,sh:0.8,ls:2},normal:{name:'NORMAL',col:'#cfd4ff',d:'Gentle first waves · the Gate survives one killing blow',hp:1,sh:1,ls:1},hard:{name:'HARD',col:'#ff5fa2',d:'Full hordes from wave 1 · tougher enemies · no second chance · Shards ×1.25',hp:1.1,sh:1.25,ls:0}},DIFF_KEYS=['easy','normal','hard'];
@@ -2923,7 +2927,7 @@ function mergeAll(){
     }}
   }
 }
-function canRecruit(t){if(S.army.length<S.armyMax)return true;if(UNIT[t].hero)return false;return S.army.filter(u=>u.type===t&&u.star===1).length>=2;}
+function canRecruit(t){return S.army.length<ARMY_HARD||(!UNIT[t].hero&&S.army.filter(u=>u.type===t&&u.star===1).length>=2);}
 function rollOffers(){
   const pool={knight:10,archer:10,rogue:9,mage:9,cleric:8,paladin:6,sniper:6,berserker:6,frostmage:6,warpriest:6,dragon:S.wave>=6?3:0};
   for(const u of S.army)if(pool[u.type]&&u.star<3)pool[u.type]=Math.max(pool[u.type],22);
@@ -3172,7 +3176,7 @@ const EVENTS=[
   {n:'Offer blood',l:'GATE −30% HEALTH',d:'Your hero deals +16% damage for the rest of the run.',can:()=>S.core.hp>S.core.max*0.4,f:()=>{S.core.hp-=S.core.max*0.3;S.train.atk+=2;HSC=null;toast('The altar accepts. +16% hero damage','good');}},
   {n:'Leave it alone',l:'NO CHANGE',d:'Some doors are better left shut.',f:()=>{}}]},
  {id:'deserter',icon:'🏳️',name:'A Deserter',txt:'A soldier from a fallen fort begs to join you, or to buy passage.',o:[
-  {n:'Take them in',l:'FREE RECRUIT',d:'A random soldier joins your army.',can:()=>S.army.length<S.armyMax,f:()=>{const k=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest'][Math.floor(Math.random()*10)];summon(k,1,0);syncField(true);toast(`${UNIT[k].name} joined your army`,'good');}},
+  {n:'Take them in',l:'FREE RECRUIT',d:'A random soldier joins your army.',can:()=>S.army.length<ARMY_HARD,f:()=>{const k=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest'][Math.floor(Math.random()*10)];summon(k,1,0);syncField(true);toast(`${UNIT[k].name} joined your army`,'good');}},
   {n:'Take their gold',l:'+35 GOLD',d:'They pay and walk on.',f:()=>{S.gold+=35;}}]},
  {id:'engineer',icon:'🛠️',name:'Old Engineer',txt:'A grey-haired builder looks over your defenses and tuts.',o:[
   {n:'Upgrade a guard',l:'+1 LEVEL',d:'One random guard below level 3 is upgraded.',can:()=>(S.towers||[]).some(t=>t.guard&&t.lv<3),f:()=>{const L=S.towers.filter(t=>t.guard&&t.lv<3),t=L[Math.floor(Math.random()*L.length)];t.lv++;t.maxHp=towerHp(t.k,t.lv);t.hp=t.maxHp;toast(`${GUARD_NAME[t.k]} upgraded to level ${t.lv}`,'good');}},
@@ -3225,8 +3229,8 @@ function renderShop(){
     const nOwn=S.army.filter(u=>u.type===o.t).length,ro=(own1===2?'<b style="color:#ffd166">Buy → merges into ★★!</b><br>':nOwn?`<b style="color:#dfe3ff">You own ${nOwn}</b> · `:'')+U.desc;
     const I=UINFO[o.t]||[U.role,'',U.desc],own=own1===2?'<div class="rown mg2">BUY → MERGES INTO ★★</div>':nOwn?`<div class="rown">YOU OWN ${nOwn}</div>`:'<div class="rown">&nbsp;</div>';
     return `<div class="rcard rc2 ${U.hero?'hire':''} ${o.sold?'sold':''} ${S.gold<c?'cant':''} ${full?'full':''}" style="--hc:${U.col}" data-act="buy" data-arg="${i}" data-tip="${esc(U.name+' — '+U.desc)}"><span class="kb">${i+1}</span><span class="role" style="color:${U.col}">${U.role}</span><img src="${IMG[o.t]}"><div class="rn">${U.name}</div><div class="rt">${I[0]}</div>${unitBars(d)}<div class="rk"><span>${I[1]}</span>${I[2]}</div>${own}<div class="rbuy">${o.sold?'SOLD':full?'ARMY FULL':ICON_COIN+c}</div></div>`;}).join('');
-  let army='';for(let i=0;i<Math.max(S.armyMax,10);i++){const u=S.army[i];
-    if(i>=S.armyMax){army+='<div class="ucard empty locked">🔒</div>';continue;}
+  const AN=S.army.length,acls=AN<=10?'':AN<=24?'am8':'am10';
+  let army='';for(let i=0;i<Math.max(AN,10);i++){const u=S.army[i];
     if(!u){army+='<div class="ucard empty"></div>';continue;}
     const same=S.army.filter(x=>x.type===u.type&&x.star===u.star).length,s=unitStats(u);
     army+=`<div class="ucard r${u.star} ${SHOPSEL===u.uid?'usel':''}" data-act="usel" data-arg="${u.uid}" data-tip="${esc(`${u.nm?u.nm+' the ':''}${UNIT[u.type].name} ${'★'.repeat(u.star)}\nHP ${Math.round(s.hp)} · ATK ${Math.round(s.atk)}\n${UNIT[u.type].desc}\nClick to sell for ${sellValue(u)} gold`)}">${UNIT[u.type].hero?'<div class="mg" style="color:#ff9cc2">HERO</div>':u.star<3?`<div class="mg">${same}/3</div>`:''}<img src="${IMG[u.type]}"><div class="nm">${UNIT[u.type].name}</div><div class="st">${'★'.repeat(u.star)}<span style="opacity:.22">${'★'.repeat(3-u.star)}</span></div></div>`;}
@@ -3237,7 +3241,7 @@ function renderShop(){
   
   <div class="sec" style="margin-top:14px">UPGRADES <span>· last the whole run · buy as often as you like</span></div><div class="trainRow">${Object.entries(TRAIN).map(([k,t])=>`<button class="tbtn" data-act="train" data-arg="${k}" ${S.gold>=trainCost(k)?'':'disabled'}><span class="ti">${t.icon}</span><span class="tt"><b>${t.name}</b> <i>LV ${S.train[k]}</i><br><small>${t.d}</small></span><span class="tc">${ICON_COIN}${trainCost(k)}</span></button>`).join('')}</div>
   <div class="sec" style="margin-top:12px">GATE GUARDS <span>· keeper + healing ring · ${(S.towers||[]).filter(t=>t.guard).length}/${GUARD_SLOTS} posts</span></div><div class="guardRow">${GUARD_KEYS.map(k=>{const g=guardInfo(k),T=TOWERS[k];return `<button class="gcard" data-act="guard" data-arg="${k}" data-tip="${esc(T.d+'\nRange '+guardRange(k,g&&g.up?g.up.lv+1:1)+(g&&g.up?'\nAll posts are taken: this upgrades one to level '+(g.up.lv+1)+'.':'\nIts range ring shows for a few seconds after you buy it.'))}" ${g&&S.gold>=g.c?'':'disabled'}><img src="${timg(k)}"><span class="gn">${GUARD_NAME[k]}<i>${g?(g.up?'UPGRADE':'NEW'):'MAX'}</i></span><span class="tc">${g?ICON_COIN+g.c:'—'}</span></button>`;}).join('')}</div>${(S.towers||[]).some(t=>t.guard)?`<div class="gList"><span>POSTED · CLICK TO SELL</span>${S.towers.filter(t=>t.guard).sort((a,b)=>a.slot-b.slot).map(t=>`<button class="gchip" data-act="gsell" data-arg="${t.slot}" data-tip="${esc(GUARD_NAME[t.k]+' · level '+t.lv+' · '+Math.round(100*(t.hp===undefined?1:t.hp/t.maxHp))+'% health\n'+(guardRefund(t)?'Click to sell for '+guardRefund(t)+' gold (the price you paid) and free the post.':'A free guard: click to dismiss it and free the post.'))}"><img src="${timg(t.k)}"><b>${t.lv}</b><i>×</i></button>`).join('')}</div>`:''}</div>
-  <div><div class="sec">YOUR ARMY <span>· ${S.army.length}/${S.armyMax} · click a soldier to sell</span></div><div class="armyMini">${army}</div>${sellBar}<div class="sec" style="margin-top:${su?10:18}px">SYNERGIES <span>· recruit 2 or 4 of a class</span></div><div class="syns">${syn}</div><div class="sec" style="margin-top:18px">THIS RUN</div><div class="statLine" style="margin-top:0"><span class="chip">GATE <b>${Math.ceil(S.core.hp)}/${S.core.max}</b></span><span class="chip">${H.name.toUpperCase()} DMG <b>${Math.round(hs().atk)}</b></span><span class="chip">HP <b>${Math.round(hs().maxHp)}</b></span><span class="chip">CARDS <b>${Object.values(S.cards).reduce((a,b)=>a+b,0)}</b></span><span class="chip">RELICS <b>${S.relics.length}</b></span>${ev}</div></div></div>
+  <div><div class="sec">YOUR ARMY <span>· ${AN} · no limit${AN>=ARMY_FREE?` · next costs +${Math.round((armyTax()-1)*100)}%`:''} · click to sell</span></div><div class="armyMini ${acls}">${army}</div>${sellBar}<div class="sec" style="margin-top:${su?10:18}px">SYNERGIES <span>· recruit 2 or 4 of a class</span></div><div class="syns">${syn}</div><div class="sec" style="margin-top:18px">THIS RUN</div><div class="statLine" style="margin-top:0"><span class="chip">GATE <b>${Math.ceil(S.core.hp)}/${S.core.max}</b></span><span class="chip">${H.name.toUpperCase()} DMG <b>${Math.round(hs().atk)}</b></span><span class="chip">HP <b>${Math.round(hs().maxHp)}</b></span><span class="chip">CARDS <b>${Object.values(S.cards).reduce((a,b)=>a+b,0)}</b></span><span class="chip">RELICS <b>${S.relics.length}</b></span>${ev}</div></div></div>
   ${FS?'<div class="mbtns"><button class="btn mbtn primary" data-act="fshop">BACK TO BATTLE ▶<span class="contInfo">B · ESC</span></button></div>':`${S.routeOpts&&!P.tips.route?'<p style="text-align:center;margin-top:16px;color:#b8fff0;font-size:14px"><b>NEW — choose your road.</b> Take the safe land, or a dangerous one for more gold and a chance at a chest.</p>':''}<div class="mbtns"${S.routeOpts&&!P.tips.route?' style="margin-top:8px;padding-top:10px"':''}><button class="btn mbtn ghost" data-act="pauseMenu">MENU</button>${(S.routeOpts||[{k:sceneAt(next)}]).map((o,i)=>{const bz=(next===5||next===10||next===15)?LAND_BOSS[o.k]:nb;return `<button class="btn mbtn ${o.danger?'pink':'primary'} routeBtn" data-act="next" data-arg="${i}">${bz?'BOSS: '+ED[bz].name.toUpperCase():'WAVE '+next} · ${MAPS[o.k].name.toUpperCase()} ▶<span class="contInfo">${o.danger?'DANGEROUS ROAD — enemies +35% HP, +15% damage · +40% gold · 50% bonus chest':S.routeOpts?'SAFE ROAD':''}</span></button>`;}).join('')}</div>`}</div>`);
 }
 function gameOver(){
