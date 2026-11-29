@@ -2442,7 +2442,7 @@ function guardRefund(t){return Math.round(TOWERS[t.k].cost*0.4*t.lv);}
 function sellGuard(slot){if(!shopOpen())return;const t=(S.towers||[]).find(x=>x.guard&&x.slot===+slot);if(!t)return;const g=guardRefund(t);S.towers=S.towers.filter(x=>x!==t);S.gold+=g;AU.coin();toast(`Sold ${GUARD_NAME[t.k]} for ${g} gold`);renderTowerBar();renderShop();}
 const KEEPER={cannon:{spr:'berserker',name:'Gun Captain',rng:0},arrow:{spr:'paladin',name:'Tower Knight',rng:0},frost:{spr:'frostmage',name:'Ice Warden',rng:1},wall:{spr:'knight',name:'Shieldbearer',rng:0}},KEEP_R=150;
 function postGuard(k,i){const gp=guardPos(i),t={k,lv:1,guard:1,slot:i,x:gp.x,y:gp.y,cd:0.5};t.maxHp=towerHp(k,1);t.hp=t.maxHp;(S.towers=S.towers||[]).push(t);return t;}
-function freeGuards(){S.towers=[];['cannon','wall','arrow','frost'].forEach((k,n)=>postGuard(k,n*2));}
+function freeGuards(){S.freeG=1;S.towers=(S.towers||[]).filter(t=>!t.dead);const used=new Set(S.towers.filter(t=>t.guard).map(t=>t.slot)),free=[0,2,4,6,1,3,5,7].filter(i=>!used.has(i));['cannon','wall','arrow','frost'].forEach(k=>{if(free.length)postGuard(k,free.shift());});}
 function keeperTick(t,h,w){const K=KEEPER[t.k];if(!K)return;const side=t.x<CORE.x?-1:1,hx=t.x+side*44,hy=t.y+24,kp=t.kp||(t.kp={x:hx,y:hy,cd:0.6,an:0,at:0,f:side});if(kp.at>0)kp.at-=h*3;kp.cd-=h;
   let b=null,bd=K.rng?KEEP_R+110:KEEP_R;for(const e of F.enemies){if(!e.alive||(!K.rng&&ED[e.type].fly))continue;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d<bd){bd=d;b=e;}}
   let tx=hx,ty=hy;if(b&&!K.rng){const a=Math.atan2(b.y-kp.y,b.x-kp.x);tx=b.x-Math.cos(a)*(b.r+16);ty=b.y-Math.sin(a)*(b.r+10);}
@@ -3104,6 +3104,7 @@ function saveRun(){
 
 /* ================= flow ================= */
 function startWave(pick){
+  if(!S.freeG){freeGuards();renderTowerBar();}
   if(S.routeOpts&&!P.tips.route){P.tips.route=1;saveP();}
   const ro=(S.routeOpts||[])[pick||0];S.wave++;S.scene=ro?ro.k:MAP_ORDER[(MAP_ORDER.indexOf(S.map)+S.wave-1)%MAP_ORDER.length];S.danger=!!(ro&&ro.danger);S.routeOpts=null;buildBG(S.scene);S.phase='battle';S.modal=null;S.phoenixUsed=false;S.cardReroll=Math.max(S.cardReroll,1+P.perm.reroll+(mLevel(S.hero)>=5?1:0));S.stats.hurtWave=0;
   F.barks=[];F.barkQ=[];F.chat=null;F.lowBark=6;F.tshots=[];
