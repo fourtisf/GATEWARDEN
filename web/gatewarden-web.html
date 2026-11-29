@@ -391,6 +391,13 @@ button{font-family:inherit}
 .bgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin-top:14px}.bcard{padding:6px 4px 7px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center}.bcard img{width:52px;height:52px;filter:grayscale(1) brightness(.5)}.bcard.got{border-color:rgba(125,255,176,.6);background:rgba(125,255,176,.08)}.bcard.got img{filter:none}.bcard.bboss{border-style:dashed}.bcard .bn{font-size:11px;font-weight:700;line-height:1.15;min-height:26px;display:flex;align-items:center;justify-content:center}.bcard .qbar{height:5px;margin:3px 8px 0}.bcard .bp{font-family:'Silkscreen',monospace;font-size:8.5px;color:var(--muted);margin-top:3px}.bcard .bt{font-family:'Silkscreen',monospace;font-size:9px;color:#7dffb0;margin-top:5px}
 #swapBtn{left:166px;top:98px;height:42px;padding:0 12px;display:flex;align-items:center;gap:9px;pointer-events:auto;cursor:pointer;border-radius:13px;border:1.5px solid rgba(62,242,208,.75);background:linear-gradient(180deg,rgba(18,58,78,.92),rgba(14,30,62,.92));color:#b8fff0;font-family:'Silkscreen',monospace;font-size:12.5px;letter-spacing:1.5px;box-shadow:0 8px 22px -12px #3ef2d0;transition:.15s}#swapBtn:hover{border-color:#8ffcea;transform:translateY(-1px)}#swapBtn.cd{opacity:.45}#swapBtn kbd{font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:0;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#cfd4ff}
 .contInfo{font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;letter-spacing:.2px;text-transform:none;opacity:.95;margin-top:3px}.routeBtn{font-family:'Outfit',sans-serif;font-weight:800;font-size:17px;letter-spacing:.6px;height:auto;min-height:58px;padding:9px 26px}.routeBtn.pink{text-shadow:0 1px 2px rgba(90,10,50,.55)}.routeBtn.primary .contInfo{color:#06403a}.routeBtn .contInfo{font-size:13.5px}
+
+/* recommended pick */
+.cards,.pactRow{padding-top:14px}
+.card.rec{box-shadow:0 0 0 2px rgba(62,242,208,.55),0 0 34px -4px rgba(62,242,208,.6);background:linear-gradient(180deg,rgba(40,74,128,.96),rgba(20,30,82,.97))}
+.card.rec:hover{box-shadow:0 0 0 2px rgba(62,242,208,.8),0 16px 44px -8px rgba(62,242,208,.75)}
+.recTag{position:absolute;left:50%;top:-15px;transform:translateX(-50%);white-space:nowrap;padding:5px 14px;border-radius:999px;background:linear-gradient(135deg,#5ff7da,#27c9d8);color:#052028;font-family:'Outfit',sans-serif;font-weight:800;font-size:13px;letter-spacing:.08em;box-shadow:0 4px 16px rgba(62,242,208,.5);z-index:2}
+.recWhy{margin-top:12px;padding:8px 10px;border-radius:10px;background:rgba(62,242,208,.12);border:1px solid rgba(62,242,208,.35);color:#b8fff0;font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -2985,6 +2992,59 @@ function pickCards(n){
   return out.length>1&&!ev.length?shuffle(out):out;
 }
 function pickSkills(){const own=new Set([skillOf('q'),skillOf('e')]);return shuffle(POOL.filter(id=>!own.has(id))).slice(0,3).map(id=>'sk:'+id);}
+// ---- recommended pick on every choice screen (owner request) ----
+let REC=null;
+const recC=i=>REC&&REC.i===i?' rec':'';
+const recH=i=>REC&&REC.i===i?`<span class="recTag">★ RECOMMENDED</span><div class="recWhy">${REC.why}</div>`:'';
+function recPick(kind,ids){
+  if(!ids||ids.length<2)return null;
+  const army=S.army.length,coreLow=S.core.hp/S.core.max<0.55,h=F.hero,heroLow=!h||!h.alive||h.hp/(h.maxHp||1)<0.5,early=S.wave<=8,hn=HEROES[S.hero].name;
+  const guards=(S.towers||[]).filter(t=>t.guard).length,RB={common:0,rare:8,epic:16,legend:24};
+  const START={captain:'wave',ranger:'chain',arcanist:'wolf',warden:'orbit',shade:'orbit'};
+  const SK={meteor:[62,'Heavy area damage on a short cooldown'],chainstorm:[60,'Clears a whole crowd at once'],tornado:[57,'Pulls enemies together and shreds them'],golem:[54,'A tank that fights beside you'],frost:[50,'Freezes a whole pack in place'],poison:[48,'Slows and wears enemies down'],timewarp:[46,'Buys time when you are overrun'],totem:[44,'Heals you, your army and the Gate'],goldrush:[40,'More gold and XP for the rest of the run']};
+  const RL={phoenix:[60,'A free revive every wave'],edge:[58,'Big critical hits'],giant:[55,'Half again as much health'],vamp:[52,'Heal while you fight'],thunder:[50,'Lightning on every heavy attack'],magnetc:[42,'Never miss an XP gem'],berserk:[38,'More damage when hurt'],swift:[36,'Dash far more often']};
+  const GP={laser:[60,'Steady damage for the whole wave'],storm:[58,'Hits four enemies at once'],pulse:[55,'Blasts enemies off the Gate'],time:[50,'Slows everything near the Gate']};
+  let best=-1e9,bi=0,why='';
+  ids.forEach((id,i)=>{let sc=0,w='A solid all-round pick';
+    if(kind==='skill'){const k=id.slice(3),b=SK[k]||[40,w];sc=b[0];w=b[1];
+      if(k==='totem'&&(coreLow||heroLow)){sc+=40;w=coreLow?'Your Gate is hurting — this heals it':'You are taking heavy damage — this heals you';}
+      if(k==='totem'&&army>=6)sc+=12;
+      if(k==='goldrush'&&early){sc+=24;w='Early gold snowballs into a bigger army';}
+      if(k==='timewarp'&&coreLow)sc+=14;}
+    else if(kind==='card'){const ev=EVOS.find(v=>v.id===id);
+      if(ev){sc=200;w='Evolution — a huge power spike';}
+      else{const cd=CARDS.find(x=>x.id===id),l=cl(id);sc=RB[cd.rar]||0;if(cd.rar==='epic'||cd.rar==='legend')w='A rare find — hard to see again';else if(cd.rar==='rare')w='Rare — stronger than the common cards';
+        const ep=EVOS.find(v=>v.need===id&&!S.cards[v.id]&&cl(v.base)>=CARDS.find(c=>c.id===v.base).max),eb=EVOS.find(v=>v.base===id&&!S.cards[v.id]);
+        if(WEAPON_CARDS.includes(id)){if(l>0){sc+=60+10*l;w='Powers up your main weapon';}else if(!WEAPON_CARDS.some(x=>cl(x))){sc+=70+(START[S.hero]===id?6:0);w=START[S.hero]===id?`A strong start for the ${hn}`:'Your first weapon';}else{sc+=30;w='A second way to attack';}}
+        else if(l>0){sc+=20+5*l;w='Builds on what you already have';}
+        if(eb&&l+1>=cd.max){sc+=90;w='One step away from evolving';}
+        if(ep){sc+=120;w='Unlocks an evolution';}
+        if(cd.req&&/^h[craws]$/.test(id)){sc+=70;w=`Made for the ${hn}`;}
+        if(id==='fort'&&coreLow){sc+=110;w='Your Gate is hurting — full repair';}
+        if(id==='vital'&&heroLow){sc+=100;w='You are taking heavy damage — full heal';}
+        if(id==='command'&&army>=4){sc+=8*army;w=`Your ${army} soldiers all hit harder`;}
+        if(id==='greed'&&early)sc+=14;
+        if(id==='glass'&&heroLow)sc-=40;}}
+    else if(kind==='relic'){const b=RL[id]||[40,w];sc=b[0];w=b[1];const ar=synCount('archer'),ma=synCount('mage'),cc=synCount('cleric');
+      if(id==='gate'){sc=coreLow?120:46;w=coreLow?'Your Gate is hurting — full repair':'A much tougher Gate';}
+      if(id==='crown'){sc=early?72:44;w='One more card to choose from every level';}
+      if(id==='chestr'){sc=early?66:40;w='More gold for the whole run';}
+      if(id==='discount'||id==='banner'){sc=early?56:38;w='Cheaper soldiers all run';}
+      if(id==='piggy'){sc=early?44:30;w='More interest every wave';}
+      if(id==='drum'){sc=38+6*army;w=army?`Your ${army} soldiers attack faster`:'Faster army attacks';}
+      if(id==='rations'){sc=34+6*army;w=army?`Your ${army} soldiers get tougher`:'A tougher army';}
+      if(id==='quiver'){sc=20+16*ar;w=ar?`You have ${ar} archer${ar>1?'s':''} to power up`:'Best with archers';}
+      if(id==='focus'){sc=20+16*ma;w=ma?`You have ${ma} mage${ma>1?'s':''} to power up`:'Best with mages';}
+      if(id==='halo'){sc=30+14*cc+(army>=5?10:0);w='Your whole army regenerates';}
+      if(id==='shower'){const m=['q','e','f'].some(k=>skillOf(k)==='meteor');sc=m?90:5;w='Triples your Meteor skill';}
+      if(id==='phoenix'&&heroLow)sc+=20;}
+    else if(kind==='gate'){const b=GP[id]||[45,w];sc=b[0];w=b[1];
+      if(id==='heart'){sc=coreLow?100:46;w=coreLow?'Your Gate is hurting — it repairs itself':'The Gate keeps repairing itself';}
+      if(id==='forge'){sc=28+8*guards;w=guards?`Empowers your ${guards} guards and their keepers`:'Stronger guards';}
+      if(id==='time'&&coreLow)sc+=12;}
+    if(sc>best){best=sc;bi=i;why=w;}});
+  return {i:bi,why};
+}
 function openLevelUp(){
   const lv=S.level-S.pending+1;
   S.modal='levelup';
@@ -2995,18 +3055,19 @@ function openLevelUp(){
   AU.levelup();renderLevelUp();
 }
 function cardHTML(id,i){
-  if(id.startsWith('sk:')){const sk=SKILLS[id.slice(3)];return `<div class="card skillCard" style="--rc:${sk.col};animation-delay:${i*0.06}s" data-act="card" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">NEW SKILL · F</span><div class="ci">${sk.icon}</div><div class="cn">${sk.name}</div><div class="cl">COOLDOWN ${sk.cd}s</div><div class="cd">${sk.desc}</div></div>`;}
+  if(id.startsWith('sk:')){const sk=SKILLS[id.slice(3)];return `<div class="card skillCard${recC(i)}" style="--rc:${sk.col};animation-delay:${i*0.06}s" data-act="card" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">NEW SKILL · F</span><div class="ci">${sk.icon}</div><div class="cn">${sk.name}</div><div class="cl">COOLDOWN ${sk.cd}s</div><div class="cd">${sk.desc}</div>${recH(i)}</div>`;}
   const ev=EVOS.find(v=>v.id===id);
-  if(ev){const b=CARDS.find(c=>c.id===ev.base),nd=CARDS.find(c=>c.id===ev.need);return `<div class="card evo" style="--rc:#ff7a59;animation-delay:${i*0.06}s" data-act="card" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">EVOLUTION</span><div class="ci">${ev.icon}</div><div class="cn">${ev.name}</div><div class="cl">${b.icon} ${b.name} + ${nd.icon} ${nd.name}</div><div class="cd">${ev.d}</div></div>`;}
+  if(ev){const b=CARDS.find(c=>c.id===ev.base),nd=CARDS.find(c=>c.id===ev.need);return `<div class="card evo${recC(i)}" style="--rc:#ff7a59;animation-delay:${i*0.06}s" data-act="card" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">EVOLUTION</span><div class="ci">${ev.icon}</div><div class="cn">${ev.name}</div><div class="cl">${b.icon} ${b.name} + ${nd.icon} ${nd.name}</div><div class="cd">${ev.d}</div>${recH(i)}</div>`;}
   const cd=CARDS.find(x=>x.id===id),l=cl(id),r=RAR[cd.rar];
   let hint='';const eb=EVOS.find(v=>v.base===id&&!S.cards[v.id]),ep=EVOS.find(v=>v.need===id&&!S.cards[v.id]&&cl(v.base)>=CARDS.find(c=>c.id===v.base).max);
   if(ep)hint=`<div class="cl" style="color:#ff7a59;margin-top:8px">UNLOCKS ${ep.icon} ${ep.name.toUpperCase()}</div>`;
   else if(eb&&l+1>=cd.max){const nd=CARDS.find(c=>c.id===eb.need);hint=`<div class="cl" style="color:#ff7a59;margin-top:8px">MAX → EVOLVES WITH ${nd.icon} ${nd.name.toUpperCase()}</div>`;}
-  return `<div class="card" style="--rc:${r.col};animation-delay:${i*0.06}s" data-act="card" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">${r.lbl}</span><div class="ci">${cd.icon}</div><div class="cn">${cd.name}</div><div class="cl">${l===0?'NEW!':`LV ${l} → ${l+1}`}${cd.max>1?` / ${cd.max}`:''}</div><div class="cd">${cd.d(l)}</div>${hint}</div>`;
+  return `<div class="card${recC(i)}" style="--rc:${r.col};animation-delay:${i*0.06}s" data-act="card" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">${r.lbl}</span><div class="ci">${cd.icon}</div><div class="cn">${cd.name}</div><div class="cl">${l===0?'NEW!':`LV ${l} → ${l+1}`}${cd.max>1?` / ${cd.max}`:''}</div><div class="cd">${cd.d(l)}</div>${hint}${recH(i)}</div>`;
 }
 function renderLevelUp(){
   const lv=S.level-S.pending+1;
   const sk=S.choices[0]&&S.choices[0].startsWith('sk:');
+  REC=recPick(sk?'skill':'card',S.choices);
   overlay(`<div class="modal" style="width:${S.choices.length>3?1060:880}px;background:linear-gradient(180deg,rgba(34,42,112,.92),rgba(16,22,66,.95))"><div class="lvTitle">${sk?'NEW SKILL!':lv===1?'STARTING POWER':`LEVEL ${lv}!`}</div><p>${sk?'Pick a new skill for your F slot — it stays for the whole run':lv===1?'Choose the power that shapes this run':'Choose an upgrade'}${S.pending>1?` · ${S.pending-1} more after this`:''}</p>
   <div class="cards" style="grid-template-columns:repeat(${S.choices.length},1fr)">${S.choices.map(cardHTML).join('')}</div>
   <div class="mbtns"><button class="btn mbtn ghost small" data-act="cardReroll" ${S.cardReroll>0?'':'disabled'}>REROLL (${S.cardReroll}) · R</button></div></div>`);
@@ -3033,9 +3094,9 @@ function openChest(legend){
   S.relicChoices=pool.slice(0,3).map(r=>r.id);
   if(legend){S.gold+=25;if(F.hero&&F.hero.alive)F.hero.hp=F.hero.maxHp;S.core.hp=Math.min(S.core.max,S.core.hp+S.core.max*0.3);}
   if(!S.relicChoices.length){S.modal=null;S.gold+=30;toast('+30 gold','good');return;}
-  AU.chest();
+  AU.chest();REC=recPick('relic',S.relicChoices);
   overlay(`<div class="modal" style="width:880px"><h2 style="color:${legend?'#ff7a59':'#b48cff'}">${legend?'LEGENDARY CHEST':'TREASURE CHEST'}</h2><p>Pick a relic — it lasts for the whole run.${legend?` Your ${HEROES[S.hero].name} and Gate were healed.`:''}</p>
-  <div class="cards" style="grid-template-columns:repeat(${S.relicChoices.length},1fr)">${S.relicChoices.map((id,i)=>{const r=RELICS.find(x=>x.id===id);return `<div class="card" style="--rc:${legend?'#ff7a59':'#b48cff'};animation-delay:${i*0.06}s" data-act="relic" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">RELIC</span><div class="ci">${r.icon}</div><div class="cn">${r.name}</div><div class="cl">PERMANENT</div><div class="cd">${r.desc}</div></div>`;}).join('')}</div></div>`);
+  <div class="cards" style="grid-template-columns:repeat(${S.relicChoices.length},1fr)">${S.relicChoices.map((id,i)=>{const r=RELICS.find(x=>x.id===id);return `<div class="card${recC(i)}" style="--rc:${legend?'#ff7a59':'#b48cff'};animation-delay:${i*0.06}s" data-act="relic" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">RELIC</span><div class="ci">${r.icon}</div><div class="cn">${r.name}</div><div class="cl">PERMANENT</div><div class="cd">${r.desc}</div>${recH(i)}</div>`;}).join('')}</div></div>`);
 }
 function pickRelic(i){
   if(S.modal!=='chest')return;const id=S.relicChoices[i];if(!id)return;
@@ -3172,9 +3233,9 @@ const GP_WAVES=[2,5,10,15];
 const gpHas = k => !!(S.gatePow&&S.gatePow.includes(k));
 const gpow = () => GUARD_POW*(gpHas('forge')?1.35:1);
 function gpChoices(){return shuffle(Object.keys(GATE_POW).filter(k=>!gpHas(k))).slice(0,3);}
-function openGatePower(){const ch=gpChoices();S.modal='gatepow';S.gpCh=ch;AU.levelup();
+function openGatePower(){const ch=gpChoices();S.modal='gatepow';S.gpCh=ch;REC=recPick('gate',ch);AU.levelup();
   overlay(`<div class="modal" style="width:960px;background:linear-gradient(180deg,rgba(20,58,86,.95),rgba(16,22,66,.96))"><div style="font-size:44px;line-height:1">💎</div><div class="lvTitle" style="color:#b8fff0;font-size:38px;margin-top:6px">THE GATE AWAKENS</div><p>Choose a power for the Gate. It lasts for the rest of this run.</p>
-  <div class="pactRow">${ch.map((k,i)=>`<div class="card" style="--rc:${GATE_POW[k].col};animation-delay:${i*0.06}s" data-act="gatepow" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">GATE POWER</span><div class="ci">${GATE_POW[k].icon}</div><div class="cn">${GATE_POW[k].name}</div><div class="cd">${GATE_POW[k].d}</div></div>`).join('')}</div></div>`);}
+  <div class="pactRow">${ch.map((k,i)=>`<div class="card${recC(i)}" style="--rc:${GATE_POW[k].col};animation-delay:${i*0.06}s" data-act="gatepow" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">GATE POWER</span><div class="ci">${GATE_POW[k].icon}</div><div class="cn">${GATE_POW[k].name}</div><div class="cd">${GATE_POW[k].d}</div>${recH(i)}</div>`).join('')}</div></div>`);}
 function pickGatePower(i){if(S.modal!=='gatepow')return;const k=S.gpCh[i];if(!k)return;S.gatePow=(S.gatePow||[]).concat(k);if(S.gatePow.length>=4)unlockAch('gate4');S.gpWave=S.wave;S.modal=null;hideOverlay();AU.evo();toast(`Gate power: ${GATE_POW[k].icon} ${GATE_POW[k].name}`,'good');renderBuild();afterCollect();}
 function gateTick(h){const P0=S.gatePow;if(!P0||!P0.length||S.phase!=='battle')return;const g=F.gp||(F.gp={laser:0.6,storm:3,pulse:5}),w=S.wave,near=(e,r)=>Math.hypot(e.x-CORE.x,(e.y-CORE.y)*1.3)<r;
   if(gpHas('laser')){g.laser-=h;if(g.laser<=0){let b=null,bd=560;for(const e of F.enemies){if(!e.alive)continue;const d=Math.hypot(e.x-CORE.x,e.y-CORE.y);if(d<bd){bd=d;b=e;}}if(b){g.laser=1.0;F.bolts.push({x1:CORE.x,y1:CORE.y-112,x2:b.x,y2:b.y-b.h*b.sc*0.5,life:.16,max:.16});hitEnemy(b,8+2.6*w,'gate',{});burst(b.x,b.y-b.h*b.sc*0.5,'#3ef2d0',5,140);}else g.laser=0.2;}}
