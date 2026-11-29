@@ -26,7 +26,7 @@ Berikan AppID dan Depot ID ke Claude Code, lalu minta:
 ## Tahap 3 — Halaman toko (Store Page) 👤 (+🤖 bantu teks)
 Semua bahan sudah ada di folder `store/`:
 - **Teks**: `store/STORE_PAGE.md` berisi deskripsi pendek, deskripsi lengkap, tag, dan system requirements.
-- **Gambar**: `store/capsules/` (semua ukuran capsule wajib) dan `store/screenshots/` (8 screenshot 1920×1080).
+- **Gambar**: `store/capsules/` (semua ukuran capsule wajib) dan `store/screenshots/` (10 screenshot 1920×1080).
 - **Trailer**: sangat disarankan, 30–60 detik gameplay. Belum ada; bisa direkam dengan OBS saat bermain.
 - **AI Disclosure**: Steam mewajibkan pengungkapan konten AI di *Content Survey*. Draft teksnya ada di `STORE_PAGE.md`. Isi dengan jujur, karena game ini dibuat dengan bantuan AI.
 - **Content Survey / rating**: isi kuesioner kekerasan. Game ini berisi kekerasan fantasi kartun, tanpa darah atau gore.

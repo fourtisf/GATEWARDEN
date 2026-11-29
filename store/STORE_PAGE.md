@@ -56,7 +56,7 @@ Single-player · Steam Achievements · Full Controller Support · Steam Cloud ·
 Small action roguelites in this genre are commonly priced around US$4.99–9.99, often with a 10–20% launch discount. This is a market reference, not financial advice. Decide based on your content amount and goals.
 
 ## Assets included (store/)
-- screenshots/ — eight 1920×1080 PNGs from real gameplay
+- screenshots/ — ten 1920×1080 PNGs from real gameplay
 - capsules/ — header 920×430, small 462×174, main 1232×706, vertical 748×896, library capsule 600×900, library header 920×430, library hero 3840×1240 (no text), library logo 1280×720 (transparent), page background 1438×810, community icon 184×184
 
 These capsules are **drafts** generated from the game's own art. Capsule art drives clicks more than anything else on Steam, so commissioning a professional capsule before launch is strongly recommended.
