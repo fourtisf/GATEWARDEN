@@ -1,0 +1,16 @@
+Gatewarden — audio credits
+All files in this folder are released by their authors under CC0 1.0 (public domain dedication)
+and were downloaded from OpenGameArt.org. They were trimmed, normalised and converted to MP3.
+
+Music
+- menu.mp3    "Medieval: Exploration"  https://opengameart.org/content/medieval-exploration
+- battle.mp3  "Battle Theme A" (cynicmusic.com)  https://opengameart.org/content/battle-theme-a
+- boss.mp3    "Epic Boss Battle [Seamlessly Looping]" by Juhani Junkala  https://opengameart.org/content/boss-battle-music
+
+Sound effects
+- swing1-3, coin, click, cast, boss_roar, recruit, block: "RPG Sound Pack" by artisticdude
+  https://opengameart.org/content/rpg-sound-pack
+- hit1-3, buy, chest: "50 RPG sound effects" by Kenney (www.kenney.nl)
+  https://opengameart.org/content/50-rpg-sound-effects
+
+All other sounds are synthesised by the game.
