@@ -881,7 +881,10 @@ const LANG_DIR='assets/lang/';
 const LANGS={en:'English',id:'Bahasa Indonesia',es:'Español',zh:'简体中文'};
 let LD=null,LMISS=/[?&]langrec\b/.test(location.search)?new Set():null;if(LMISS){LD={};window.__LMISS=LMISS;}
 const LC=new Map(),LNUM=/\d+(?:[.,]\d+)?/g;
-function L1(t){let r=LD[t];if(r!=null)return r;const nums=t.match(LNUM);if(nums){const tpl=LD[t.replace(LNUM,'#')];if(tpl!=null){let i=0;return tpl.replace(/#/g,()=>nums[i++]||'');}}return null;}
+let LDU=null;function L0(t){let r=LD[t];if(r!=null)return r;if(LDU&&t===t.toUpperCase()){r=LDU[t];if(r!=null)return r;}return null;}
+function L1(t){let r=L0(t);if(r!=null)return r;const nums=t.match(LNUM);if(nums){const tpl=L0(t.replace(LNUM,'#'));if(tpl!=null){let i=0;return tpl.replace(/#/g,()=>nums[i++]||'');}}
+  const m=t.match(/^([^A-Za-z0-9#+(\-]+)(.*?)([\s▶▸!★☆]*)$/)||t.match(/^()(.*?)([\s▶▸!★☆]+)$/);if(m&&m[2]&&m[2]!==t){const x=L1(m[2]);if(x!=null)return m[1]+x+m[3];}return null;}
+function LIDX(){LDU={};if(LD)for(const k in LD){const u=k.toUpperCase();if(u!==k&&LD[u]==null)LDU[u]=String(LD[k]).toUpperCase();}}
 function L(s){if(!LD||typeof s!=='string')return s;let c=LC.get(s);if(c!==undefined)return c;let out=s;
   if(s.indexOf('\n')>=0&&s.trim().indexOf('\n')>=0)out=s.split('\n').map(L).join('\n');
   else{const t=s.trim();if(t&&/[A-Za-z]{2}/.test(t)){let r=L1(t);
@@ -895,8 +898,8 @@ let LQ=false;function LKICK(){if(LQ)return;LQ=true;requestAnimationFrame(()=>{LQ
 function setLang(k,then){if(!LANGS[k]||!LANG_DIR)k='en';P.settings.lang=k;document.documentElement.lang=k;LC.clear();
   const done=()=>{LDOM(document.getElementById('stage'));if(then)then();};
   if(k==='en'){if(!LMISS)LD=null;done();return;}
-  const g='GW_LANG_'+k;if(window[g]){LD=window[g];done();return;}
-  const sc=document.createElement('script');sc.src=LANG_DIR+k+'.js';sc.onload=()=>{LD=window[g]||null;done();};sc.onerror=()=>{LD=null;P.settings.lang='en';done();};document.head.appendChild(sc);}
+  const g='GW_LANG_'+k;if(window[g]){LD=window[g];LIDX();done();return;}
+  const sc=document.createElement('script');sc.src=LANG_DIR+k+'.js';sc.onload=()=>{LD=window[g]||null;LIDX();done();};sc.onerror=()=>{LD=null;P.settings.lang='en';done();};document.head.appendChild(sc);}
 function initLang(){const st=document.getElementById('stage');if(!st)return;new MutationObserver(()=>{if(LD)LKICK();}).observe(st,{childList:true,subtree:true,characterData:true});
   let k=P.settings.lang;if(!k){const nv=(navigator.language||'en').slice(0,2).toLowerCase();k=LANGS[nv]&&LANG_DIR?nv:'en';}
   if(LMISS){LKICK();return;}setLang(k);}
