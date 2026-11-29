@@ -411,6 +411,7 @@ button{font-family:inherit}
 .ucard[data-act]{cursor:pointer;transition:.12s}.ucard[data-act]:hover{border-color:#ff9cc2;transform:translateY(-2px)}.ucard.usel{border-color:#ff5fa2!important;box-shadow:0 0 0 2px #ff5fa2;background:rgba(255,95,162,.12)}.sellBar{display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 10px;border-radius:12px;background:rgba(255,95,162,.1);border:1px solid rgba(255,95,162,.55);text-align:left}.sellBar img{width:36px;height:36px;flex:none}.sellBar span{flex:1;font-size:13px;line-height:1.25}.sellBar small{color:#cfd4ff;font-size:11.5px}.sellGo,.sellNo{height:34px;padding:0 14px;border-radius:10px;font-family:'Silkscreen',monospace;font-size:12px;letter-spacing:1px;cursor:pointer;display:flex;align-items:center;gap:5px}.sellGo{border:none;background:linear-gradient(180deg,#ff9cc2,#ff5fa2);color:#2a0b22}.sellGo svg{width:13px;height:13px}.sellNo{border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--text)}
 .rc2 img{width:62px;height:62px;margin-top:6px}.rc2 .rn{font-size:15.5px;font-weight:800;line-height:1.15}.rc2 .rt{font-family:'Silkscreen',monospace;font-size:8.5px;letter-spacing:.8px;color:var(--hc);margin:2px 0 5px;text-align:center;line-height:1.2;min-height:20px;display:flex;align-items:center;justify-content:center}.rc2 .sbar{width:100%;margin-top:3px;font-size:8.5px}.rc2 .sbar span{width:24px}.rc2 .rk{display:flex;gap:5px;align-items:flex-start;width:100%;margin-top:7px;font-size:11px;line-height:1.25;color:#dfe3ff;text-align:left;min-height:28px}.rc2 .rk span{flex:none}.rc2 .rown{font-family:'Silkscreen',monospace;font-size:8.5px;letter-spacing:.5px;color:var(--muted);margin-top:3px;min-height:12px}.rc2 .rown.mg2{color:#ffd166}.rc2 .rbuy{margin-top:5px}
 .armyMini.am8{grid-template-columns:repeat(8,1fr);gap:6px}.armyMini.am10{grid-template-columns:repeat(10,1fr);gap:5px}.am8 .ucard{height:68px}.am8 .ucard img{width:42px;height:42px}.am8 .ucard .nm,.am10 .ucard .nm{display:none}.am8 .ucard .mg,.am10 .ucard .mg{font-size:7.5px;top:3px;right:4px}.am8 .ucard .st{font-size:10px}.am10 .ucard{height:54px}.am10 .ucard img{width:34px;height:34px}.am10 .ucard .st{font-size:8.5px;letter-spacing:0}
+.bgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin-top:14px}.bcard{padding:6px 4px 7px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center}.bcard img{width:52px;height:52px;filter:grayscale(1) brightness(.5)}.bcard.got{border-color:rgba(125,255,176,.6);background:rgba(125,255,176,.08)}.bcard.got img{filter:none}.bcard.bboss{border-style:dashed}.bcard .bn{font-size:11px;font-weight:700;line-height:1.15;min-height:26px;display:flex;align-items:center;justify-content:center}.bcard .qbar{height:5px;margin:3px 8px 0}.bcard .bp{font-family:'Silkscreen',monospace;font-size:8.5px;color:var(--muted);margin-top:3px}.bcard .bt{font-family:'Silkscreen',monospace;font-size:9px;color:#7dffb0;margin-top:5px}
 </style>
 </head>
 <body>
@@ -559,6 +560,14 @@ const ED = {
   stormlord:{name:'Storm Lord',base:'demon',tint:'sepia(1) saturate(4) hue-rotate(180deg) brightness(1.15)',tier:3,hp:7400,atk:40,range:48,cd:1.4,spd:32,gold:150,xp:150,r:46,h:106,sc:1.4,boss:true,tgt:'core',summon:'stormhawk',summonN:4,heavy:true,pats:['radial','charge','rain','ring','radial','summon']},
   demon:{name:'DEMON LORD',tier:3,hp:7400,atk:40,range:48,cd:1.4,spd:30,gold:150,xp:150,r:46,h:106,sc:1.4,boss:true,tgt:'core',summon:'brute',summonN:2,heavy:true,pats:['slam','charge','radial','rain','summon','ring']},
 };
+/* ---------- tamed monsters: every enemy type can be earned as a recruit ---------- */
+const MONS=[],MON_NEED={};
+for(const k of Object.keys(ED)){const d=ED[k];if(d.nest||d.treasure||k==='slimelet')continue;const key='m_'+k,boss=!!d.boss,t=d.tier||0,ranged=d.range>100;
+  UNIT[key]={name:k==='demon'?'Demon Lord':d.name,col:boss?'#ff5fa2':'#7dffb0',role:boss?'BOSS':'MONSTER',mon:k,cost:boss?[70,85,95,125][t]:clamp(Math.round(7+d.hp*0.07+d.atk*0.55),9,30),unlock:boss?6:0,desc:boss?'A tamed boss. Enormous health and crushing blows.':'A tamed monster that now fights for the Gate.'};
+  UDEF[key]={hp:boss?[700,1000,900,1500][t]:Math.round(d.hp*2.3+20),atk:boss?[30,40,34,58][t]:Math.round(d.atk*1.7+3),range:Math.max(26,d.range),cd:d.bomb?2:clamp(d.cd,0.6,1.6),spd:clamp(d.spd,60,130),role:ranged?'back':'front',r:d.r,h:d.h,
+    proj:ranged?(d.heal?'spark':boss?'orb':'arrow'):undefined,heal:d.heal?Math.round(d.heal*0.8):undefined,splash:ranged&&boss?70:undefined,armor:d.heavy?0.15:0,leech:d.leech?0.25:undefined};
+  MON_NEED[k]=boss?2:clamp(Math.round(20+d.hp*0.3),20,80);MONS.push(key);}
+function beastKill(k){if(!MON_NEED[k])return;P.beast[k]=(P.beast[k]||0)+1;if(!P.tame[k]&&P.beast[k]>=MON_NEED[k]){P.tame[k]=1;saveP();if(!TEST.turbo){banner('MONSTER TAMED',`${UNIT['m_'+k].name} can now be hired in the shop`,'#7dffb0');AU.chest();}}}
 const BOSS_BY_WAVE={5:'king',10:'colossus',15:'witch',20:'demon'};
 const BOSS_CYCLE=['king','colossus','witch','demon'];
 const AFFIX={swift:{lbl:'SWIFT',col:'#5cc8ff'},armored:{lbl:'ARMORED',col:'#ffd166'},explosive:{lbl:'EXPLOSIVE',col:'#ff7a59'},vampiric:{lbl:'VAMPIRIC',col:'#ff5fa2'}};
@@ -760,7 +769,7 @@ const HERO_SRC=new Set(['hero','blade','wolf','bolt','wave','meteor','shock','fi
 
 /* ================= persistent save ================= */
 const SAVE_KEY='gatewarden.save.v1';
-function defaultP(){return {shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
+function defaultP(){return {beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
   settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
 function readRaw(){if(NATIVE){try{return NATIVE.loadSave()||null;}catch(e){return null;}}try{return localStorage.getItem(SAVE_KEY);}catch(e){return null;}}
 function loadP(){const d=defaultP();try{const s=JSON.parse(readRaw()||'null');if(s){for(const k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&s[k]&&typeof s[k]==='object')d[k]=Object.assign(d[k],s[k]);else d[k]=s[k];}}}catch(e){}return d;}
@@ -1899,7 +1908,7 @@ function hitEnemy(e,dmg,src,o){
 }
 function comboMult(){return 1+Math.min(F.combo,100)/200;}
 function killEnemy(e,src,silent){
-  e.alive=false;
+  e.alive=false;beastKill(e.type);
   const d=ED[e.type], m=e.elite?6:1;
   const sp=SPR[e.type];addPart({type:'corpse',key:e.type,x:e.x,y:e.y,face:e.face,es:e.elite?1.35:1,vx:0,vy:0,life:.32,max:.32});
   burst(e.x,e.y-18*e.sc,e.boss?'#ff5fa2':e.elite?AFFIX[e.affix].col:'#a6f56b',e.boss?50:e.elite?24:14,e.boss?280:190);
@@ -2711,7 +2720,8 @@ function drawUnitEnt(c,e){
     if(e.flash>0.05){c.fillStyle=`rgba(255,120,150,${e.flash*0.35})`;ell(c,e.x,e.y-e.h*e.sc*0.45,e.r*1.1,e.h*e.sc*0.5);c.fill();}
   }else{
     if(e.buffP>0){c.fillStyle='rgba(255,209,102,.18)';ell(c,e.x,e.y+2,e.r*1.6,e.r*0.6);c.fill();}
-    const sp=USPR[e.type],k=sc/sp.base,tt=(e.anim*(e.moving?1:0.35))%sp.per,f=Math.floor(tt/sp.per*6)%6,ai=e.atkAnim>0.66?2:e.atkAnim>0.25?1:0,img=sp.frames[ai*6+f];
+    const MK=UNIT[e.type]&&UNIT[e.type].mon,sp=MK?SPR[MK]:USPR[e.type],k=MK?[1,1.12,1.25][(e.star||1)-1]*(sc/e.sc):sc/sp.base,tt=(e.anim*(e.moving?1:0.35))%sp.per,f=Math.floor(tt/sp.per*6)%6,ai=e.atkAnim>0.66?2:e.atkAnim>0.25?1:0,img=MK?sp.frames[(e.atkAnim>0.4?6:0)+f]:sp.frames[ai*6+f];
+    if(MK){c.strokeStyle='rgba(125,255,176,.75)';c.lineWidth=2.2;ell(c,e.x,e.y+2,e.r*1.25,e.r*0.46);c.stroke();}
     c.save();c.translate(e.x+e.atkAnim*e.face*3,e.y);c.scale(k*e.face,k);c.drawImage(img,-sp.ox,-sp.oy);
     if(e.flash>0.05){c.globalCompositeOperation='lighter';c.globalAlpha=e.flash*0.6;c.drawImage(img,-sp.ox,-sp.oy);c.globalAlpha=1;c.globalCompositeOperation='source-over';}
     c.restore();
@@ -2941,7 +2951,7 @@ function summon(type,star,paid){const u={uid:S.uid++,type,star,nm:UNIT[type].her
 function mergeAll(){
   let changed=true;
   while(changed){changed=false;
-    for(const t of ORDER){for(let s=1;s<=2;s++){
+    for(const t of ORDER.concat(MONS)){for(let s=1;s<=2;s++){
       const grp=S.army.filter(u=>u.type===t&&u.star===s);
       if(grp.length>=3){const take=grp.slice(0,3),idx=S.army.indexOf(take[0]);const nu={uid:S.uid++,type:t,star:s+1,nm:take[0].nm||unitName(),paid:take.reduce((a,x)=>a+sellValue(x),0)};
         S.army=S.army.filter(u=>!take.includes(u));S.army.splice(Math.min(idx,S.army.length),0,nu);S.lastNew=nu.uid;changed=true;S.stats.bestStar=Math.max(S.stats.bestStar,s+1);toast(`${UNIT[t].name} merged to ${'★'.repeat(s+1)}`,'good');AU.merge();if(s+1===3)unlockAch('star3');}
@@ -2954,6 +2964,7 @@ function rollOffers(){
   for(const u of S.army)if(pool[u.type]&&u.star<3)pool[u.type]=Math.max(pool[u.type],22);
   const out=[],cnt={};for(let i=0;i<5;i++){let k=null;for(let t=0;t<14;t++){k=wpick(pool);const n=cnt[k]||0;if(n===0||(n<2&&S.army.some(u=>u.type===k)))break;}cnt[k]=(cnt[k]||0)+1;out.push({t:k,sold:false});}
   {const av=HIRE.filter(k=>UNIT[k].hero!==S.hero&&!S.army.some(u=>u.type===k));if(av.length)out[4]={t:av[Math.floor(Math.random()*av.length)],sold:false};}
+  {const tm=Object.keys(P.tame||{}).filter(k=>MON_NEED[k]&&ED[k]&&(!ED[k].boss||S.wave>=6));if(tm.length){const nb=tm.filter(k=>!ED[k].boss),bb=tm.filter(k=>ED[k].boss),L=(bb.length&&(Math.random()<0.2||!nb.length))?bb:nb;if(L.length)out[3]={t:'m_'+L[Math.floor(Math.random()*L.length)],sold:false};}}
   return out;
 }
 function buyOffer(i){
@@ -3244,12 +3255,13 @@ const UINFO={knight:['ARMORED GUARD','🛡️','Takes 20% less damage'],archer:[
  xcaptain:['BLADE OF THE GATE','⚔️','Armoured, 20% critical hits'],xranger:['MOONLIT ARCHER','🏹','Fast shots, +50% to elites and bosses'],xshade:['TWIN-BLADE ASSASSIN','🗡️','35% crit, heals on every hit'],xarcanist:['STARFIRE MAGE','🌟','Huge splash that slows'],xwarden:['IRONCLAD BULWARK','🛡️','Massive health, reflects 30%']};
 function unitBars(d){const v=[clamp(d.hp/330,0.08,1),clamp((d.atk/d.cd)/48,0.08,1),clamp(d.range/420,0.08,1)];return ['HP','DMG','RNG'].map((n,i)=>`<div class="sbar"><span>${n}</span><i><b style="width:${Math.round(v[i]*100)}%"></b></i></div>`).join('');}
 function renderShop(){
+  for(const k of MONS)if(!IMG[k])IMG[k]=EIMG[UNIT[k].mon];
   const su=S.army.find(u=>u.uid===SHOPSEL);if(!su)SHOPSEL=null;
   const sellBar=su?`<div class="sellBar"><img src="${IMG[su.type]}"><span><b>${su.nm?esc(su.nm)+' the ':''}${UNIT[su.type].name} ${'★'.repeat(su.star)}</b><br><small>${su.paid!==undefined?'You paid '+su.paid+' gold · sells for the same':'A starting soldier · sells for the shop price'}</small></span><button class="sellGo" data-sell="${su.uid}">SELL · ${ICON_COIN}${sellValue(su)}</button><button class="sellNo" data-act="usel" data-arg="${su.uid}">KEEP</button></div>`:'';
   const FS=S.modal==='fshop',[bonus,intr]=S.lastBonus||[0,0], next=S.wave+1, nb=bossFor(next), H=HEROES[S.hero];
   const offers=S.offers.map((o,i)=>{const U=UNIT[o.t],d=UDEF[o.t],c=unitCost(o.t),own1=S.army.filter(u=>u.type===o.t&&u.star===1).length,full=!canRecruit(o.t);
     const nOwn=S.army.filter(u=>u.type===o.t).length,ro=(own1===2?'<b style="color:#ffd166">Buy → merges into ★★!</b><br>':nOwn?`<b style="color:#dfe3ff">You own ${nOwn}</b> · `:'')+U.desc;
-    const I=UINFO[o.t]||[U.role,'',U.desc],own=own1===2?'<div class="rown mg2">BUY → MERGES INTO ★★</div>':nOwn?`<div class="rown">YOU OWN ${nOwn}</div>`:'<div class="rown">&nbsp;</div>';
+    const I=UINFO[o.t]||(U.mon?[ED[U.mon].boss?'TAMED BOSS':'TAMED MONSTER','🐾',ED[U.mon].boss?'Enormous health, crushing blows':ED[U.mon].heal?'Heals your army':ED[U.mon].fly?'Swift flier, now on your side':'Fights for the Gate now']:[U.role,'',U.desc]),own=own1===2?'<div class="rown mg2">BUY → MERGES INTO ★★</div>':nOwn?`<div class="rown">YOU OWN ${nOwn}</div>`:'<div class="rown">&nbsp;</div>';
     return `<div class="rcard rc2 ${U.hero?'hire':''} ${o.sold?'sold':''} ${S.gold<c?'cant':''} ${full?'full':''}" style="--hc:${U.col}" data-act="buy" data-arg="${i}" data-tip="${esc(U.name+' — '+U.desc)}"><span class="kb">${i+1}</span><span class="role" style="color:${U.col}">${U.role}</span><img src="${IMG[o.t]}"><div class="rn">${U.name}</div><div class="rt">${I[0]}</div>${unitBars(d)}<div class="rk"><span>${I[1]}</span>${I[2]}</div>${own}<div class="rbuy">${o.sold?'SOLD':full?'ARMY FULL':ICON_COIN+c}</div></div>`;}).join('');
   const AN=S.army.length,acls=AN<=10?'':AN<=24?'am8':'am10';
   let army='';for(let i=0;i<Math.max(AN,10);i++){const u=S.army[i];
@@ -3259,7 +3271,7 @@ function renderShop(){
   const syn=SYN.map(s=>{const c=synCount(s.k),tier=c>=4?2:c>=2?1:0;return `<div class="syn ${tier?'on':''}" style="${tier?`color:${UNIT[s.k].col}`:''}"><b>${s.name.toUpperCase()}</b>${c}/${tier>=1?4:2} · ${tier?s.t[tier-1]:s.t[0]}</div>`;}).join('');
   const ev=evoReady().length?'<span class="chip" style="color:#ff7a59;border-color:rgba(255,122,89,.6)">EVOLUTION READY — next level-up!</span>':'';
   overlay(`<div class="modal shop"><div class="shopHead"><div>${FS?'<h2>FIELD SHOP</h2><p>Battle paused · recruit and upgrade without waiting for the wave to end.</p>':`<h2>WAVE ${S.wave} CLEARED</h2><p>+${bonus} wave bonus · +${intr} interest (1 per 10 gold banked, max ${interestCap()}) · Level ${S.level} · ${S.stats.kills} kills · Progress saved</p>`}</div><div class="stat">${ICON_COIN}${S.gold}</div></div>
-  <div class="shopGrid"><div><div class="sec">RECRUIT <span>· 3 of a kind merge into ★★ · slot 5 = hero for hire</span></div><div class="offers">${offers}</div>
+  <div class="shopGrid"><div><div class="sec">RECRUIT <span>· 3 of a kind merge into ★★ · slot 4 = tamed monster · slot 5 = hero</span></div><div class="offers">${offers}</div>
   
   <div class="sec" style="margin-top:14px">UPGRADES <span>· last the whole run · buy as often as you like</span></div><div class="trainRow">${Object.entries(TRAIN).map(([k,t])=>`<button class="tbtn" data-act="train" data-arg="${k}" ${S.gold>=trainCost(k)?'':'disabled'}><span class="ti">${t.icon}</span><span class="tt"><b>${t.name}</b> <i>LV ${S.train[k]}</i><br><small>${t.d}</small></span><span class="tc">${ICON_COIN}${trainCost(k)}</span></button>`).join('')}</div>
   <div class="sec" style="margin-top:12px">GATE GUARDS <span>· keeper + healing ring · ${(S.towers||[]).filter(t=>t.guard).length}/${GUARD_SLOTS} posts</span></div><div class="guardRow">${GUARD_KEYS.map(k=>{const g=guardInfo(k),T=TOWERS[k];return `<button class="gcard" data-act="guard" data-arg="${k}" data-tip="${esc(T.d+'\nRange '+guardRange(k,g&&g.up?g.up.lv+1:1)+(g&&g.up?'\nAll posts are taken: this upgrades one to level '+(g.up.lv+1)+'.':'\nIts range ring shows for a few seconds after you buy it.'))}" ${g&&S.gold>=g.c?'':'disabled'}><img src="${timg(k)}"><span class="gn">${GUARD_NAME[k]}<i>${g?(g.up?'UPGRADE':'NEW'):'MAX'}</i></span><span class="tc">${g?ICON_COIN+g.c:'—'}</span></button>`;}).join('')}</div>${(S.towers||[]).some(t=>t.guard)?`<div class="gList"><span>POSTED · CLICK TO SELL</span>${S.towers.filter(t=>t.guard).sort((a,b)=>a.slot-b.slot).map(t=>`<button class="gchip" data-act="gsell" data-arg="${t.slot}" data-tip="${esc(GUARD_NAME[t.k]+' · level '+t.lv+' · '+Math.round(100*(t.hp===undefined?1:t.hp/t.maxHp))+'% health\n'+(guardRefund(t)?'Click to sell for '+guardRefund(t)+' gold (the price you paid) and free the post.':'A free guard: click to dismiss it and free the post.'))}"><img src="${timg(t.k)}"><b>${t.lv}</b><i>×</i></button>`).join('')}</div>`:''}</div>
@@ -3327,11 +3339,12 @@ function showTitle(){
     <button class="btn mbtn ghost" data-act="sanctum">SANCTUM</button>
     <button class="btn mbtn ghost" data-act="missions">MISSIONS</button>
     <button class="btn mbtn ghost" data-act="achievements">AWARDS <span style="opacity:.6">${Object.keys(P.ach).length}/${ACH.length}</span></button>
-    <button class="btn mbtn ghost" data-act="settings">SETTINGS</button>
+    <button class="btn mbtn ghost" data-act="beast">BESTIARY <span style="opacity:.6">${Object.keys(P.tame||{}).length}/${MONS.length}</span></button>
     <button class="btn mbtn ghost" data-act="how">HOW TO PLAY</button>
    </div>
    <div class="tmRow">
     ${loginInfo().ready?`<button class="btn mbtn ghost loginBtn" data-act="login">🎁 DAILY BONUS +${loginInfo().reward}</button>`:''}
+    <button class="btn mbtn ghost" data-act="settings">SETTINGS</button>
     <button class="btn mbtn ghost" data-act="music">♪ MUSIC ${P.settings.musicOn===false?'OFF':'ON'}</button>
     ${NATIVE?'<button class="btn mbtn ghost" data-act="quit">QUIT</button>':''}
    </div>
@@ -3372,6 +3385,9 @@ function showSelect(){
   <div class="heroGrid">${heroes}</div><div class="selInfo ${own?'':'lockedInfo'}">${info}</div>${mast}<div class="secT">STARTING LAND <span style="color:var(--muted);letter-spacing:1px">· the battlefield changes every wave — you fight across all eight lands</span></div><div class="mapGrid">${maps}</div>${ascBox}
   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button>${startBtn}</div></div>`);
 }
+function showBeast(){MENU='beast';const keys=MONS.map(m=>UNIT[m].mon),n=keys.filter(k=>P.tame[k]).length;
+  const cards=keys.map(k=>{const d=ED[k],got=!!P.tame[k],c=Math.min(P.beast[k]||0,MON_NEED[k]),U=UNIT['m_'+k];return `<div class="bcard ${got?'got':''} ${d.boss?'bboss':''}" data-tip="${esc(U.name+(got?' — tamed. It can appear in shop slot 4'+(d.boss?' from wave 6':'')+' for '+U.cost+' gold.':' — defeat '+MON_NEED[k]+' to tame it.'))}"><img src="${EIMG[k]}"><div class="bn">${U.name}</div>${got?'<div class="bt">✓ TAMED</div>':`<div class="qbar"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></div><div class="bp">${c} / ${MON_NEED[k]}</div>`}</div>`;}).join('');
+  overlay(`<div class="modal" style="width:1240px"><h2>BESTIARY</h2><p>Defeat enough of a monster and it joins your side: tamed monsters can be hired in the shop. <b style="color:#7dffb0">${n} / ${keys.length} tamed</b></p><div class="bgrid">${cards}</div><div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
 function showHeroShop(){MENU='heroshop';
   const cards=HERO_ORDER.map(k=>{const H=HEROES[k],own=P.heroes[k],can=P.shards>=H.cost;
     return `<div class="hcard shopH ${own?'own':''}" style="--hc:${H.col}"><img src="${IMG[k]}"><div class="hn">${H.name}</div><div class="ht">${H.title}</div><div class="hd">${H.desc}</div>${heroStatBars(H)}<div class="sbar" style="margin-top:6px"><span>Q</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.q].icon} ${SKILLS[H.skills.q].name}</b></div><div class="sbar"><span>E</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.e].icon} ${SKILLS[H.skills.e].name}</b></div><div class="sbar"><span>R</span><b style="color:${ULTS[H.ult].col};font-weight:400">${ULTS[H.ult].icon} ${ULTS[H.ult].name}</b></div><div class="hq" style="color:${H.col};min-height:34px;margin-top:8px">“${H.quote}”</div>${own?'<div class="shopBuy owned">✓ OWNED</div>':`<button class="shopBuy ${can?'can':''}" data-act="unlockHero" data-arg="${k}">${ICON_SHARD} ${H.cost}${can?' · BUY':''}</button>`}</div>`;}).join('');
@@ -3428,6 +3444,7 @@ function howHTML(back){
     ['The <b>shop</b> opens after every wave, and at any time with <b>B</b> (the battle pauses). Buy units (3 of a kind merge), a <b>hero for hire</b> in slot 5, hero and Gate upgrades, and <b>Gate guards</b>: a cannon, guard tower, frost pylon or barricade that takes a post outside the Gate ring by itself and fights for you. You start every run with <b>four free guards</b>, and each guard has a <b>keeper</b> who defends it.'],
     ['Stand inside the <b>green ring</b> at the Gate to <b>heal</b> yourself and your army. The Gate and your defenses <b>repair themselves</b> when nothing hits them for 5 seconds. On Normal the Gate survives <b>one</b> killing blow per run.'],
     ['<b>Fight beside your allies.</b> Inside the pink ring around your hero, your army, guards and keepers deal <b>+15% damage</b>. Most waves set a <b>challenge</b> at the top of the screen for bonus gold, and between waves you may meet a traveller with a <b>choice</b> to make.'],
+    ['<b>Tame the horde.</b> Defeat enough of any monster, bosses too, and it is added to your <b>Bestiary</b>. Tamed monsters appear in shop slot 4 and fight for you, marked by a green ring.'],
     ['The world is bigger than the screen — watch the <b>minimap</b>. <b>Shrines</b> (diamonds) give a timed boost when you step on them. <b>Nests</b> (orange squares) keep spawning enemies until you destroy them. Each land has pools with their own effect.'],
     ['<b>The battlefield changes every wave.</b> Each land has its own terrain, pools and enemies, so every wave plays differently. The land you pick sets where you start and how tough the enemies are.'],
     ['From wave 2 you can also <b>build anywhere</b> with <b>1 · 2 · 3</b>: an Arrow Tower, a Frost Pylon or a Spike Trap appears where your hero stands (these are separate from the Gate guards). Stand on one and press again to upgrade or repair it. Enemies attack your defenses and can destroy them. After every wave you <b>choose the road</b>: a safe land, or a dangerous one with better rewards.'],
@@ -3544,6 +3561,7 @@ function doAct(a,arg){
   else if(a==='missions')showMissions();
   else if(a==='fshop')toggleFieldShop();
   else if(a==='heroshop')showHeroShop();
+  else if(a==='beast')showBeast();
   else if(a==='login'){claimLogin();if(MENU==='missions')showMissions();else showTitle();}
   else if(a==='title'){S.paused=false;toTitle();}
   else if(a==='resume')resume();
