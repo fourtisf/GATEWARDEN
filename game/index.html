@@ -405,6 +405,26 @@ button{font-family:inherit}
 .card.rec:hover{box-shadow:0 0 0 2px rgba(62,242,208,.8),0 16px 44px -8px rgba(62,242,208,.75)}
 .recTag{position:absolute;left:50%;top:-15px;transform:translateX(-50%);white-space:nowrap;padding:5px 14px;border-radius:999px;background:linear-gradient(135deg,#5ff7da,#27c9d8);color:#052028;font-family:'Outfit',sans-serif;font-weight:800;font-size:13px;letter-spacing:.08em;box-shadow:0 4px 16px rgba(62,242,208,.5);z-index:2}
 .recWhy{margin-top:12px;padding:8px 10px;border-radius:10px;background:rgba(62,242,208,.12);border:1px solid rgba(62,242,208,.35);color:#b8fff0;font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;line-height:1.3}
+
+/* how to play: picture cards */
+.howTabs{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.how2{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;text-align:left}
+.hwc{border-radius:16px;overflow:hidden;background:rgba(12,18,54,.75);border:1.5px solid color-mix(in srgb,var(--hc) 55%,transparent)}
+.hban{position:relative;height:108px;display:flex;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 75%,color-mix(in srgb,var(--hc) 40%,transparent),transparent 72%),linear-gradient(180deg,#1b2264,#10163f)}
+.hban img{border-radius:12px}
+.hban .em{font-size:44px;line-height:1}
+.hban .no{position:absolute;left:11px;top:8px;font-family:'Silkscreen',monospace;font-size:13px;color:var(--hc)}
+.hred{width:92px;height:54px;border-radius:50%;border:3px solid #ff4d6d;background:rgba(255,77,109,.3);box-shadow:0 0 20px rgba(255,77,109,.6);animation:hpulse 1.1s ease-in-out infinite}
+.hring{width:190px;height:78px;border-radius:50%;border:3px dashed #7dff9a;box-shadow:0 0 18px rgba(125,255,154,.45),inset 0 0 26px rgba(125,255,154,.25);display:flex;align-items:center;justify-content:center}
+.hring::after{content:"+";font:800 40px 'Outfit',sans-serif;color:#7dff9a}
+@keyframes hpulse{50%{transform:scale(1.12);opacity:.7}}
+.htx{padding:12px 16px 15px}
+.htx .t{display:block;font:800 20px 'Outfit',sans-serif;color:#fff}
+.htx p{font:500 15.5px/1.4 'Outfit',sans-serif;color:#cfd4ff;margin:5px 0 0;text-align:left}
+.hkeys{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.hkeys span{padding:3px 10px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);font:700 13.5px 'Outfit',sans-serif;color:#fff}
+.howFoot{margin-top:14px;font:500 14.5px 'Outfit',sans-serif;color:#aab0dc}
+.howFoot b{color:#fff}
 </style>
 </head>
 <body>
@@ -3511,26 +3531,33 @@ function showSettings(from){
   <div class="mbtns"><button class="btn mbtn primary" data-act="${SETFROM==='pause'?'pauseMenu':'back'}">BACK</button></div></div>`);
 }
 let SETFROM='main';
+let HOWPG=0,HOWBACK='back';
 function howHTML(back){
-  const rows=[
-    ['Monsters pour in from <b>every side</b> to destroy the <b>Gate</b> crystal in the middle. If it breaks, the run is over.'],
-    ['Move with <b>WASD</b>. <b>Click</b> (hold) or <b>SPACE</b> to attack toward the cursor. Every few attacks is a <b>heavy attack</b>. Each hero has a different weapon.'],
-    ['<b>SHIFT</b> / right-click to <b>dash</b> (invulnerable). Every hero has unique skills: <b>Q</b> and <b>E</b>, plus an <b>R</b> Ultimate. At level 5 you pick a 4th skill for <b>F</b>.'],
-    ['<b>Red circles and lanes on the ground are attacks</b> about to land. Step out or dash through them! Shieldbearers block hits from the front — hit them from behind.'],
-    ['Kills drop <b>XP gems</b>. Each level-up lets you pick an upgrade. Max a weapon card and own its partner card to unlock an <b>EVOLUTION</b>.'],
-    ['<b>Elites</b> drop chests with relics. Chain kills for a <b>combo</b> — big combos pay more gold. Press <b>G</b> to make your army follow you.'],
-    ['The <b>shop</b> opens after every wave, and at any time with <b>B</b> (the battle pauses). Buy units (3 of a kind merge), a <b>hero for hire</b> in slot 5, hero and Gate upgrades, and <b>Gate guards</b>: a cannon, guard tower, frost pylon or barricade that takes a post outside the Gate ring by itself and fights for you. You start every run with <b>four free guards</b>, and each guard has a <b>keeper</b> who defends it.'],
-    ['Stand inside the <b>green ring</b> at the Gate to <b>heal</b> yourself and your army. The Gate and your defenses <b>repair themselves</b> when nothing hits them for 5 seconds. On Normal the Gate survives <b>one</b> killing blow per run.'],
-    ['<b>Fight beside your allies.</b> Inside the pink ring around your hero, your army, guards and keepers deal <b>+15% damage</b>. Most waves set a <b>challenge</b> at the top of the screen for bonus gold, and between waves you may meet a traveller with a <b>choice</b> to make.'],
-    ['<b>Tame the horde.</b> Defeat enough of any monster, bosses too, and it is added to your <b>Bestiary</b>. Tamed monsters appear in shop slot 4 and fight for you, marked by a green ring.'],
-    ['<b>The Gate fights back.</b> After waves 2, 5, 10 and 15 you choose a <b>Gate power</b>: a beam, lightning, a time ward, a shockwave, a healing heart or a war forge. Every run builds a different Gate.'],
-    ['<b>Play as any hero you hire.</b> Press <b>TAB</b> to swap places with a hired hero and take control of them: their weapon, skills and ultimate become yours. Swap again to switch back.'],
-    ['The world is bigger than the screen — watch the <b>minimap</b>. <b>Shrines</b> (diamonds) give a timed boost when you step on them. <b>Nests</b> (orange squares) keep spawning enemies until you destroy them. Each land has pools with their own effect.'],
-    ['<b>The battlefield changes every wave.</b> Each land has its own terrain, pools and enemies, so every wave plays differently. The land you pick sets where you start and how tough the enemies are.'],
-    ['From wave 2 you can also <b>build anywhere</b> with <b>1 · 2 · 3</b>: an Arrow Tower, a Frost Pylon or a Spike Trap appears where your hero stands (these are separate from the Gate guards). Stand on one and press again to upgrade or repair it. Enemies attack your defenses and can destroy them. After every wave you <b>choose the road</b>: a safe land, or a dangerous one with better rewards.'],
-    ['Boss every 5 waves. Survive 20 waves and slay the <b>DEMON LORD</b>. Every run earns <b>Soul Shards</b>, hero <b>Mastery</b> (skins & bonuses) and progress on <b>Bounties</b>. Win a map to unlock <b>Ascension</b>; try the <b>Daily Challenge</b> every day.'],
-  ];
-  return `<div class="modal" style="width:1240px"><h2>HOW TO PLAY</h2><div class="howto">${rows.map((r,i)=>`<div><span class="n">${i+1}</span><span>${r[0]}</span></div>`).join('')}</div><div class="mbtns"><button class="btn mbtn primary" data-act="${back}">${back==='pauseMenu'?'BACK':'GOT IT'}</button></div></div>`;
+  HOWBACK=back;
+  const hk=(S&&S.hero&&IMG[S.hero])?S.hero:'captain',im=(src,h)=>src?`<img src="${src}" style="height:${h||78}px">`:'';
+  const gem=`<svg viewBox="0 0 100 150" style="height:84px"><path d="M50 4 92 62 50 146 8 62Z" fill="#ff5fa2" stroke="#2a0f3c" stroke-width="6" stroke-linejoin="round"/><path d="M50 4 8 62 50 78Z" fill="rgba(255,255,255,.35)"/></svg>`;
+  const em=t=>`<span class="em">${t}</span>`;
+  const pages=[['THE BASICS',[
+    ['#ff5fa2',im(EIMG.goblin,62)+gem+im(EIMG.bat,62),'Protect the Gate','Monsters come from every side. If the Gate breaks, you lose.',[]],
+    ['#3ef2d0',im(IMG[hk],84)+em('⚔️'),'Move and attack','Walk around and hit anything that comes near.',['WASD move','CLICK or SPACE attack']],
+    ['#9d7bff',em('💨')+im(IMG[hk],84)+em('✨'),'Dash and skills','Dash to escape. Skills hit hard — use them often.',['SHIFT dash','Q · E · R · F skills']],
+    ['#ff4d6d',`<i class="hred"></i>`+im(EIMG.brute,70),'Red means danger','A red mark on the ground is an attack about to land. Step out of it!',[]],
+    ['#ffd166',em('💎')+em('⬆️')+em('🃏'),'Level up','Kills drop XP. Pick one upgrade each level — the ★ card is the best pick.',['C choose upgrade']],
+    ['#7dff9a',`<i class="hring"></i>`,'Heal at the Gate','Stand in the green ring to heal. The Gate repairs itself when nothing hits it.',[]],
+  ]],['ARMY & GATE',[
+    ['#ffd166',im(IMG.knight,70)+im(IMG.archer,70)+im(IMG.mage,70),'Shop any time','Buy soldiers with gold. Three of the same merge into a stronger one.',['B open shop']],
+    ['#5cc8ff',im(timg('cannon'),84)+im(timg('arrow'),84)+im(timg('wall'),84),'Gate guards','Cannons, towers and walls guard the Gate. Four are free and come back every wave.',[]],
+    ['#3ef2d0',im(EIMG.wolf,62)+em('➜')+im(EIMG.slime,62),'Tame monsters','Kill enough of one monster and you can hire it in the shop.',[]],
+    ['#ff5fa2',em('⚡')+gem+em('🔆'),'Gate powers','After waves 2, 5, 10 and 15 the Gate gets a new power. You choose it.',[]],
+    ['#b48cff',im(IMG.shade,78)+em('⇄')+im(IMG.arcanist,78),'Swap hero','Hire another hero in the shop, then switch and play as them.',['TAB swap']],
+    ['#ff7a59',im(EIMG.demon,84)+em('👑'),'Win the run','A boss comes every 5 waves. Beat wave 20 to win.',[]],
+  ]]];
+  const pg=pages[HOWPG]||pages[0];
+  return `<div class="modal" style="width:1180px"><h2>HOW TO PLAY</h2>
+  <div class="howTabs">${pages.map((p,i)=>`<button class="btn mbtn small ${i===HOWPG?'primary':'ghost'}" data-act="howPg" data-arg="${i}">${i+1} · ${p[0]}</button>`).join('')}</div>
+  <div class="how2">${pg[1].map((c,i)=>`<div class="hwc" style="--hc:${c[0]}"><div class="hban"><span class="no">${HOWPG*6+i+1}</span>${c[1]}</div><div class="htx"><b class="t">${c[2]}</b><p>${c[3]}</p>${c[4].length?`<div class="hkeys">${c[4].map(k=>`<span>${k}</span>`).join('')}</div>`:''}</div></div>`).join('')}</div>
+  <div class="howFoot"><b>More keys:</b> G army follows you · 1 · 2 · 3 build a tower where you stand · M music · ESC pause</div>
+  <div class="mbtns">${HOWPG===0?`<button class="btn mbtn ghost" data-act="howPg" data-arg="1">NEXT ▸</button>`:''}<button class="btn mbtn primary" data-act="${back}">${back==='pauseMenu'?'BACK':'GOT IT'}</button></div></div>`;
 }
 function pauseHTML(){
   MENU='pause';return `<div class="modal" style="width:520px"><h2>PAUSED</h2><p>${HEROES[S.hero].name} · ${MAPS[S.map].name} · Wave ${S.wave} · Level ${S.level}</p><div class="menuBtns"><button class="btn mbtn primary" data-act="resume">RESUME</button><button class="btn mbtn ghost" data-act="settingsP">SETTINGS</button><button class="btn mbtn ghost" data-act="howp">HOW TO PLAY</button><button class="btn mbtn ghost" data-act="again">RESTART RUN</button><button class="btn mbtn ghost" data-act="title">SAVE &amp; QUIT TO MENU</button></div><p style="font-size:12px;margin-top:14px">Your run is saved at the start of every shop. Continue it from the main menu.</p></div>`;
@@ -3636,8 +3663,9 @@ function doAct(a,arg){
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();
   else if(a==='resetSave'){if(!RESETARM){RESETARM=true;showSettings();return;}try{localStorage.removeItem(SAVE_KEY);}catch(e){}if(NATIVE)try{NATIVE.writeSave('');}catch(e){}P=loadP();RESETARM=false;applySettings();toast('Save erased','bad');showTitle();}
-  else if(a==='how'){overlay(howHTML('back'));MENU='how';}
+  else if(a==='how'){HOWPG=0;overlay(howHTML('back'));MENU='how';}
   else if(a==='howp')overlay(howHTML('pauseMenu'));
+  else if(a==='howPg'){HOWPG=+arg;overlay(howHTML(HOWBACK));}
   else if(a==='back')showTitle();
   else if(a==='missions')showMissions();
   else if(a==='fshop')toggleFieldShop();
