@@ -311,6 +311,12 @@ Keep these hooks: they power balance testing. DevTools are disabled in packaged 
 
 **Less clutter in battle (owner: "too much spam on screen"):** a guard's healing ring is drawn only while the hero is within `WALL_R`×2.1 of it (bright when standing inside); the Gate ring is unchanged. The rally ring is thinner and fainter (alpha .3). `say()` shows one speech bubble at a time and at most one every 8 s (`F.barkAt`). The "fallen guards rebuilt" toast is gone (the shop's POSTED line still shows them). Health bars were left as they are because the owner asked for them on everything. Before adding any new on-screen marker, check a late wave with guards and a full army. The two icon rows in the bottom corners are folded (`.hfold`, state in `FOLD`): `renderBuild` shows one "MY UPGRADES n" button bottom left and `renderTowerBar` one "BUILD 1·2·3" button bottom right; the icons (`.hpop`) appear on hover, or stay open after a click (`data-fold`). Keys 1·2·3 work whether it is open or not.
 
+**Phones and bigger skill buttons (owner: "font too small, change the font, and the website game must be playable on a phone"):**
+- Skill buttons are 66 px with the key in an Outfit pill (12.5 px) and the cooldown number in Outfit 23 px (was 8.5 px Silkscreen).
+- The logical screen height is now a variable `VH` (900 on desktop, **600 on touch devices**, set in `fit()` next to `VW`); every former literal 900 / 450 in camera, drawing and input code uses it. On a phone this makes the battle, HUD and menus 1.5× larger. Use `VH`, never 900, in new screen-space code.
+- Touch CSS (`html.touch`): top HUD panels scaled .85 so they do not overlap at the narrower width, menus scroll inside the screen (`.modal` max-height, `overflow-y:auto`) with the bottom button row sticky, hover tooltips hidden. Portrait shows "Turn your phone sideways to play" (`html.portrait`, toggled in `fit()`). The first tap asks for fullscreen and a landscape lock where the browser allows it (Android; iOS ignores it).
+- Tested in an emulated iPhone 13 landscape (844×390) with real taps: start a run, pick a card, joystick, skill, shop. Not tested on a physical phone; menus are scrollable rather than redesigned, and small text (about 9 px on a phone) remains in places.
+
 **Balance reference** (bot, no upgrades, Moonlit Ruins): runs end around waves 11–20 and occasionally win. With Sanctum upgrades at level 4, it is mostly a win. Hellforge at near-max upgrades is about 50/50. Re-run bot sims after any number change.
 
 ## Conventions
