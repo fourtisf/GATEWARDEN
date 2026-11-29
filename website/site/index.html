@@ -402,7 +402,8 @@ button{font-family:inherit}
 .menuBtns.tm{gap:10px;margin-top:18px;width:380px}.menuBtns.tm>.mbtn{width:100%}.tmGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.tmGrid .mbtn,.tmRow .mbtn{width:auto!important;height:42px;padding:0 8px;font-size:12.5px;letter-spacing:1px}.tmRow{display:flex;gap:8px;width:100%}.tmRow .mbtn{flex:1;height:36px;font-size:11.5px}.menuBtns.tm .tmWish{height:42px;font-size:13px;box-shadow:0 4px 0 #8e2457}.titleWrap .menu .keys{margin-top:16px;padding-top:12px;font-size:12px;gap:6px 12px}.titleWrap .menu .rankBar{width:380px}
 .achList{grid-template-columns:repeat(4,1fr);gap:6px}.ach{padding:3px 9px;gap:8px}.ach .ai{width:30px;height:30px;font-size:17px;flex:none}.ach .an{font-size:13px;line-height:1.2}.ach .ad{font-size:11px;line-height:1.25}.ach .ar{font-size:10px}
 #stage.ovOpen #banner{visibility:hidden}
-#toasts{bottom:auto!important;top:104px!important}
+#toasts{bottom:auto!important;top:140px!important}
+.card.evOff{opacity:.45;filter:grayscale(.7)}
 .hcard img{width:72px;height:72px}.hcard .hd{min-height:34px}.hcard .ht{margin-bottom:5px}.mcard{min-height:46px;padding:5px 12px}
 </style>
 </head>
@@ -1453,7 +1454,7 @@ function drawRespawn(c){const hr=F.hero;if(!hr||hr.alive||S.phase!=='battle'||F.
   c.lineWidth=9;c.strokeStyle='rgba(255,255,255,.1)';c.beginPath();c.arc(x,y+4,46,0,Math.PI*2);c.stroke();c.strokeStyle=col;c.lineCap='round';c.beginPath();c.arc(x,y+4,46,-Math.PI/2,-Math.PI/2+Math.PI*2*fr);c.stroke();
   c.font=`700 ${Math.round(46*pop)}px Silkscreen, monospace`;c.fillStyle='#ffffff';c.fillText(String(n),x+2,y+6);
   c.font='600 15px Outfit, sans-serif';c.fillStyle='#cfd4ff';c.fillText(`Reviving at the Gate in ${n}s — your army fights on`,x,y+80);c.restore();}
-function drawHeroBar(c){const e=F.hero;if(!e||!e.alive||(S.phase!=='battle'&&S.phase!=='collect'))return;const w=58,x=e.x,y=e.y-e.h*e.sc-14,p=clamp(e.hp/e.maxHp,0,1);c.save();
+function drawHeroBar(c){const e=F.hero;if(!e||!e.alive||(S.phase!=='battle'&&S.phase!=='collect'))return;c.save();c.strokeStyle='rgba(255,95,162,.34)';c.lineWidth=1.8;c.setLineDash([4,10]);c.lineDashOffset=F.t*10;ell(c,e.x,e.y,RALLY_R,RALLY_R/1.3);c.stroke();c.restore();const w=58,x=e.x,y=e.y-e.h*e.sc-14,p=clamp(e.hp/e.maxHp,0,1);c.save();
   c.fillStyle='rgba(5,8,26,.85)';rr(c,x-w/2-2,y-2,w+4,10,4);c.fill();c.fillStyle=e.flash>0?'#ffffff':p>0.5?'#ff5fa2':p>0.25?'#ffd166':'#ff3b5c';if(p>0){rr(c,x-w/2,y,Math.max(3,w*p),6,2.5);c.fill();}
   c.restore();}
 function drawCoreBar(c){if(S.phase!=='battle'&&S.phase!=='collect')return;{c.save();c.strokeStyle=`rgba(125,255,176,${F.atBase?0.55+Math.sin(F.t*5)*0.15:0.2})`;c.lineWidth=F.atBase?3:2;c.setLineDash([10,9]);c.lineDashOffset=-F.t*14;ell(c,CORE.x,CORE.y,BASE_R,BASE_R/1.3);c.stroke();c.setLineDash([]);for(const t of S.towers||[]){if(!t.guard||t.dead)continue;const on=F.atWall&&F.hero&&Math.hypot(F.hero.x-t.x,(F.hero.y-t.y)*1.3)<WALL_R;c.strokeStyle=`rgba(125,255,176,${on?0.55+Math.sin(F.t*5)*0.15:0.2})`;c.lineWidth=on?2.5:1.8;c.setLineDash([8,8]);c.lineDashOffset=-F.t*12;ell(c,t.x,t.y,WALL_R,WALL_R/1.3);c.stroke();}c.setLineDash([]);if((F.atBase||F.atWall)&&F.hero.hp<F.hero.maxHp){c.font='700 11px Silkscreen, monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(5,8,26,.9)';c.strokeText('HEALING',F.hero.x,F.hero.y+26);c.fillStyle='#7dffb0';c.fillText('HEALING',F.hero.x,F.hero.y+26);}c.restore();}const w=120,x=CORE.x,y=CORE.y-148,p=clamp(S.core.hp/S.core.max,0,1);c.save();
@@ -1875,7 +1876,7 @@ function skillDashTick(hr,h){
 /* ================= combat ================= */
 function hitEnemy(e,dmg,src,o){
   if(!e.alive)return 0;
-  o=o||{};
+  o=o||{};if(src==='unit'&&F.hero&&F.hero.alive&&Math.hypot(e.x-F.hero.x,(e.y-F.hero.y)*1.3)<RALLY_R)dmg*=RALLY;
   const d=ED[e.type];
   if(d.shield&&o.dir!==undefined&&!e.stun&&!e.frozen&&Math.cos(o.dir)*e.face<-0.15){dmg*=0.25;if(AU.thr('blkt',120))floatText(e.x,e.y-e.h*e.sc-10,'BLOCK','#c9d3f2',12,.5);AU.block();burst(e.x+e.face*16,e.y-30,'#e9f2ff',3,90);}
   if(e.affix==='armored')dmg*=0.5;
@@ -1941,7 +1942,7 @@ function damageAlly(t,amt,src){
 function coreDamage(amt,src,tag){
   if(S.phase!=='battle')return;
   if(TEST.dmgLog){const k=tag||(src?src.type:'?');TEST.dmgLog[k]=(TEST.dmgLog[k]||0)+amt;}
-  amt*=ease(S.wave);S.core.hp-=amt;F.coreFlash=0.25;F.coreHitT=0;shake(3);
+  amt*=ease(S.wave);if(WV&&WV.ch&&WV.ch.k==='gate')WV.ch.hit=1;S.core.hp-=amt;F.coreFlash=0.25;F.coreHitT=0;shake(3);
   if(src&&src.alive&&cl('thorn'))hitEnemy(src,(10+3*S.wave)*cl('thorn'),'thorn',{});
   if(S.core.hp<=0&&diffK()&&(S.lastStand||0)<DIFFS[diffK()].ls){S.lastStand=(S.lastStand||0)+1;S.lsWave=S.wave;S.core.hp=S.core.max*0.35;F.coreHitT=0;shake(22);AU.evo();castFX(CORE.x,CORE.y,'#3ef2d0',true);for(let i=0;i<4;i++)ring(CORE.x,CORE.y-20,i%2?'#ffffff':'#3ef2d0',160+i*110,.5+i*.12);burst(CORE.x,CORE.y-60,'#3ef2d0',70,520);
     for(const e of F.enemies.slice()){if(!e.alive)continue;const d=Math.hypot(e.x-CORE.x,(e.y-CORE.y)*1.3);if(d<520)hitEnemy(e,ED[e.type].boss?e.maxHp*0.12:e.maxHp*2,'wrath',{});}
@@ -2340,7 +2341,7 @@ function drawBarks(c){const B=F.barks;if(!B||!B.length)return;c.save();c.textAli
     c.font='600 15px Outfit, sans-serif';c.fillStyle='#eef0ff';c.fillText(b.txt,0,b.who?7:1);c.setTransform(1,0,0,1,0,0);c.translate(-Math.round(CAM.x),-Math.round(CAM.y));}
   c.restore();}
 function worldTick(h){
-  barkTick(h);
+  barkTick(h);chalTick(h);
   if(S.phase==='battle'){const nearGate=e=>Math.hypot(e.x-CORE.x,(e.y-CORE.y)*1.3)<BASE_R,WL=(S.towers||[]).filter(t=>t.guard&&!t.dead),nearWall=e=>WL.some(t=>Math.hypot(e.x-t.x,(e.y-t.y)*1.3)<WALL_R);F.baseT=(F.baseT||0)-h;const pl=F.baseT<=0;if(pl)F.baseT=0.45;
     const hr0=F.hero;F.atBase=!!(hr0&&hr0.alive&&nearGate(hr0));F.atWall=!F.atBase&&!!(hr0&&hr0.alive&&WL.length&&nearWall(hr0));if((F.atBase||F.atWall)&&hr0.hp<hr0.maxHp){healHero(hr0.maxHp*(F.atBase?BASE_HEAL_H:WALL_HEAL_H)*h);if(pl)addPart({type:'plus',x:hr0.x+rand(-14,14),y:hr0.y-34,vx:0,vy:-50,life:.6,max:.6});}
     for(const u of F.units){if(!u.alive||u.hp>=u.maxHp)continue;const r=nearGate(u)?BASE_HEAL_U:WL.length&&nearWall(u)?WALL_HEAL_U:0;if(r){u.hp=Math.min(u.maxHp,u.hp+u.maxHp*r*h);if(pl&&Math.random()<0.5)addPart({type:'plus',x:u.x+rand(-10,10),y:u.y-30,vx:0,vy:-50,life:.6,max:.6});}}}
@@ -2913,7 +2914,7 @@ function render(){
   if(F.warpT>0&&S.phase==='battle'){const a=Math.min(1,F.warpT)*0.16;c.fillStyle=`rgba(120,90,255,${a})`;c.fillRect(0,0,VW,900);}
   if(F.goldRushT>0&&S.phase==='battle'){const a=Math.min(1,F.goldRushT)*(0.25+0.1*Math.sin(F.t*6));const g=c.createRadialGradient(VW/2,450,380,VW/2,450,VW*0.6);g.addColorStop(0,'rgba(255,209,102,0)');g.addColorStop(1,`rgba(255,209,102,${a})`);c.fillStyle=g;c.fillRect(0,0,VW,900);}
   if(F.castFlash>0){c.fillStyle=hexA(F.castCol||'#ffffff',Math.min(.13,F.castFlash*0.4));c.fillRect(0,0,VW,900);}
-  drawMini(c);drawTouch(c);drawTut(c);drawEndFx(c);
+  drawMini(c);drawTouch(c);drawTut(c);drawChal(c);drawEndFx(c);
   if(WV&&WV.bossEnt&&WV.bossEnt.alive&&S.phase==='battle'){
     const b=WV.bossEnt,w=620,x=VW/2-w/2,y=118;
     c.fillStyle='rgba(8,10,34,.88)';rr(c,x-10,y-22,w+20,40,10);c.fill();c.strokeStyle=b.enraged?'rgba(255,59,92,.9)':'rgba(255,95,162,.55)';c.lineWidth=1.5;c.stroke();
@@ -3139,7 +3140,7 @@ function startWave(pick){
   WV={t:0,dur:waveDur(S.wave),acc:S.wave<=4?7:2,boss:!!bossFor(S.wave),bossEnt:null,elites:0,event:0,theme:pickTheme(S.wave)};
   F.enemies=[];F.proj=[];F.meteors=[];F.fires=[];F.gems=[];F.chests=[];F.tele=[];F.bullets=[];F.storms=[];F.holes=[];
   syncField(true);refreshHero(true);if(F.hero){F.hero.alive=true;F.hero.x=CORE.x;F.hero.y=CORE.y+120;}
-  S.offers=rollOffers();if(!P.tips.fshop&&S.wave===2&&!TEST.turbo){P.tips.fshop=1;saveP();setTimeout(()=>toast('Press B or tap SHOP to buy units and heroes during the battle'),5000);}
+  WV.ch=mkChal();S.offers=rollOffers();if(!P.tips.fshop&&S.wave===2&&!TEST.turbo){P.tips.fshop=1;saveP();setTimeout(()=>toast('Press B or tap SHOP to buy units and heroes during the battle'),5000);}
   barkLater(WV.boss?2.2:1.1,()=>barkHero(WV.boss?'boss':'start'));barkLater(WV.boss?4.6:3.4,barkUnit);
   S.core.max=coreMax();S.core.hp=Math.min(S.core.max,S.core.hp+S.core.max*0.1);
   S.cd.q=S.cd.e=S.cd.shock=S.cd.f=0;if(armed)setArmed(null);clearSkillFX();if(F.hero){F.hero.sdash=null;F.hero.shield=0;}
@@ -3159,12 +3160,54 @@ function endWave(){
   AU.clear();banner(`WAVE ${S.wave} CLEARED`,'Collecting loot…','#3ef2d0');F.combo=0;
   checkWaveAch();syncMusic();
 }
+/* ---------- rally, wave challenges, road events ---------- */
+const RALLY_R=235,RALLY=1.15;
+function mkChal(){if(S.wave<2||!WV||WV.boss||S.daily)return null;const w=S.wave,k=['kills','gate','combo'][Math.floor(Math.random()*3)],rew=Math.round(10+2.2*w);
+  if(k==='kills'){const n=Math.round(10+2.5*w);return {k,goal:n,T:25,base:S.stats.kills,rew,txt:`Slay ${n} enemies in 25s`,t:0};}
+  if(k==='gate')return {k,T:35,rew,txt:'Keep the Gate untouched for 35s',t:0};
+  const n=Math.round(20+2*w);return {k,goal:n,T:0,rew,txt:`Reach a ${n}-kill combo`,t:0};}
+function chalTick(h){const c=WV&&WV.ch;if(!c||S.phase!=='battle')return;if(c.end){c.endT-=h;if(c.endT<=0)WV.ch=null;return;}c.t+=h;
+  let win=false,lose=false;if(c.k==='kills'){c.prog=S.stats.kills-c.base;win=c.prog>=c.goal;lose=!win&&c.t>=c.T;}else if(c.k==='gate'){lose=!!c.hit;win=!lose&&c.t>=c.T;}else{c.prog=Math.max(c.prog||0,F.combo||0);win=c.prog>=c.goal;}
+  if(win){c.end='win';c.endT=3;S.gold+=c.rew;S.stats.goldEarned+=c.rew;if(!TEST.turbo){AU.chest();if(F.hero)floatText(F.hero.x,F.hero.y-110,'+'+c.rew+'g','#ffd166',20,1.2);}}
+  else if(lose){c.end='lose';c.endT=2.2;}}
+function drawChal(c){const ch=WV&&WV.ch;if(!ch||S.phase!=='battle')return;const win=ch.end==='win',lose=ch.end==='lose',left=ch.T?Math.max(0,Math.ceil(ch.T-ch.t)):0;
+  const txt=win?`CHALLENGE COMPLETE · +${ch.rew} GOLD`:lose?'CHALLENGE FAILED':`CHALLENGE · ${ch.txt}${ch.goal?` · ${Math.min(ch.goal,Math.floor(ch.prog||0))}/${ch.goal}`:''}${ch.T?` · ${left}s`:''} · +${ch.rew}G`;
+  c.save();c.font='700 12px Silkscreen, monospace';const w=c.measureText(txt.toUpperCase()).width+34,x=VW/2-w/2,y=100,col=win?'#3ef2d0':lose?'#ff5fa2':'#ffd166';c.globalAlpha=ch.end?Math.min(1,ch.endT*1.5):Math.min(1,ch.t*3);
+  c.fillStyle='rgba(8,10,34,.86)';rr(c,x,y,w,28,10);c.fill();c.strokeStyle=col;c.lineWidth=1.5;c.stroke();if(ch.T&&!ch.end){c.fillStyle='rgba(255,209,102,.16)';rr(c,x+2,y+2,(w-4)*clamp(1-ch.t/ch.T,0,1),24,8);c.fill();}
+  c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(txt.toUpperCase(),VW/2,y+15);c.restore();}
+function grantRelic(){const own=new Set(S.relics),L=RELICS.filter(r=>!own.has(r.id));if(!L.length)return null;const r=L[Math.floor(Math.random()*L.length)];S.relics.push(r.id);HSC=null;if(r.id==='banner')S.armyMax++;if(r.id==='gate'){S.core.max=coreMax();S.core.hp=S.core.max;}if(r.id==='giant')refreshHero(false);return r;}
+const EVENTS=[
+ {id:'merchant',icon:'🧳',name:'Wandering Merchant',txt:'A cloaked trader unrolls a blanket of strange things.',o:[
+  {n:'Buy a relic',l:'45 GOLD',d:'A random relic you do not own yet.',can:()=>S.gold>=45&&RELICS.some(r=>!S.relics.includes(r.id)),f:()=>{S.gold-=45;const r=grantRelic();if(r)toast(`Relic: ${r.icon} ${r.name}`,'good');}},
+  {n:'Sell your scrap',l:'+25 GOLD',d:'The merchant pays for battlefield junk.',f:()=>{S.gold+=25;}}]},
+ {id:'altar',icon:'🩸',name:'Blood Altar',txt:'An old altar hums. It wants something from the Gate.',o:[
+  {n:'Offer blood',l:'GATE −30% HEALTH',d:'Your hero deals +16% damage for the rest of the run.',can:()=>S.core.hp>S.core.max*0.4,f:()=>{S.core.hp-=S.core.max*0.3;S.train.atk+=2;HSC=null;toast('The altar accepts. +16% hero damage','good');}},
+  {n:'Leave it alone',l:'NO CHANGE',d:'Some doors are better left shut.',f:()=>{}}]},
+ {id:'deserter',icon:'🏳️',name:'A Deserter',txt:'A soldier from a fallen fort begs to join you, or to buy passage.',o:[
+  {n:'Take them in',l:'FREE RECRUIT',d:'A random soldier joins your army.',can:()=>S.army.length<S.armyMax,f:()=>{const k=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest'][Math.floor(Math.random()*10)];summon(k,1);syncField(true);toast(`${UNIT[k].name} joined your army`,'good');}},
+  {n:'Take their gold',l:'+35 GOLD',d:'They pay and walk on.',f:()=>{S.gold+=35;}}]},
+ {id:'engineer',icon:'🛠️',name:'Old Engineer',txt:'A grey-haired builder looks over your defenses and tuts.',o:[
+  {n:'Upgrade a guard',l:'+1 LEVEL',d:'One random guard below level 3 is upgraded.',can:()=>(S.towers||[]).some(t=>t.guard&&t.lv<3),f:()=>{const L=S.towers.filter(t=>t.guard&&t.lv<3),t=L[Math.floor(Math.random()*L.length)];t.lv++;t.maxHp=towerHp(t.k,t.lv);t.hp=t.maxHp;toast(`${GUARD_NAME[t.k]} upgraded to level ${t.lv}`,'good');}},
+  {n:'Repair everything',l:'FULL REPAIR',d:'All defenses to full health and the Gate +25%.',f:()=>{for(const t of S.towers||[]){t.maxHp=towerHp(t.k,t.lv);t.hp=t.maxHp;}S.core.hp=Math.min(S.core.max,S.core.hp+S.core.max*0.25);}}]},
+ {id:'gambler',icon:'🎲',name:'The Gambler',txt:'"Double or nothing, Warden? The dice like you today."',o:[
+  {n:'Bet 30 gold',l:'50% · WIN 90',d:'Win 90 gold or lose your stake.',can:()=>S.gold>=30,f:()=>{S.gold-=30;if(Math.random()<0.5){S.gold+=90;toast('The dice love you: +90 gold','good');AU.chest();}else{toast('Snake eyes. The gambler grins.','bad');AU.err();}}},
+  {n:'Walk away',l:'NO CHANGE',d:'Keep your purse closed.',f:()=>{}}]},
+ {id:'stars',icon:'🌠',name:'Shrine of Stars',txt:'Starlight pools in a broken shrine. It offers one gift.',o:[
+  {n:'Study the stars',l:'+1 LEVEL',d:'Gain a level and pick a card right now.',f:()=>{S.level++;S.pending++;}},
+  {n:'Rest by the shrine',l:'+30 MAX HP',d:'Two ranks of Endurance, free.',f:()=>{S.train.hp+=2;HSC=null;refreshHero(false);}}]}
+];
+function openEvent(){const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];S.modal='event';S.evId=ev.id;AU.levelup();
+  overlay(`<div class="modal" style="width:820px;background:linear-gradient(180deg,rgba(30,44,96,.95),rgba(16,22,66,.96))"><div style="font-size:44px;line-height:1">${ev.icon}</div><div class="lvTitle" style="color:#b8fff0;font-size:34px;margin-top:6px">${ev.name.toUpperCase()}</div><p>${ev.txt}</p>
+  <div class="pactRow">${ev.o.map((o,i)=>{const ok=!o.can||o.can();return `<div class="card ${ok?'':'evOff'}" style="--rc:${i?'#8f98c9':'#3ef2d0'};animation-delay:${i*0.06}s" data-act="event" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">${ok?'CHOICE':'CANNOT'}</span><div class="ci">${i?'🚶':'✨'}</div><div class="cn">${o.n}</div><div class="cl">${o.l}</div><div class="cd">${o.d}</div></div>`;}).join('')}</div></div>`);}
+function pickEvent(i){if(S.modal!=='event')return;const ev=EVENTS.find(e=>e.id===S.evId),o=ev&&ev.o[i];if(!o)return;if(o.can&&!o.can()){toast('You cannot choose that right now','bad');AU.err();return;}
+  S.modal=null;hideOverlay();o.f();AU.buy();renderBuild();afterCollect();}
 function afterCollect(){
   if(S.phase!=='collect')return;
   if(S.pending>0){openLevelUp();return;}
   if(DEMO&&S.wave>=DEMO_WAVES){S.phase='victory';const sh=finishRun(false);P.best[S.map]=Math.max(P.best[S.map]||0,S.wave);saveP();F.endFx={k:'win',t:0};F.barks=[];barkLater(0.7,()=>barkHero('win'));AU.evo();syncMusic();setTimeout(()=>{if(S.phase==='victory')showDemoEnd(sh);},TEST.turbo?20:3600);return;}
   if(S.wave===20&&!S.endless){S.phase='victory';finishRun(true);F.endFx={k:'win',t:0};F.barks=[];barkLater(0.7,()=>barkHero('win'));AU.evo();syncMusic();setTimeout(()=>{if(S.phase==='victory')showVictory();},TEST.turbo?20:3600);return;}
   if(S.wave%5===0&&S.wave<20&&!S.daily&&S.pactWave!==S.wave){openPact();return;}
+  if(S.wave>=2&&S.wave%5!==0&&!S.daily&&S.evWave!==S.wave){S.evWave=S.wave;if(Math.random()<0.45){openEvent();return;}}
   openShop();
 }
 const shopOpen=()=>S.phase==='shop'||S.modal==='fshop';
@@ -3363,6 +3406,7 @@ function howHTML(back){
     ['<b>Elites</b> drop chests with relics. Chain kills for a <b>combo</b> — big combos pay more gold. Press <b>G</b> to make your army follow you.'],
     ['The <b>shop</b> opens after every wave, and at any time with <b>B</b> (the battle pauses). Buy units (3 of a kind merge), a <b>hero for hire</b> in slot 5, Training, and <b>Gate guards</b>: a cannon, guard tower, frost pylon or barricade that takes a post outside the Gate ring by itself and fights for you. You start every run with <b>four free guards</b>, and each guard has a <b>keeper</b> who defends it.'],
     ['Stand inside the <b>green ring</b> at the Gate to <b>heal</b> yourself and your army. The Gate and your defenses <b>repair themselves</b> when nothing hits them for 5 seconds. On Normal the Gate survives <b>one</b> killing blow per run.'],
+    ['<b>Fight beside your allies.</b> Inside the pink ring around your hero, your army, guards and keepers deal <b>+15% damage</b>. Most waves set a <b>challenge</b> at the top of the screen for bonus gold, and between waves you may meet a traveller with a <b>choice</b> to make.'],
     ['The world is bigger than the screen — watch the <b>minimap</b>. <b>Shrines</b> (diamonds) give a timed boost when you step on them. <b>Nests</b> (orange squares) keep spawning enemies until you destroy them. Each land has pools with their own effect.'],
     ['<b>The battlefield changes every wave.</b> Each land has its own terrain, pools and enemies, so every wave plays differently. The land you pick sets where you start and how tough the enemies are.'],
     ['From wave 2 you can also <b>build anywhere</b> with <b>1 · 2 · 3</b>: an Arrow Tower, a Frost Pylon or a Spike Trap appears where your hero stands (these are separate from the Gate guards). Stand on one and press again to upgrade or repair it. Enemies attack your defenses and can destroy them. After every wave you <b>choose the road</b>: a safe land, or a dangerous one with better rewards.'],
@@ -3492,6 +3536,7 @@ function doAct(a,arg){
   else if(a==='repair')repairGate();
   else if(a==='train')buyTrain(arg);
   else if(a==='guard')buyGuard(arg);
+  else if(a==='event')pickEvent(+arg);
   else if(a==='gsell')sellGuard(arg);
   else if(a==='next')startWave(+arg||0);
   else if(a==='endless'){S.endless=true;hideOverlay();openShop();}
@@ -3520,6 +3565,7 @@ document.addEventListener('keydown',e=>{
   if(S.modal==='levelup'){if(/^Digit[1-4]$/.test(e.code))pickCard(+e.code.slice(5)-1);else if(e.code==='KeyR')cardReroll();return;}
   if(S.modal==='chest'){if(/^Digit[1-3]$/.test(e.code))pickRelic(+e.code.slice(5)-1);return;}
   if(S.modal==='pact'){if(/^Digit[1-3]$/.test(e.code))pickPact(+e.code.slice(5)-1);return;}
+  if(S.modal==='event'){if(/^Digit[1-2]$/.test(e.code))pickEvent(+e.code.slice(5)-1);return;}
   if(S.modal==='fshop'){if(/^Digit[1-5]$/.test(e.code))buyOffer(+e.code.slice(5)-1);else if(e.code==='KeyB'||e.code==='Escape'||e.code==='Enter')toggleFieldShop();return;}
   if(S.phase==='shop'&&!S.paused){if(/^Digit[1-5]$/.test(e.code))buyOffer(+e.code.slice(5)-1);else if(e.code==='Enter')startWave();else if(e.code==='KeyG')toggleFormation();else if(e.code==='Escape')togglePause();return;}
   if(S.phase==='title'){if(e.code==='Escape'&&MENU!=='main')showTitle();return;}
@@ -3647,7 +3693,7 @@ function buildMapThumbs(last){const order=MAP_ORDER.filter(k=>k!==last).concat([
 function boot(){ensureQuests();fit();initTouch();if(!P.gift){P.gift=1;P.shards+=200;saveP();}if(NATIVE){try{for(const id in P.ach)NATIVE.achieve(id);}catch(e){}AU.init();}buildImages();buildMapThumbs(P.last.map||'ruins');buildSkillBar();$('#heroPortrait').src=IMG.captain;setupTitleScene();renderAll();showTitle();requestAnimationFrame(t=>{last=t;frame(t);});}
 const fontsReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 fontsReady.then(()=>{boot();try{if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)overlay(`<div class="modal" style="width:640px"><h2>TOUCH CONTROLS</h2><p>Hold your device sideways. Drag on the <b>left side</b> of the screen to move — your hero attacks the nearest enemy automatically. Tap the <b>skill buttons</b> at the bottom to dash and cast.<br><br>Gatewarden is designed for PC, so menus are small on phones.</p><div class="mbtns"><button class="btn mbtn primary" data-act="back">PLAY</button></div></div>`);}catch(e){}});
-window.__G={drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
+window.__G={drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
 })();
 </script>
 </body>
