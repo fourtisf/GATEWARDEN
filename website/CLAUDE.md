@@ -83,6 +83,10 @@ window.GW_CONFIG = { demo: true, demoWaves: 10, steamUrl: "", dev: false };
 - `dev: true`, or opening the URL with `?dev`, shows the "unlock all" test button. CI fails if `dev: true` is committed.
 - `index.html` and `config.js` are served `no-cache` (nginx, vercel, netlify and `_headers` all set this), so edits show up immediately.
 
+## Two pages
+- `site/index.html` is the **landing page** (marketing, links to the game and to Steam).
+- `site/play.html` is the **game**. Everything below headed "Facts about `site/index.html`" now describes `site/play.html`.
+
 ## Facts about `site/index.html`
 - It is the same game as the Steam build (`game/index.html` in the Steam project), plus the web head:
   - meta and OG tags;

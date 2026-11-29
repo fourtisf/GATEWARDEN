@@ -15,9 +15,18 @@ def find_site():
 
 d = find_site()
 errs = []
+# index.html = landing page, play.html = the game; both are checked together
 html = open(os.path.join(d, "index.html"), encoding="utf-8").read()
+game = os.path.join(d, "play.html")
+if os.path.isfile(game):
+    g = open(game, encoding="utf-8").read()
+    if 'src="config.js"' not in g:
+        errs.append("play.html does not load config.js")
+    if 'href="play.html"' not in html:
+        errs.append("index.html (landing) has no link to play.html")
+    html += "\n" + g
 
-for f in ("index.html", "config.js", "robots.txt"):
+for f in ("index.html", "play.html", "config.js", "robots.txt"):
     if not os.path.isfile(os.path.join(d, f)):
         errs.append(f"missing {f}")
 if "fonts.googleapis" in html or "fonts.gstatic" in html:
@@ -44,15 +53,17 @@ if re.search(r"^(?!\s*//).*\bdev\s*:\s*true", cfg, re.M):
 
 # JS syntax check if node is available
 try:
-    js = "\n".join(re.findall(r"<script>([\s\S]*?)</script>", html))
-    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as t:
-        t.write(js)
-        p = t.name
-    for f in (p, os.path.join(d, "config.js")):
+    tmp = []
+    for js in re.findall(r"<script>([\s\S]*?)</script>", html):
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as t:
+            t.write(js)
+            tmp.append(t.name)
+    for f in tmp + [os.path.join(d, "config.js")]:
         r = subprocess.run(["node", "--check", f], capture_output=True, text=True)
         if r.returncode:
-            errs.append(f"JS syntax error in {os.path.basename(f)}: {r.stderr.strip()[:300]}")
-    os.unlink(p)
+            errs.append(f"JS syntax error in {os.path.basename(f) if f not in tmp else 'inline script'}: {r.stderr.strip()[:300]}")
+    for p in tmp:
+        os.unlink(p)
 except FileNotFoundError:
     print("note: node not found, skipped JS syntax check")
 

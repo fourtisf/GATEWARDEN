@@ -2,6 +2,8 @@
 
 Folder `site/` adalah website-nya: game versi browser dalam mode **demo gratis** (10 wave, 5 hero, 8 map), lengkap dengan tombol Steam. Tidak perlu build.
 
+Ada dua halaman: `site/index.html` = landing page (halaman depan), `site/play.html` = game-nya. Tombol "Play the free demo" di landing membuka game.
+
 ## Cara pakai dengan Claude Code (paling mudah)
 Lampirkan zip ini ke Claude Code, lalu tempel:
 
