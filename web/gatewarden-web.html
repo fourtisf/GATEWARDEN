@@ -641,7 +641,7 @@ const ED = {
 const MONS=[],MON_NEED={};
 const BOSS_MOVE={king:['Royal Slam','Every 4th attack slams the ground and hurts everything around it.'],colossus:['Bone Quake','Every 4th attack shakes the ground: area damage and a short stun.'],witch:['Hex Volley','Every 4th attack curses up to five enemies at once.'],demon:['Hellfire Ring','Every 4th attack bursts into a huge ring of fire.']};
 for(const k of Object.keys(ED)){const d=ED[k];if(d.nest||d.treasure||k==='slimelet')continue;const key='m_'+k,boss=!!d.boss,t=d.tier||0,ranged=d.range>100;
-  UNIT[key]={name:k==='demon'?'Demon Lord':d.name,col:boss?'#ff5fa2':'#7dffb0',role:boss?'BOSS':'MONSTER',mon:k,cost:boss?[70,85,95,125][t]:clamp(Math.round(7+d.hp*0.07+d.atk*0.55),9,30),unlock:boss?6:0,desc:boss?'A tamed boss. '+BOSS_MOVE[d.base||k][0]+': '+BOSS_MOVE[d.base||k][1]:'A tamed monster that now fights for the Gate.'};
+  UNIT[key]={name:k==='demon'?'Demon Lord':d.name,col:boss?'#ff5fa2':'#7dffb0',role:boss?'BOSS':'MONSTER',mon:k,cost:boss?[100,120,135,175][t]:clamp(Math.round(7+d.hp*0.07+d.atk*0.55),9,30),unlock:boss?6:0,desc:boss?'A tamed boss. '+BOSS_MOVE[d.base||k][0]+': '+BOSS_MOVE[d.base||k][1]:'A tamed monster that now fights for the Gate.'};
   UDEF[key]={hp:boss?[700,1000,900,1500][t]:Math.round(d.hp*2.3+20),atk:boss?[30,40,34,58][t]:Math.round(d.atk*1.7+3),range:Math.max(26,d.range),cd:d.bomb?2:clamp(d.cd,0.6,1.6),spd:clamp(d.spd,60,130),role:ranged?'back':'front',r:d.r,h:d.h,
     proj:ranged?(d.heal?'spark':boss?'orb':'arrow'):undefined,heal:d.heal?Math.round(d.heal*0.8):undefined,splash:ranged&&boss?70:undefined,armor:d.heavy?0.15:0,leech:d.leech?0.25:undefined};
   MON_NEED[k]=boss?2:clamp(Math.round(20+d.hp*0.3),20,80);MONS.push(key);}
