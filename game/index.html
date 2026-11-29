@@ -448,15 +448,22 @@ button{font-family:inherit}
 .abil .cdt{font-family:'Outfit',sans-serif;font-weight:800;font-size:23px}
 /* phones: smaller logical screen (see fit), scrolling menus, landscape only */
 .touch #skillBar{transform:translateX(-50%) scale(1.12);transform-origin:50% 100%}
-.touch .modal{max-height:calc(100% - 16px);max-width:97%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.touch .modal{display:flex;flex-direction:column;max-height:calc(100% - 12px);max-width:97%;overflow:hidden;padding:16px 20px 12px}
+.touch .mscroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 4px 4px}
+.touch .modal>.mbtns{flex:none;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
 .touch #overlay{touch-action:pan-y}
 html.portrait body::after{content:"↻  Turn your phone sideways to play";position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px;background:#070b22;color:#fff;font:800 24px/1.4 'Outfit',sans-serif}
 
 .touch #hudTL{transform:scale(.85);transform-origin:0 0}
 .touch #hudTR{transform:scale(.85);transform-origin:100% 0}
 .touch #hudTC{left:45.5%;transform:translateX(-50%) scale(.85);transform-origin:50% 0}
-.touch .modal .mbtns{position:sticky;bottom:-20px;z-index:5;margin:14px -20px -20px;padding:12px 20px 16px;background:linear-gradient(180deg,rgba(16,22,66,0),rgba(16,22,66,.97) 35%)}
 .touch #tooltip,.touch #tip{display:none!important}
+.touch #banner{top:120px}
+.touch #banner .bt{font-size:34px;letter-spacing:2px}
+.touch .hcard .hd{display:none}
+.touch .hcard img{width:60px;height:60px}
+.touch .hcard{padding:8px 10px}
+.touch .selInfo{margin-top:8px}
 </style>
 </head>
 <body>
@@ -2474,7 +2481,7 @@ function touchAuto(hr){const st=hs(),W=HEROES[S.hero].weapon,rg=(W==='bow'||W===
   if(tg){F.mouse.x=tg.x;F.mouse.y=tg.y-20;F.mouse.inside=true;F.mouse.scr=false;F.mouseT=performance.now();tryAttack('mouse');}}
 function drawTouch(c){if(!TOUCH||S.phase!=='battle')return;const on=TJ.id!==null,bx=on?TJ.ox:170,by=on?TJ.oy:VH-200;c.save();c.globalAlpha=on?.55:.22;c.strokeStyle='#3ef2d0';c.lineWidth=4;circ(c,bx,by,84);c.stroke();c.fillStyle='rgba(62,242,208,.12)';c.fill();
   const dx=on?clamp(TJ.x-TJ.ox,-84,84):0,dy=on?clamp(TJ.y-TJ.oy,-84,84):0;c.globalAlpha=on?.85:.3;c.fillStyle='#3ef2d0';circ(c,bx+dx,by+dy,34);c.fill();c.restore();}
-function initTouch(){if(!TOUCH)return;document.documentElement.classList.add('touch');if(!NATIVE)document.addEventListener('click',function fs(){document.removeEventListener('click',fs);try{const d=document.documentElement,r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){const q=r.call(d);if(q&&q.then)q.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}}catch(e){}});
+function initTouch(){if(!TOUCH)return;document.documentElement.classList.add('touch');if(window.visualViewport)visualViewport.addEventListener('resize',()=>fit());if(!NATIVE)document.addEventListener('click',function fs(){document.removeEventListener('click',fs);try{const d=document.documentElement,r=d.requestFullscreen||d.webkitRequestFullscreen;if(r){const q=r.call(d);if(q&&q.then)q.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}}).catch(()=>{});}}catch(e){}});
   const tp=t=>{const r=cv.getBoundingClientRect();return {x:(t.clientX-r.left)*VW/r.width,y:(t.clientY-r.top)*VH/r.height};};
   const end=e=>{for(const t of e.changedTouches)if(t.identifier===TJ.id){TJ.id=null;PAD.mx=PAD.my=0;}};
   cv.addEventListener('touchstart',e=>{e.preventDefault();AU.init();for(const t of e.changedTouches){const p=tp(t);if(armed){castAbility(armed,p.x+CAM.x,p.y+CAM.y);continue;}if(TJ.id===null&&p.x<VW*0.55){TJ.id=t.identifier;TJ.ox=TJ.x=p.x;TJ.oy=TJ.y=p.y;}}},{passive:false});
@@ -3608,13 +3615,13 @@ function resume(){S.paused=false;if(S.phase==='shop')renderShop();else hideOverl
 
 /* ================= UI ================= */
 const stage=$('#stage');
-function overlay(html){const o=$('#overlay');o.innerHTML=html;o.classList.remove('hidden');stage.classList.add('ovOpen');PADNAV.focus=null;}
+function overlay(html){const o=$('#overlay');o.innerHTML=html;if(TOUCH){const m=o.querySelector('.modal');if(m){const ft=m.lastElementChild&&m.lastElementChild.classList.contains('mbtns')?m.lastElementChild:null,sc=document.createElement('div');sc.className='mscroll';while(m.firstChild&&m.firstChild!==ft)sc.appendChild(m.firstChild);m.insertBefore(sc,ft);}}o.classList.remove('hidden');stage.classList.add('ovOpen');PADNAV.focus=null;}
 function hideOverlay(){stage.classList.remove('ovOpen');$('#overlay').classList.add('hidden');$('#overlay').innerHTML='';}
 function toast(msg,type=''){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;const box=$('#toasts');box.appendChild(t);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>t.remove(),2000);}
 function banner(t,s,col){const b=$('#banner');b.style.setProperty('--bc',col||'rgba(139,108,255,.85)');b.querySelector('.bt').textContent=t;b.querySelector('.bs').textContent=s||'';b.classList.remove('show');void b.offsetWidth;b.classList.add('show');}
 function bump(sel){const el=$(sel);if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
 let SCALE=1;
-function fit(){VH=TOUCH?600:900;VW=Math.round(clamp(VH*innerWidth/innerHeight,TOUCH?1000:1200,2400)/2)*2;SCALE=Math.min(innerWidth/VW,innerHeight/VH);stage.style.width=VW+'px';stage.style.height=VH+'px';if(cv.width!==VW||cv.height!==VH){cv.width=VW;cv.height=VH;cv.style.width=VW+'px';cv.style.height=VH+'px';}document.documentElement.classList.toggle('portrait',TOUCH&&innerHeight>innerWidth);stage.style.transform=`scale(${SCALE})`;updateCam(0,true);}
+function fit(){const vv=TOUCH&&window.visualViewport,IW=vv?vv.width:innerWidth,IH=vv?vv.height:innerHeight;VH=TOUCH&&Math.max(IW,IH)<950?600:900;if(vv){const w=$('#wrap');w.style.bottom='auto';w.style.right='auto';w.style.width=IW+'px';w.style.height=IH+'px';}VW=Math.round(clamp(VH*IW/IH,TOUCH?1000:1200,2400)/2)*2;SCALE=Math.min(IW/VW,IH/VH);stage.style.width=VW+'px';stage.style.height=VH+'px';if(cv.width!==VW||cv.height!==VH){cv.width=VW;cv.height=VH;cv.style.width=VW+'px';cv.style.height=VH+'px';}document.documentElement.classList.toggle('portrait',TOUCH&&IH>IW);stage.style.transform=`scale(${SCALE})`;updateCam(0,true);}
 function syncMusic(force){
   if(!AU.ctx)return;
   let want=null;
