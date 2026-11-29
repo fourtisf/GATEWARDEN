@@ -376,6 +376,7 @@ button{font-family:inherit}
 #shopBtn{left:16px;top:98px;height:42px;padding:0 12px 0 12px;display:flex;align-items:center;gap:9px;pointer-events:auto;cursor:pointer;border-radius:13px;border:1.5px solid rgba(255,95,162,.75);background:linear-gradient(180deg,rgba(60,26,84,.92),rgba(30,18,62,.92));color:#ffd0e4;font-family:'Silkscreen',monospace;font-size:14px;letter-spacing:2px;box-shadow:0 8px 22px -12px #ff5fa2;transition:.15s}#shopBtn:hover{border-color:#ff9cc2;background:linear-gradient(180deg,rgba(90,34,110,.95),rgba(44,22,80,.95));transform:translateY(-1px)}#shopBtn svg{color:#ff7ab4}#shopBtn kbd{font-family:'Silkscreen',monospace;font-size:10px;letter-spacing:0;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#cfd4ff}
 .gList{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}.gList span{font-family:'Silkscreen',monospace;font-size:9px;letter-spacing:1px;color:var(--muted);margin-right:2px}.gchip{display:flex;align-items:center;gap:2px;height:28px;padding:0 6px 0 2px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer}.gchip:hover{border-color:#ff5fa2;background:rgba(255,95,162,.14)}.gchip img{width:24px;height:24px}.gchip b{font-family:'Silkscreen',monospace;font-size:10px;color:#ffd166}.gchip i{font-style:normal;color:#ff9cc2;font-size:13px;margin-left:3px}.guardRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.gcard{display:flex;align-items:center;gap:6px;padding:5px 8px 5px 4px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;text-align:left;transition:.15s}.gcard:hover:not(:disabled){border-color:var(--teal);background:rgba(62,242,208,.1)}.gcard:disabled{opacity:.45;cursor:not-allowed}.gcard img{width:58px;height:58px;flex:none}.gcard .gn{flex:1;font-size:12.5px;font-weight:700;line-height:1.15}.gcard .gn i{display:block;font-style:normal;font-weight:400;font-family:'Silkscreen',monospace;font-size:9px;color:var(--muted);margin-top:2px}.gcard .tc{display:flex;align-items:center;gap:3px;font-family:'Silkscreen',monospace;font-size:12px;color:var(--coin)}.gcard .tc svg{width:12px;height:12px}
 .ascBox{padding:4px 12px;margin-top:8px}.ascBtn{height:26px}
+.menuBtns.tm{gap:10px;margin-top:18px;width:380px}.menuBtns.tm>.mbtn{width:100%}.tmGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.tmGrid .mbtn,.tmRow .mbtn{width:auto!important;height:42px;padding:0 8px;font-size:12.5px;letter-spacing:1px}.tmRow{display:flex;gap:8px;width:100%}.tmRow .mbtn{flex:1;height:36px;font-size:11.5px}.menuBtns.tm .tmWish{height:42px;font-size:13px;box-shadow:0 4px 0 #8e2457}.titleWrap .menu .keys{margin-top:16px;padding-top:12px;font-size:12px;gap:6px 12px}.titleWrap .menu .rankBar{width:380px}
 </style>
 </head>
 <body>
@@ -3219,16 +3220,23 @@ function showTitle(){
   overlay(`<div class="titleWrap"><div class="modal menu" style="background:linear-gradient(180deg,rgba(30,38,104,.86),rgba(16,22,66,.9))">
   <div class="bigLogo" style="font-size:62px">GATE<span>WARDEN</span></div><p class="tagline">Hordes from every side. One hero. Hold the Gate.</p>
   <div class="shardLine">${ICON_SHARD} ${P.shards} SOUL SHARDS</div>${rankBarHTML()}
-  <div class="menuBtns">
+  <div class="menuBtns tm">
    ${r?`<button class="btn mbtn primary" data-act="continue">CONTINUE<span class="contInfo">WAVE ${r.wave+1} · ${HEROES[r.hero].name.toUpperCase()} · ${MAPS[r.map].name.toUpperCase()}</span></button>`:''}
-   <button class="btn mbtn ${r?'ghost':'primary'}" data-act="play">${r?'NEW RUN':'PLAY'}${HERO_ORDER.some(k=>!P.heroes[k]&&P.shards>=HEROES[k].cost)?'<span class="contInfo" style="color:#ff5fa2">NEW HERO READY TO UNLOCK</span>':''}</button>
-   ${loginInfo().ready?`<button class="btn mbtn ghost small loginBtn" style="width:340px" data-act="login">🎁 DAILY BONUS · +${loginInfo().reward} SHARDS</button>`:''}
-   <div style="display:flex;gap:12px;width:340px"><button class="btn mbtn ghost" style="flex:1;padding:0" data-act="sanctum">SANCTUM</button><button class="btn mbtn ghost" style="flex:1;padding:0" data-act="missions">MISSIONS</button></div>
-   <button class="btn mbtn ghost" data-act="heroshop">HERO SHOP${HERO_ORDER.some(k=>!P.heroes[k]&&P.shards>=HEROES[k].cost)?' <span style="color:#ff5fa2">●</span>':''}</button>
-   <button class="btn mbtn ghost" data-act="achievements">ACHIEVEMENTS ${Object.keys(P.ach).length}/${ACH.length}</button>
-   <div style="display:flex;gap:12px;width:340px"><button class="btn mbtn ghost" style="flex:1;padding:0" data-act="settings">SETTINGS</button><button class="btn mbtn ghost" style="flex:1;padding:0" data-act="how">HOW TO PLAY</button></div>
-   <button class="btn mbtn ghost small" style="width:340px" data-act="music">♪ MUSIC: ${P.settings.musicOn===false?'OFF':'ON'} <span style="opacity:.55">· M</span></button>
-   ${NATIVE?'<button class="btn mbtn ghost" data-act="quit">QUIT TO DESKTOP</button>':''}
+   <button class="btn mbtn ${r?'ghost':'primary'}" data-act="play">${r?'NEW RUN':'PLAY'}</button>
+   <div class="tmGrid">
+    <button class="btn mbtn ghost" data-act="heroshop">HERO SHOP${HERO_ORDER.some(k=>!P.heroes[k]&&P.shards>=HEROES[k].cost)?' <span style="color:#ff5fa2">●</span>':''}</button>
+    <button class="btn mbtn ghost" data-act="sanctum">SANCTUM</button>
+    <button class="btn mbtn ghost" data-act="missions">MISSIONS</button>
+    <button class="btn mbtn ghost" data-act="achievements">AWARDS <span style="opacity:.6">${Object.keys(P.ach).length}/${ACH.length}</span></button>
+    <button class="btn mbtn ghost" data-act="settings">SETTINGS</button>
+    <button class="btn mbtn ghost" data-act="how">HOW TO PLAY</button>
+   </div>
+   <div class="tmRow">
+    ${loginInfo().ready?`<button class="btn mbtn ghost loginBtn" data-act="login">🎁 DAILY BONUS +${loginInfo().reward}</button>`:''}
+    <button class="btn mbtn ghost" data-act="music">♪ MUSIC ${P.settings.musicOn===false?'OFF':'ON'}</button>
+    ${NATIVE?'<button class="btn mbtn ghost" data-act="quit">QUIT</button>':''}
+   </div>
+   ${DEMO?`<button class="btn mbtn pink tmWish" data-act="wishlist">${STEAM_URL?'★ WISHLIST ON STEAM':'COMING SOON TO STEAM'}</button>`:''}
   </div>
   <div class="keys"><span><kbd>WASD</kbd>move</span><span><kbd>CLICK / SPACE</kbd>attack</span><span><kbd>SHIFT</kbd>dash</span><span><kbd>Q E R F</kbd>skills</span><span><kbd>G</kbd>army orders</span><span><kbd>M</kbd>music</span><span>🎮 controller supported</span></div></div>${sideHTML()}</div><div class="ver">${VERSION}</div>`);
 }
