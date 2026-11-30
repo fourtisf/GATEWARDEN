@@ -530,6 +530,31 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .accId{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;padding:12px;border-radius:14px;background:rgba(62,242,208,.1);border:1.5px solid rgba(62,242,208,.45)}
 .accId span{font:700 13px 'Outfit',sans-serif;color:#b9bfe8;letter-spacing:.1em}.accId b{font:800 26px 'Outfit',sans-serif;color:#fff;letter-spacing:.06em;user-select:text;-webkit-user-select:text}
 .titleWrap .menu .keys{display:none}.tmGrid .gemBtn,.tmGrid .loginBtn{height:42px!important;font-size:12.5px!important;white-space:nowrap}.tmRow .mbtn{white-space:nowrap}
+.modal.auth{width:980px;max-width:96%;padding:0;overflow:hidden;text-align:left;border-radius:26px;border:1px solid rgba(62,242,208,.28);box-shadow:0 40px 110px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.03) inset}
+.authGrid{display:grid;grid-template-columns:400px 1fr;min-height:540px}
+.authArt{position:relative;padding:34px 30px 30px;display:flex;flex-direction:column;align-items:center;text-align:center;background:radial-gradient(120% 80% at 50% 0%,rgba(62,242,208,.22),transparent 60%),radial-gradient(90% 60% at 50% 100%,rgba(255,95,162,.2),transparent 70%),linear-gradient(180deg,#232c7a,#141a52);border-right:1px solid rgba(255,255,255,.08)}
+.authLogo{width:230px;height:auto;filter:drop-shadow(0 14px 28px rgba(0,0,0,.55))}
+.authHeroes{display:flex;justify-content:center;margin:14px 0 6px}.authHeroes img{width:74px;height:74px;margin:0 -9px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}.authHeroes img:nth-child(3){width:92px;height:92px;margin-top:-12px;z-index:2}
+.authPitch{font:800 21px/1.25 'Outfit',system-ui,sans-serif;color:#fff;margin:10px 0 14px}
+.authList{list-style:none;margin:0;padding:0;display:grid;gap:9px;width:100%}.authList li{display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:13px;background:rgba(5,8,26,.38);border:1px solid rgba(255,255,255,.08);font:600 15px 'Outfit',system-ui,sans-serif;color:#dfe3ff;text-align:left}.authList i{font-style:normal;font-size:19px}
+.authForm{padding:40px 46px 34px;display:flex;flex-direction:column}
+.authSteps{display:flex;align-items:center;gap:12px;margin-bottom:26px;font:700 14px 'Outfit',system-ui,sans-serif;color:#8f97c9}.authSteps span{display:flex;align-items:center;gap:9px}.authSteps b{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);font-weight:800}
+.authSteps .on{color:#fff}.authSteps .on b{background:var(--teal);border-color:var(--teal);color:#04161c;box-shadow:0 0 18px rgba(62,242,208,.5)}.authSteps .done{color:#b8fff0}.authSteps .done b{background:rgba(62,242,208,.18);border-color:var(--teal);color:var(--teal)}.authSteps em{flex:1;max-width:70px;height:2px;border-radius:2px;background:rgba(255,255,255,.14)}
+.authT{font:800 34px/1.1 'Outfit',system-ui,sans-serif;color:#fff;margin:0 0 10px;letter-spacing:-.3px}
+.modal .authS{font:500 16.5px/1.5 'Outfit',system-ui,sans-serif;color:#b9bfe8;margin:0 0 24px;text-align:left}
+.authLbl{font:700 14px 'Outfit',system-ui,sans-serif;color:#dfe3ff;margin-bottom:8px}
+.authIn,.otpBox{pointer-events:auto;user-select:text;-webkit-user-select:text;outline:none;color:#fff;background:rgba(5,8,26,.6);border:1.5px solid rgba(255,255,255,.16);transition:border-color .15s,box-shadow .15s}
+.authIn{width:100%;height:58px;padding:0 18px;border-radius:15px;font:600 18.5px 'Outfit',system-ui,sans-serif}.authIn::placeholder{color:#6f77a8}
+.authIn:focus,.otpBox:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(62,242,208,.16)}
+.authMail{font:800 19px 'Outfit',system-ui,sans-serif;color:#fff;margin:-18px 0 22px;word-break:break-all}
+.otpRow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.otpBox{width:100%;height:68px;border-radius:15px;text-align:center;font:800 32px 'Outfit',system-ui,sans-serif;padding:0}.otpBox.full{border-color:rgba(62,242,208,.6);background:rgba(62,242,208,.08)}
+.authForm .accMsg{margin-top:14px;text-align:left}
+.authBtn{width:100%;height:58px!important;margin-top:20px;font-size:17px!important;letter-spacing:1.2px!important;border-radius:15px!important}
+.modal .authNote{font:500 13.5px/1.45 'Outfit',system-ui,sans-serif;color:#8f97c9;margin:16px 0 0;text-align:center}
+.authRow{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.authLink{pointer-events:auto;cursor:pointer;background:none;border:none;padding:6px 2px;font:700 14.5px 'Outfit',system-ui,sans-serif;color:#9fdccf}.authLink:hover{color:#fff;text-decoration:underline}.authLink:disabled{color:#6f77a8;cursor:default;text-decoration:none}
+.authForm>.authLink{margin:auto auto 0;padding-top:18px}
+.touch .modal.auth{width:560px}.touch .authGrid{grid-template-columns:1fr;min-height:0}.touch .authArt{display:none}.touch .authForm{padding:18px 26px 16px}.touch .authSteps{margin-bottom:10px}.touch .authT{font-size:25px;margin-bottom:4px}.touch .modal .authS{font-size:14.5px;margin-bottom:10px}.touch .authIn{height:50px}.touch .otpBox{height:54px;font-size:26px}.touch .authBtn{height:50px!important;margin-top:12px}.touch .authMail{margin:-6px 0 10px;font-size:16px}.touch .modal .authNote{margin-top:8px}.touch .authForm>.authLink{padding-top:6px}
 </style>
 </head>
 <body>
@@ -972,22 +997,41 @@ function showAccount(){MENU='account';const m=ACC_MSG?`<div class="accMsg">${esc
    <div class="accForm"><label>Name shown in the game</label><div class="accRow"><input id="accName" maxlength="16" value="${esc(ACC.user.name)}" autocomplete="off"><button class="btn mbtn primary small" data-act="accName">SAVE NAME</button></div>
    <label>Email</label><div class="accRo">${esc(ACC.user.email||'')}</div><p class="accHint">Your progress is saved to this account, so you can log in on another device and continue.</p></div>${m}
    <div class="mbtns"><button class="btn mbtn ghost" data-act="accLogout">LOG OUT</button><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);return;}
-  if(ACC_STEP===1){overlay(`<div class="modal" style="width:560px"><h2>ENTER YOUR CODE</h2><p class="accHint" style="text-align:center!important">We sent a 6-digit code to</p><div class="accRo" style="text-align:center">${esc(ACC_EMAIL)}</div>
-   <div class="accForm"><input id="accCode" class="accCode" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="••••••"><p class="accHint" style="text-align:center!important">Check your inbox and the Spam folder. The code works for 10 minutes.</p></div>${m}
-   <div class="accLinks"><button class="btn mbtn ghost small" data-act="accBack">CHANGE EMAIL</button><button class="btn mbtn ghost small" data-act="accResend">SEND AGAIN</button></div>
-   <div class="mbtns">${accBackBtn()}<button class="btn mbtn primary" data-act="accGo">LOG IN</button></div></div>`);
-   setTimeout(()=>{const u=document.getElementById('accCode');if(u&&!TOUCH)u.focus();},50);return;}
-  overlay(`<div class="modal" style="width:560px">${accGate()&&GW_LOGO?`<img class="gwLogo accLogo" src="${GW_LOGO}" alt="">`:''}<h2>LOG IN</h2>${accGate()?'<p class="accNeed">Log in to play. It is free.</p>':''}<p>Type your Gmail address. We email you a code. New here? The same steps create your account.</p>
-   <div class="accForm"><label>Gmail address</label><input id="accUser" type="email" maxlength="120" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(ACC_EMAIL)}"></div>${m}
-   <div class="mbtns">${accBackBtn()}<button class="btn mbtn primary" data-act="accGo">SEND CODE</button></div></div>`);
-  setTimeout(()=>{const u=document.getElementById('accUser');if(u&&!TOUCH)u.focus();},50);}
+  const gate=accGate(),step=ACC_STEP===1?1:0;
+  const art=`<div class="authArt">${GW_LOGO?`<img class="authLogo" src="${GW_LOGO}" alt="Gatewarden">`:'<div class="bigLogo" style="font-size:40px">GATE<span>WARDEN</span></div>'}
+    <div class="authHeroes">${HERO_ORDER.map(h=>`<img src="${IMG[h]}" alt="">`).join('')}</div>
+    <div class="authPitch">One account. Your progress everywhere.</div>
+    <ul class="authList"><li><i>💾</i><span>Progress saved to your account</span></li><li><i>🪪</i><span>Your own name and player ID</span></li><li><i>🔑</i><span>No password to remember</span></li></ul></div>`;
+  const steps=`<div class="authSteps"><span class="${step===0?'on':'done'}"><b>${step===0?'1':'✓'}</b>Email</span><em></em><span class="${step===1?'on':''}"><b>2</b>Code</span></div>`;
+  const exit=gate?(HOME_URL?'<button class="authLink" data-act="home">⌂ Back to the home page</button>':''):'<button class="authLink" data-act="back">← Back to the menu</button>';
+  const form=step===1?`${steps}<h3 class="authT">Check your email</h3><p class="authS">We sent a 6-digit code to</p><div class="authMail">${esc(ACC_EMAIL)}</div>
+     <div class="otpRow">${[0,1,2,3,4,5].map(n=>`<input class="otpBox" ${n===0?'id="accCode" autocomplete="one-time-code"':'autocomplete="off"'} inputmode="numeric" pattern="[0-9]*" aria-label="Digit ${n+1}">`).join('')}</div>${m}
+     <button class="btn mbtn primary authBtn" data-act="accGo">LOG IN</button>
+     <div class="authRow"><button class="authLink" data-act="accBack">Change email</button><button class="authLink" id="accResend" data-act="accResend">Send again</button></div>
+     <p class="authNote">Not there? Look in the Spam folder. The code works for 10 minutes.</p>`
+   :`${steps}<h3 class="authT">${gate?'Log in to play':'Log in'}</h3><p class="authS">It is free. We email you a 6-digit code. New here? The same steps create your account.</p>
+     <label class="authLbl" for="accUser">Gmail address</label><input id="accUser" class="authIn" type="email" maxlength="120" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(ACC_EMAIL)}">${m}
+     <button class="btn mbtn primary authBtn" data-act="accGo">SEND CODE</button>
+     <p class="authNote">🔒 Your email is only used to send login codes.</p>${exit}`;
+  overlay(`<div class="modal auth"><div class="authGrid">${art}<div class="authForm">${form}</div></div></div>`);
+  setTimeout(()=>{const u=document.getElementById(step===1?'accCode':'accUser');if(u&&!TOUCH)u.focus();accResendTick();},50);}
+/* six code boxes: typing moves on, Backspace moves back, a pasted or auto-filled code spreads over the boxes */
+function otpBoxes(){return [...document.querySelectorAll('.otpBox')];}
+function otpValue(){return otpBoxes().map(b=>b.value).join('').replace(/\D/g,'');}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('otpBox'))return;const B=otpBoxes(),i=B.indexOf(t),d=t.value.replace(/\D/g,'');
+  if(d.length<=1){t.value=d;if(d&&B[i+1])B[i+1].focus();}else{for(let k=0;k<d.length&&B[i+k];k++)B[i+k].value=d[k];t.value=d[0];(B[Math.min(i+d.length,B.length-1)]).focus();}
+  B.forEach(b=>b.classList.toggle('full',!!b.value));if(otpValue().length===6&&!ACC_BUSY)accGo();});
+document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('otpBox'))return;const B=otpBoxes(),i=B.indexOf(t);
+  if(e.key==='Backspace'&&!t.value&&B[i-1]){B[i-1].value='';B[i-1].classList.remove('full');B[i-1].focus();e.preventDefault();}else if(e.key==='ArrowLeft'&&B[i-1])B[i-1].focus();else if(e.key==='ArrowRight'&&B[i+1])B[i+1].focus();},true);
+let ACC_SENT=0;function accResendTick(){clearTimeout(accResendTick.t);const b=document.getElementById('accResend');if(!b)return;const left=Math.ceil((ACC_SENT+60000-Date.now())/1000);
+  if(left>0){b.disabled=true;b.textContent=L('Send again')+' ('+left+'s)';accResendTick.t=setTimeout(accResendTick,1000);}else{b.disabled=false;b.textContent=L('Send again');}}
 let ACC_BUSY=false;
 async function accGo(resend){if(ACC_BUSY)return;const v=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
   if(ACC_STEP===0||resend){if(!resend)ACC_EMAIL=v('accUser').toLowerCase();if(!ACC_EMAIL){ACC_MSG='Type a valid email address';showAccount();return;}
     ACC_BUSY=true;ACC_MSG='Sending the code…';showAccount();
-    try{await accCall('POST','/otp',{email:ACC_EMAIL});ACC_STEP=1;ACC_MSG='';toast('Code sent. Check your email','good');}catch(e){ACC_MSG=e.message;if(/just sent/.test(e.message))ACC_STEP=1;}
+    try{await accCall('POST','/otp',{email:ACC_EMAIL});ACC_STEP=1;ACC_SENT=Date.now();ACC_MSG='';toast('Code sent. Check your email','good');}catch(e){ACC_MSG=e.message;if(/just sent/.test(e.message))ACC_STEP=1;}
     ACC_BUSY=false;showAccount();return;}
-  const code=v('accCode').replace(/\D/g,'');if(code.length!==6){ACC_MSG='Type the 6-digit code from the email';showAccount();return;}
+  const code=otpValue();if(code.length!==6){ACC_MSG='Type the 6-digit code from the email';showAccount();return;}
   ACC_BUSY=true;ACC_MSG='Please wait…';showAccount();
   try{const j=await accCall('POST','/verify',{email:ACC_EMAIL,code});ACC={token:j.token,user:j.user};accStore();ACC_STEP=0;ACC_MSG=j.isNew?'Account created. Pick the name other players will see.':'';AU.chest();toast(j.isNew?`Welcome! Your ID is ${ACC.user.id}`:`Welcome back, ${ACC.user.name}`,'good');ACC_BUSY=false;await accSync(true);if(MENU==='account')showAccount();}
   catch(e){ACC_BUSY=false;ACC_MSG=e.message;showAccount();}}
@@ -3927,7 +3971,7 @@ function doAct(a,arg){
   else if(a==='fullscreen')toggleFS();
   else if(a==='account'){ACC_MSG='';showAccount();}
   else if(a==='accBack'){ACC_STEP=0;ACC_MSG='';showAccount();}
-  else if(a==='accResend')accGo(true);
+  else if(a==='accResend'){if(Date.now()-ACC_SENT>=60000)accGo(true);}
   else if(a==='accGo')accGo();
   else if(a==='accName')accSetName();
   else if(a==='accLogout')accLogout();
