@@ -14,6 +14,8 @@ window.GW_CONFIG = {
   // Player accounts (login, name, player ID, cloud save). "/api" = the account server from website/server on this VPS.
   // The login button only appears while that server answers. Set "" to turn accounts off.
   apiUrl: "/api",
+  // true = players must log in before they can play (only while the account server answers). false = login is optional.
+  requireLogin: true,
   // true = show the "Test mode: unlock all" button in Settings (or open the site with ?dev). Keep false in production.
   dev: false
 };
