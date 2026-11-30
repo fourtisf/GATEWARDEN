@@ -4,7 +4,8 @@
    Data: ./data/users.json   (override with GW_DATA_DIR).
 
    Players log in with their email address and a 6-digit code sent to it (no passwords).
-   Sending needs an SMTP mailbox, by default Gmail with an App Password:
+   Sending needs an SMTP mailbox (port 465, TLS). The owner uses support@gatewarden.fun on Hostinger
+   (GW_SMTP_HOST=smtp.hostinger.com, the mailbox password); Gmail with an App Password also works:
      GW_SMTP_USER=yourgame@gmail.com   GW_SMTP_PASS=<16-letter app password>
      GW_SMTP_HOST=smtp.gmail.com  GW_SMTP_PORT=465  GW_MAIL_NAME=Gatewarden
      GW_EMAIL_DOMAINS=gmail.com,googlemail.com   (which addresses may register; "*" = any)
@@ -31,7 +32,7 @@ const TOKEN_DAYS = 60, MAX_SAVE = 400 * 1024, MAX_BODY = 450 * 1024;
 const OTP_MIN = 10, OTP_TRIES = 5, OTP_WAIT = 60e3, OTP_PER_HOUR = 5;
 const SMTP = {
   host: process.env.GW_SMTP_HOST || 'smtp.gmail.com', port: +process.env.GW_SMTP_PORT || 465,
-  user: (process.env.GW_SMTP_USER || '').trim(), pass: (process.env.GW_SMTP_PASS || '').replace(/\s+/g, ''),
+  user: (process.env.GW_SMTP_USER || '').trim(), pass: /gmail\.com$/i.test(process.env.GW_SMTP_HOST || 'smtp.gmail.com') ? (process.env.GW_SMTP_PASS || '').replace(/\s+/g, '') : (process.env.GW_SMTP_PASS || ''),
   name: (process.env.GW_MAIL_NAME || 'Gatewarden').replace(/[^\w .-]/g, '')
 };
 const MAIL_ON = !!(SMTP.user && SMTP.pass);
@@ -65,7 +66,7 @@ function sendMail(to, subject, text) {
         if (/^\d{3}-/.test(line)) continue;                       // multi-line reply, wait for the last line
         const code = +line.slice(0, 3), st = script[step];
         if (!st) return;
-        if (code !== st[0]) return fail(step === 4 ? 'mail login refused (check the Gmail address and App Password)' : 'mail server said: ' + line.slice(0, 120));
+        if (code !== st[0]) return fail(step === 4 ? 'mail login refused (check the email address and its password)' : 'mail server said: ' + line.slice(0, 120));
         sock.write(st[1]() + '\r\n'); step++;
         if (step === script.length) { done = true; resolve(); sock.end(); }
       }

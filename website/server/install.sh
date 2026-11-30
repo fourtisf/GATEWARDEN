@@ -19,19 +19,25 @@ id gatewarden >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/
 chown -R gatewarden:gatewarden "$DATA"
 chmod 700 "$DATA"
 
-# Email for login codes: a Gmail address and its App Password (not the normal password).
+# Email for login codes: the mailbox that sends them (for example support@gatewarden.fun on Hostinger, or a Gmail address).
 # Stored only on this server in $MAILENV (readable by root). Run "bash website/server/install.sh --mail" to change it.
 MAILENV=/etc/gatewarden/mail.env
 mkdir -p /etc/gatewarden
 if [ "$1" = "--mail" ] || ! grep -q '^GW_SMTP_PASS=.\+' "$MAILENV" 2>/dev/null; then
   echo
-  echo "Login codes are sent from a Gmail address."
-  echo "You need an App Password for it: https://myaccount.google.com/apppasswords (2-Step Verification must be on)."
-  read -r -p "Gmail address that sends the codes: " GW_U
-  read -r -s -p "App Password (16 letters, typing is hidden): " GW_P; echo
-  GW_P="$(printf '%s' "$GW_P" | tr -d ' ')"
+  echo "Login codes are sent from your own mailbox."
+  read -r -p "Email address that sends the codes [support@gatewarden.fun]: " GW_U
+  GW_U="${GW_U:-support@gatewarden.fun}"
+  case "$GW_U" in
+    *@gmail.com) GW_H=smtp.gmail.com; echo "Gmail needs an App Password: https://myaccount.google.com/apppasswords" ;;
+    *) GW_H=smtp.hostinger.com ;;
+  esac
+  read -r -p "Mail server [$GW_H]: " GW_H2
+  GW_H="${GW_H2:-$GW_H}"
+  read -r -s -p "Password of that mailbox (typing is hidden): " GW_P; echo
+  case "$GW_P" in *"'"*) echo "That password contains a ' character, which cannot be stored. Change the mailbox password and run this again."; GW_P="" ;; esac
   if [ -n "$GW_U" ] && [ -n "$GW_P" ]; then
-    ( umask 077; printf 'GW_SMTP_USER=%s\nGW_SMTP_PASS=%s\n' "$GW_U" "$GW_P" > "$MAILENV" )
+    ( umask 077; printf "GW_SMTP_USER='%s'\nGW_SMTP_PASS='%s'\nGW_SMTP_HOST='%s'\nGW_SMTP_PORT=465\n" "$GW_U" "$GW_P" "$GW_H" > "$MAILENV" )
     echo "Saved."
   else
     echo "Skipped: login stays hidden in the game until this is filled in."
@@ -80,7 +86,7 @@ for i in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8787/api/health >/dev/null 2>&
 if ! curl -fsS http://127.0.0.1:8787/api/health >/dev/null; then echo "FAILED: see  journalctl -u gatewarden-accounts -n 30"; exit 1; fi
 echo "OK: account server is running. Player data: $DATA/users.json (back this file up)."
 if grep -q '^GW_SMTP_PASS=.\+' "$MAILENV" 2>/dev/null; then
-  GW_U="$(grep '^GW_SMTP_USER=' "$MAILENV" | cut -d= -f2-)"
+  GW_U="$(grep '^GW_SMTP_USER=' "$MAILENV" | cut -d= -f2- | tr -d "'")"
   echo "Sending a test email to $GW_U ..."
   ( set -a; . "$MAILENV"; set +a; node "$APP/server.js" --test-mail "$GW_U" ) || echo "Email is NOT working yet. Fix it with:  bash website/server/install.sh --mail"
 else
