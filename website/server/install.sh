@@ -52,12 +52,12 @@ if [ "$1" = "--pay" ]; then
   echo "In the same dashboard set Settings -> Payment -> Notification URL to:  https://gatewarden.fun/api/pay/midtrans"
   read -r -s -p "Midtrans Server Key (typing is hidden): " GW_K; echo
   read -r -p "Is this the PRODUCTION key (real money)? [y/N]: " GW_PR
-  read -r -p "Sale discount in percent, 0 for none [0]: " GW_SP
-  read -r -p "Sale ends on (YYYY-MM-DD), empty for none: " GW_SU
+  read -r -p "Launch sale ends on (YYYY-MM-DD, or off) [2026-12-31]: " GW_SU
+  GW_SU="${GW_SU:-2026-12-31}"
   read -r -p "Rupiah per 1 US dollar (prices are in dollars, Midtrans charges Rupiah) [16500]: " GW_RT
   case "$GW_PR" in y|Y) GW_PR=1 ;; *) GW_PR=0 ;; esac
   if [ -n "$GW_K" ]; then
-    ( umask 077; printf "GW_MIDTRANS_SERVER_KEY='%s'\nGW_MIDTRANS_PROD=%s\nGW_SALE_PCT=%s\nGW_SALE_UNTIL=%s\nGW_USD_IDR=%s\nGW_SITE_URL=https://gatewarden.fun\n" "$GW_K" "$GW_PR" "${GW_SP:-0}" "$GW_SU" "${GW_RT:-16500}" > "$PAYENV" )
+    ( umask 077; printf "GW_MIDTRANS_SERVER_KEY='%s'\nGW_MIDTRANS_PROD=%s\nGW_SALE_UNTIL=%s\nGW_USD_IDR=%s\nGW_SITE_URL=https://gatewarden.fun\n" "$GW_K" "$GW_PR" "$GW_SU" "${GW_RT:-16500}" > "$PAYENV" )
     echo "Saved. Key length: ${#GW_K} characters. Mode: $([ "$GW_PR" = 1 ] && echo PRODUCTION || echo sandbox)."
   else
     echo "Skipped: nothing changed."

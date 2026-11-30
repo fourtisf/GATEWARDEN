@@ -48,7 +48,7 @@ const MAIL_ON = !!(SMTP.user && SMTP.pass);
    Midtrans only charges Rupiah, so the charge is the dollar price x GW_USD_IDR (Rupiah per dollar, default 16500;
    the owner should keep it near the real rate). The shop shows both the dollar price and the Rupiah that will be charged.
    GW_MIDTRANS_SERVER_KEY turns payments on (GW_MIDTRANS_PROD=1 for the live key, otherwise the sandbox).
-   GW_SALE_PCT / GW_SALE_UNTIL (a date such as 2026-12-31) run a real sale: the lower price is charged until that
+   GW_SALE_UNTIL (a date such as 2026-12-31, or "off") ends the launch sale: the sale price is charged until that
    date and the normal price comes back by itself afterwards.
    In the Midtrans dashboard set the payment notification URL to  <site>/api/pay/midtrans */
 const PAY = {
@@ -56,17 +56,19 @@ const PAY = {
   url: (process.env.GW_MIDTRANS_URL || '').replace(/\/+$/, ''), site: (process.env.GW_SITE_URL || 'https://gatewarden.fun').replace(/\/+$/, '')
 };
 const PAY_ON = !!PAY.key;
-const SALE = { pct: Math.max(0, Math.min(90, Math.round(+process.env.GW_SALE_PCT || 0))), until: Date.parse((process.env.GW_SALE_UNTIL || '') + 'T23:59:59+07:00') || 0 };
+// The launch sale runs until GW_SALE_UNTIL (default 2026-12-31, Jakarta time; "off" = no sale). Each product has its normal
+// price (usd) and its sale price (sale); the sale price is what is charged while the sale runs.
+const SALE = { until: (process.env.GW_SALE_UNTIL || '').trim().toLowerCase() === 'off' ? 0 : (Date.parse((process.env.GW_SALE_UNTIL || '2026-12-31').trim() + 'T23:59:59+07:00') || 0) };
 const ALL = ['captain', 'ranger', 'shade', 'arcanist', 'warden'];
 const PRODUCTS = [
-  { id: 'd100', name: 'Diamond Pouch', gems: 100, usd: 1.99, tier: 0, heroes: [] },
-  { id: 's', name: 'Starter Bundle', gems: 300, usd: 4.99, tier: 0, heroes: ['captain', 'ranger'] },
-  { id: 'm', name: 'Hero Bundle', gems: 800, usd: 9.99, tier: 0, heroes: ALL, tag: 'POPULAR' },
-  { id: 'l', name: 'Legend Bundle', gems: 2000, usd: 19.99, tier: 2, heroes: ALL, tag: 'BEST VALUE' }
+  { id: 'd100', name: 'Diamond Pouch', gems: 250, usd: 5.99, sale: 3.99, tier: 0, heroes: [] },
+  { id: 's', name: 'Starter Bundle', gems: 600, usd: 9.99, sale: 6.99, tier: 0, heroes: ['captain', 'ranger'] },
+  { id: 'm', name: 'Hero Bundle', gems: 1500, usd: 19.99, sale: 13.99, tier: 0, heroes: ALL, tag: 'POPULAR' },
+  { id: 'l', name: 'Legend Bundle', gems: 4000, usd: 39.99, sale: 27.99, tier: 2, heroes: ALL, tag: 'BEST VALUE' }
 ];
-const saleOn = () => SALE.pct > 0 && Date.now() < SALE.until;
+const saleOn = () => Date.now() < SALE.until;
 const USD_IDR = Math.max(1000, Math.round(+process.env.GW_USD_IDR || 16500));
-const priceOf = p => saleOn() ? Math.max(0.49, Math.round(p.usd * (100 - SALE.pct)) / 100) : p.usd;      // dollars
+const priceOf = p => saleOn() && p.sale ? p.sale : p.usd;                                                  // dollars
 const idrOf = usd => Math.round(usd * USD_IDR / 100) * 100;                                                // Rupiah charged
 async function snapCreate(order, u, p) {
   const base = PAY.url || (PAY.prod ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com');
@@ -223,7 +225,7 @@ const server = http.createServer(async (req, res) => {
     if (limited(ip, 'all', 240, 6e4)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
     if (req.method === 'GET' && url === '/api/health') return send(res, 200, { ok: true, mail: MAIL_ON, pay: PAY_ON });
     if (req.method === 'GET' && url === '/api/shop') return send(res, 200, {
-      pay: PAY_ON, sale: saleOn() ? { pct: SALE.pct, until: SALE.until } : null,
+      pay: PAY_ON, sale: saleOn() ? { pct: Math.max(...PRODUCTS.map(p => p.sale ? Math.round((1 - p.sale / p.usd) * 100) : 0)), until: SALE.until } : null,
       products: PRODUCTS.map(p => ({ id: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, tag: p.tag || '', price: priceOf(p), was: p.usd, idr: idrOf(priceOf(p)) }))
     });
     if (req.method === 'POST' && url === '/api/pay/midtrans') {          // the provider's notice; trusted only through its signature
