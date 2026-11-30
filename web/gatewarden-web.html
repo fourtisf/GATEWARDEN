@@ -581,6 +581,16 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .ac2:not(.done) .an{color:#cfd4ff}
 .recGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:8px}.recGrid.r4{grid-template-columns:repeat(4,1fr)}.recGrid .sbox{padding:14px 8px}.recGrid .sbox .v{font-size:30px}.recGrid .sbox .k{font-size:12px;line-height:1.25;margin-top:4px}
 .touch .achList.al3,.touch .achList.al2{grid-template-columns:repeat(2,1fr)}.touch .recGrid{grid-template-columns:repeat(3,1fr)}.touch .recGrid.r4{grid-template-columns:repeat(4,1fr)}.touch .permGrid{grid-template-columns:repeat(2,1fr)}
+.gemSet{pointer-events:auto;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:9px 12px;border-radius:13px;border:1.5px dashed color-mix(in srgb,var(--hc) 70%,transparent);background:color-mix(in srgb,var(--hc) 12%,transparent);color:#fff;font-family:'Outfit',system-ui,sans-serif;text-align:left}
+.gemSet b{font-size:13.5px;font-weight:800;letter-spacing:.5px}.gemSet span{font-size:14.5px;font-weight:800;text-align:right;white-space:nowrap}.gemSet s{color:#8f97c9;font-weight:600;margin-right:4px}.gemSet i{grid-column:1/3;font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.8px;color:#7dffb0}.gemSet:hover{border-style:solid}.gemSet.cant{opacity:.6}
+.bundRow{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:6px;align-items:stretch}
+.bund{position:relative;display:flex;flex-direction:column;padding:22px 18px 18px;border-radius:20px;border:1.5px solid rgba(155,232,255,.4);background:linear-gradient(180deg,rgba(60,110,170,.3),rgba(20,30,82,.6));text-align:center;font-family:'Outfit',system-ui,sans-serif}
+.bund.hot{border-color:rgba(255,95,162,.7);box-shadow:0 0 28px -8px rgba(255,95,162,.7)}
+.bTag{position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;letter-spacing:.8px;padding:3px 14px;border-radius:999px;background:var(--pink);color:#fff;white-space:nowrap}
+.bName{font-size:20px;font-weight:800;color:#fff}.bGems{font-size:36px;font-weight:800;color:#d6f6ff;line-height:1.15;margin-top:2px}.bPlus{font-size:13px;font-weight:800;letter-spacing:1px;color:#7dffb0;margin:2px 0 10px}
+.bSkins{display:grid;gap:6px;flex:1;align-content:start}.bSk{display:flex;align-items:center;gap:9px;padding:5px 10px;border-radius:11px;background:rgba(5,8,26,.4);border:1px solid color-mix(in srgb,var(--hc) 45%,transparent);text-align:left}.bSk img{width:38px;height:38px;flex:none}.bSk b{display:block;font-size:14px;font-weight:800;color:#fff;line-height:1.15}.bSk span{display:block;font-size:12px;font-weight:600;color:#b8fff0}
+.bBuy{width:100%;height:50px!important;margin-top:14px;font-size:18px!important}
+.touch .bundRow{gap:8px}.touch .bund{padding:14px 8px 10px}.touch .bGems{font-size:24px}.touch .bSk span{display:none}.touch .bSk img{width:28px;height:28px}
 </style>
 </head>
 <body>
@@ -911,7 +921,8 @@ const SKINS={default:{name:'Classic',f:'',lv:1,col:'#8f98c9'},crimson:{name:'Cri
  phantom:{name:'Phantom',f:'grayscale(1) brightness(1.5) contrast(1.15) opacity(.82)',lv:99,gem:120,col:'#e8ecff'},prism:{name:'Prism',f:'hue-rotate(200deg) saturate(2.2) brightness(1.2) contrast(1.1)',lv:99,gem:150,col:'#ff5fa2'}};
 /* ---- Diamonds: a second currency for cosmetics only (premium skins). Earned by playing; top-up packs are listed in TOPUP
    but real payment needs a provider (Steam microtransactions or a web payment page), see gemTopup(). ---- */
-const GEM='💎';const TOPUP=[{id:'s',gems:80,price:'US$1.99'},{id:'m',gems:250,price:'US$4.99',tag:'POPULAR'},{id:'l',gems:600,price:'US$9.99',tag:'BEST VALUE'}];
+const GEM='💎';/* Money packs are bundles: Diamonds plus skins (owner request). tier = which of a hero's three skins (0 cheapest), heroes = whose. */
+const TOPUP=[{id:'s',name:'Starter Bundle',gems:150,price:'US$2.99',tier:0,heroes:['captain','ranger']},{id:'m',name:'Hero Bundle',gems:400,price:'US$6.99',tag:'POPULAR',tier:0,heroes:['captain','ranger','shade','arcanist','warden']},{id:'l',name:'Legend Bundle',gems:900,price:'US$14.99',tag:'BEST VALUE',tier:2,heroes:['captain','ranger','shade','arcanist','warden']}];
 /* Premium skins are per hero: three each, bought with Diamonds, and they give stats while worn (owner's decision). */
 const HSKIN={captain:[['ember','Flame Captain'],['glacier','Frost Commander'],['prism','Gate Champion']],ranger:[['neon','Forest Stalker'],['ember','Sunfire Hunter'],['phantom','Ghost Archer']],shade:[['royal','Night Prince'],['phantom','White Death'],['prism','Blood Moon']],arcanist:[['glacier','Ice Sage'],['neon','Venom Sage'],['prism','Star Oracle']],warden:[['ember','Forge Guardian'],['royal','Royal Bulwark'],['phantom','Iron Ghost']]};
 const HSK_TIER=[{gem:60,dmg:0.05,hp:0},{gem:110,dmg:0.08,hp:0.05},{gem:170,dmg:0.12,hp:0.10}];
@@ -928,11 +939,20 @@ function gemTopup(id){const pk=TOPUP.find(x=>x.id===id);if(!pk)return;
   if(NATIVE&&NATIVE.buyGems){try{NATIVE.buyGems(id);}catch(e){}return;}
   const u=typeof CFG!=='undefined'&&CFG&&CFG.topupUrl;if(typeof u==='string'&&/^https:\/\//.test(u)){try{window.open(u,'_blank','noopener');}catch(e){}return;}
   toast('Top-up opens with the Steam release. Diamonds can be earned by playing.','');AU.click();}
+/* a hero's remaining premium skins as one purchase, 20% cheaper than buying them one by one */
+function skinSet(h){const L=(HSKIN[h]||[]).map(([k])=>hskin(h,k)).filter(t=>!hskOwn(h,t.k)),full=L.reduce((a,t)=>a+t.gem,0);return {L,full,price:Math.round(full*0.8/5)*5};}
+function buySkinSet(h){const st=skinSet(h);if(st.L.length<2)return;if(!P.heroes[h]){toast('Unlock this hero first — use the button under the hero name','bad');AU.err();return;}if((P.gems||0)<st.price){toast('Not enough Diamonds','bad');AU.err();return;}P.gems-=st.price;P.own=P.own||{};st.L.forEach(t=>{P.own[h+':'+t.k]=1;});P.skin[h]=st.L[st.L.length-1].k;saveP();AU.chest();toast(`${HEROES[h].name}: all skins unlocked`,'good');showGems();}
+let GEMTAB='skins';
 function showGems(){MENU='gems';P.own=P.own||{};
-  overlay(`<div class="modal" style="width:1240px"><h2>DIAMOND SHOP</h2><p>Each hero has three premium skins. A skin gives its bonus while that hero wears it.</p><div class="shardLine gemLine">${GEM} ${P.gems||0} DIAMONDS</div>
-  <div class="gemGrid">${HERO_ORDER.map(h=>`<div class="gemCol" style="--hc:${HEROES[h].col}"><div class="gemHero">${HEROES[h].name}</div>${P.heroes[h]?'':`<div class="gemLock"><img src="${IMG[h]}" alt=""><span>You do not have this hero yet</span><button class="shopBuy ${(P.gems||0)>=heroGem(h)?'':'cant'}" data-act="gemhero" data-arg="${h}">UNLOCK HERO · ${GEM} ${heroGem(h)}</button></div>`}${(HSKIN[h]||[]).map(([k])=>{const t=hskin(h,k),sk=SKINS[k],own=hskOwn(h,k),on=own&&P.skin[h]===k;return `<div class="gemCard ${own?'own':''} ${on?'on':''}"><img src="${IMG[h]}" style="filter:${sk.f}"><div class="gemTx"><b>${t.name}</b><span>${hskText(t)}</span></div>${own?`<button class="shopBuy ${on?'worn':''}" data-act="gembuy" data-arg="${h}:${k}">${on?'WORN ✓':'WEAR'}</button>`:`<button class="shopBuy ${(P.gems||0)>=t.gem&&P.heroes[h]?'':'cant'}" data-act="gembuy" data-arg="${h}:${k}">${GEM} ${t.gem}</button>`}</div>`;}).join('')}</div>`).join('')}</div>
-  <div class="secT">GET DIAMONDS <span>Rank up +5 · daily bonus +2 · win a run +10</span></div>
-  <div class="gemPacks">${TOPUP.map(pk=>`<button class="gemPack" data-act="gemtop" data-arg="${pk.id}">${pk.tag?`<i>${pk.tag}</i>`:''}<span class="gp1">${GEM} ${pk.gems}</span><span class="gp2">${pk.price}</span></button>`).join('')}</div>
+  const tab=(k,l)=>`<button class="btn mbtn small ${GEMTAB===k?'primary':'ghost'}" data-act="gemTab" data-arg="${k}">${l}</button>`;
+  const skins=`<p class="achHint">Each hero has three premium skins. A skin gives its bonus while that hero wears it.</p>
+  <div class="gemGrid">${HERO_ORDER.map(h=>{const st=skinSet(h);return `<div class="gemCol" style="--hc:${HEROES[h].col}"><div class="gemHero">${HEROES[h].name}</div>${P.heroes[h]?'':`<div class="gemLock"><img src="${IMG[h]}" alt=""><span>You do not have this hero yet</span><button class="shopBuy ${(P.gems||0)>=heroGem(h)?'':'cant'}" data-act="gemhero" data-arg="${h}">UNLOCK HERO · ${GEM} ${heroGem(h)}</button></div>`}${(HSKIN[h]||[]).map(([k])=>{const t=hskin(h,k),sk=SKINS[k],own=hskOwn(h,k),on=own&&P.skin[h]===k;return `<div class="gemCard ${own?'own':''} ${on?'on':''}"><img src="${IMG[h]}" style="filter:${sk.f}"><div class="gemTx"><b>${t.name}</b><span>${hskText(t)}</span></div>${own?`<button class="shopBuy ${on?'worn':''}" data-act="gembuy" data-arg="${h}:${k}">${on?'WORN ✓':'WEAR'}</button>`:`<button class="shopBuy ${(P.gems||0)>=t.gem&&P.heroes[h]?'':'cant'}" data-act="gembuy" data-arg="${h}:${k}">${GEM} ${t.gem}</button>`}</div>`;}).join('')}${st.L.length>=2?`<button class="gemSet ${(P.gems||0)>=st.price&&P.heroes[h]?'':'cant'}" data-act="gemset" data-arg="${h}"><b>ALL ${st.L.length} SKINS</b><span><s>${st.full}</s> ${GEM} ${st.price}</span><i>SAVE 20%</i></button>`:''}</div>`;}).join('')}</div>`;
+  const packs=`<p class="achHint">A bundle gives Diamonds and skins together. Rank up +5 · daily bonus +2 · win a run +10 are still free.</p>
+  <div class="bundRow">${TOPUP.map(pk=>`<div class="bund ${pk.tag?'hot':''}">${pk.tag?`<i class="bTag">${pk.tag}</i>`:''}<div class="bName">${pk.name}</div><div class="bGems">${GEM} ${pk.gems}</div><div class="bPlus">+ ${pk.heroes.length} SKINS</div>
+    <div class="bSkins">${pk.heroes.map(h=>{const k=HSKIN[h][pk.tier][0],t=hskin(h,k);return `<div class="bSk" style="--hc:${HEROES[h].col}"><img src="${IMG[h]}" style="filter:${SKINS[k].f}" alt=""><div><b>${t.name}</b><span>${hskText(t)}</span></div></div>`;}).join('')}</div>
+    <button class="btn mbtn pink bBuy" data-act="gemtop" data-arg="${pk.id}">${pk.price}</button></div>`).join('')}</div>`;
+  overlay(`<div class="modal" style="width:1240px"><h2>DIAMOND SHOP</h2><div class="shardLine gemLine">${GEM} ${P.gems||0} DIAMONDS</div>
+  <div class="howTabs">${tab('skins','SKINS')}${tab('bundles','BUNDLES')}</div>${GEMTAB==='bundles'?packs:skins}
   <div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
 
 const ASC=['Normal','Enemies +15% HP','Elites appear twice as often','Gate −20% max HP','Enemies move 12% faster','Bosses attack 25% more often','Recruits cost 20% more','Enemies deal +20% damage','Fewer treasure chests','Your regeneration is halved','Enemies +25% HP'];
@@ -4038,6 +4058,8 @@ function doAct(a,arg){
   else if(a==='settingsP')showSettings('pause');
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();
+  else if(a==='gemTab'){GEMTAB=arg==='bundles'?'bundles':'skins';showGems();}
+  else if(a==='gemset')buySkinSet(arg);
   else if(a==='achTab'){ACHTAB=arg==='records'?'records':arg==='cards'?'cards':'awards';showAch();}
   else if(a==='swapPick')pickSwap(+arg);
   else if(a==='swapClose')closeSwap();
