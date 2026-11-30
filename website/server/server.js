@@ -66,7 +66,7 @@ function sendMail(to, subject, text) {
         if (/^\d{3}-/.test(line)) continue;                       // multi-line reply, wait for the last line
         const code = +line.slice(0, 3), st = script[step];
         if (!st) return;
-        if (code !== st[0]) return fail(step === 4 ? 'mail login refused (check the email address and its password)' : 'mail server said: ' + line.slice(0, 120));
+        if (code !== st[0]) return fail((step === 4 ? 'mail login refused (check the email address and its password). ' : '') + 'Mail server said: ' + line.slice(0, 160));
         sock.write(st[1]() + '\r\n'); step++;
         if (step === script.length) { done = true; resolve(); sock.end(); }
       }
