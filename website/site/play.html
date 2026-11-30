@@ -579,6 +579,7 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .modal.auth .authS{margin-bottom:18px}.modal.auth .authIn{height:54px}.modal.auth .authSteps{margin-bottom:20px}.authForm{padding-top:32px!important}
 .touch .authTabs{margin-bottom:8px;padding:4px}.touch .authTabs button{height:34px;font-size:14px}.touch .modal.auth .authS,.touch .modal .authHint{display:none}.touch .authForm .authLbl{margin-top:6px;margin-bottom:3px;font-size:13px}.touch .modal.auth .authIn{height:44px;font-size:16px}.touch .authForm{padding-top:14px!important}
 .authBtn.wait{filter:saturate(.6) brightness(.85);cursor:default}.authBtn:disabled{transform:none}
+#heroName .pName{color:#b8fff0;text-transform:none;font-weight:800}
 </style>
 </head>
 <body>
@@ -1816,7 +1817,7 @@ function drawRespawn(c){const hr=F.hero;if(!hr||hr.alive||S.phase!=='battle'||F.
   c.lineWidth=9;c.strokeStyle='rgba(255,255,255,.1)';c.beginPath();c.arc(x,y+4,46,0,Math.PI*2);c.stroke();c.strokeStyle=col;c.lineCap='round';c.beginPath();c.arc(x,y+4,46,-Math.PI/2,-Math.PI/2+Math.PI*2*fr);c.stroke();
   c.font=`700 ${Math.round(46*pop)}px Outfit, system-ui, sans-serif`;c.fillStyle='#ffffff';c.fillText(String(n),x+2,y+6);
   c.font='600 15px Outfit, sans-serif';c.fillStyle='#cfd4ff';c.fillText(`Reviving at the Gate in ${n}s — your army fights on`,x,y+80);c.restore();}
-function drawHeroBar(c){const e=F.hero;if(!e||!e.alive||(S.phase!=='battle'&&S.phase!=='collect'))return;c.save();c.strokeStyle='rgba(255,95,162,.3)';c.lineWidth=2.2;c.setLineDash([6,14]);c.lineDashOffset=F.t*10;ell(c,e.x,e.y,RALLY_R,RALLY_R/1.3);c.stroke();c.restore();const w=58,x=e.x,y=e.y-e.h*e.sc-14,p=clamp(e.hp/e.maxHp,0,1);c.save();
+function drawHeroBar(c){const e=F.hero;if(!e||!e.alive||(S.phase!=='battle'&&S.phase!=='collect'))return;c.save();c.strokeStyle='rgba(255,95,162,.3)';c.lineWidth=2.2;c.setLineDash([6,14]);c.lineDashOffset=F.t*10;ell(c,e.x,e.y,RALLY_R,RALLY_R/1.3);c.stroke();c.restore();const w=58,x=e.x,y=e.y-e.h*e.sc-14,p=clamp(e.hp/e.maxHp,0,1);{const nm=playerName();if(nm){c.save();c.font='800 14px Outfit, system-ui, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='rgba(5,8,26,.92)';c.strokeText(nm,x,y-8);c.fillStyle='#b8fff0';c.fillText(nm,x,y-8);c.restore();}}c.save();
   c.fillStyle='rgba(5,8,26,.85)';rr(c,x-w/2-2,y-2,w+4,10,4);c.fill();c.fillStyle=e.flash>0?'#ffffff':p>0.5?'#ff5fa2':p>0.25?'#ffd166':'#ff3b5c';if(p>0){rr(c,x-w/2,y,Math.max(3,w*p),6,2.5);c.fill();}
   c.restore();}
 function drawCoreBar(c){if(S.phase!=='battle'&&S.phase!=='collect')return;{c.save();c.strokeStyle=`rgba(125,255,176,${F.atBase?0.85+Math.sin(F.t*5)*0.12:0.5})`;c.lineWidth=F.atBase?5:3.5;c.setLineDash([14,10]);c.lineDashOffset=-F.t*14;ell(c,CORE.x,CORE.y,BASE_R,BASE_R/1.3);c.stroke();c.setLineDash([]);for(const t of S.towers||[]){if(!t.guard||t.dead||!F.hero)continue;const gd=Math.hypot(F.hero.x-t.x,(F.hero.y-t.y)*1.3);if(gd>WALL_R*2.1)continue;const on=F.atWall&&gd<WALL_R;c.strokeStyle=`rgba(125,255,176,${on?0.85+Math.sin(F.t*5)*0.12:0.3})`;c.lineWidth=on?4.5:2.5;c.setLineDash([12,9]);c.lineDashOffset=-F.t*12;ell(c,t.x,t.y,WALL_R,WALL_R/1.3);c.stroke();}c.setLineDash([]);if((F.atBase||F.atWall)&&F.hero.hp<F.hero.maxHp){c.font='700 11px Outfit, system-ui, sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(5,8,26,.9)';c.strokeText('HEALING',F.hero.x,F.hero.y+26);c.fillStyle='#7dffb0';c.fillText('HEALING',F.hero.x,F.hero.y+26);}c.restore();}const w=120,x=CORE.x,y=CORE.y-148,p=clamp(S.core.hp/S.core.max,0,1);c.save();
@@ -3753,7 +3754,9 @@ function continueRun(){
   WV=null;setupRunUI();syncField(true);renderBuild();renderShop();renderAll();syncMusic();
   if(S.resume){const pk=S.resume.pick;delete S.resume;startWave(pk);setTimeout(()=>toast(`Wave ${S.wave} restarted — everything you bought is kept`,'good'),900);}
 }
-function setupRunUI(){$('#heroPortrait').src=IMG[S.hero];$('#heroName').textContent=HEROES[S.hero].name.toUpperCase();buildSkillBar();}
+/* the player's own name: the website account name, or the Steam persona name in the desktop build */
+function playerName(){try{if(ACC&&ACC.user&&ACC.user.name)return String(ACC.user.name);const n=NATIVE&&NATIVE.player;if(typeof n==='string'&&n)return n.slice(0,16);if(n&&typeof n.name==='string'&&n.name)return n.name.slice(0,16);}catch(e){}return '';}
+function setupRunUI(){$('#heroPortrait').src=IMG[S.hero];{const pn=playerName(),hn=$('#heroName');hn.textContent='';if(pn){const b=document.createElement('b');b.className='pName';b.textContent=pn;hn.appendChild(b);hn.appendChild(document.createTextNode(' · '));}hn.appendChild(document.createTextNode(HEROES[S.hero].name.toUpperCase()));}buildSkillBar();}
 function toTitle(){
   const sp=S.speed;S=newState(P.last.hero,P.last.map);S.speed=sp;WV=null;HSC=null;resetField();buildBG(P.last.map);
   F.endFx=null;setupTitleScene();showTitle();renderAll();syncMusic();
