@@ -44,6 +44,25 @@ if [ "$1" = "--mail" ] || ! grep -q '^GW_SMTP_PASS=.\+' "$MAILENV" 2>/dev/null; 
   fi
 fi
 
+# Payments (Midtrans). Run "bash website/server/install.sh --pay" to set or change them.
+PAYENV=/etc/gatewarden/pay.env
+if [ "$1" = "--pay" ]; then
+  echo
+  echo "Payments use Midtrans. Get the Server Key from dashboard.midtrans.com -> Settings -> Access Keys."
+  echo "In the same dashboard set Settings -> Payment -> Notification URL to:  https://gatewarden.fun/api/pay/midtrans"
+  read -r -s -p "Midtrans Server Key (typing is hidden): " GW_K; echo
+  read -r -p "Is this the PRODUCTION key (real money)? [y/N]: " GW_PR
+  read -r -p "Sale discount in percent, 0 for none [0]: " GW_SP
+  read -r -p "Sale ends on (YYYY-MM-DD), empty for none: " GW_SU
+  case "$GW_PR" in y|Y) GW_PR=1 ;; *) GW_PR=0 ;; esac
+  if [ -n "$GW_K" ]; then
+    ( umask 077; printf "GW_MIDTRANS_SERVER_KEY='%s'\nGW_MIDTRANS_PROD=%s\nGW_SALE_PCT=%s\nGW_SALE_UNTIL=%s\nGW_SITE_URL=https://gatewarden.fun\n" "$GW_K" "$GW_PR" "${GW_SP:-0}" "$GW_SU" > "$PAYENV" )
+    echo "Saved. Key length: ${#GW_K} characters. Mode: $([ "$GW_PR" = 1 ] && echo PRODUCTION || echo sandbox)."
+  else
+    echo "Skipped: nothing changed."
+  fi
+fi
+
 cat > /etc/systemd/system/gatewarden-accounts.service <<UNIT
 [Unit]
 Description=Gatewarden account server
@@ -54,6 +73,7 @@ User=gatewarden
 Environment=GW_DATA_DIR=$DATA
 Environment=GW_PORT=8787
 EnvironmentFile=-/etc/gatewarden/mail.env
+EnvironmentFile=-/etc/gatewarden/pay.env
 ExecStart=$(command -v node) $APP/server.js
 Restart=always
 RestartSec=3
@@ -85,6 +105,7 @@ fi
 for i in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8787/api/health >/dev/null 2>&1 && break; node -e 'setTimeout(()=>{},1000)'; done
 if ! curl -fsS http://127.0.0.1:8787/api/health >/dev/null; then echo "FAILED: see  journalctl -u gatewarden-accounts -n 30"; exit 1; fi
 echo "OK: account server is running. Player data: $DATA/users.json (back this file up)."
+if curl -fsS http://127.0.0.1:8787/api/health | grep -q '"pay":true'; then echo "Payments: ON"; else echo "Payments: off (turn on with:  bash website/server/install.sh --pay)"; fi
 if grep -q '^GW_SMTP_PASS=.\+' "$MAILENV" 2>/dev/null; then
   GW_U="$(grep '^GW_SMTP_USER=' "$MAILENV" | cut -d= -f2- | tr -d "'")"
   echo "Sending a test email to $GW_U ..."

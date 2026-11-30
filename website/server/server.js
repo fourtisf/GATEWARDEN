@@ -17,6 +17,11 @@
      POST /api/otp      {email, password, mode}  -> {ok}    mode "register" or "reset"; sends the code
      POST /api/verify   {email, code}    -> {token, user, isNew}   creates the account / sets the new password
      POST /api/login    {email, password} -> {token, user}
+     GET  /api/shop                      -> {pay, sale, products}     prices in Rupiah, sale applied
+     POST /api/buy      {product}        -> {order, url}              opens a Midtrans payment page
+     POST /api/pay/midtrans              (Midtrans calls this; checked by signature)
+     GET  /api/grants                    -> {grants}                  paid items the game has not collected yet
+     POST /api/claim    {ids}            -> {claimed}
      POST /api/logout                    (Authorization: Bearer <token>)
      GET  /api/me                        -> {user}
      POST /api/name     {name}           -> {user}
@@ -38,6 +43,50 @@ const SMTP = {
   name: (process.env.GW_MAIL_NAME || 'Gatewarden').replace(/[^\w .-]/g, '')
 };
 const MAIL_ON = !!(SMTP.user && SMTP.pass);
+/* ---------- shop: products, sale, payment (Midtrans Snap) ----------
+   Prices are in Rupiah and live here, not in the game, so a player cannot change what they pay.
+   GW_MIDTRANS_SERVER_KEY turns payments on (GW_MIDTRANS_PROD=1 for the live key, otherwise the sandbox).
+   GW_SALE_PCT / GW_SALE_UNTIL (a date such as 2026-12-31) run a real sale: the lower price is charged until that
+   date and the normal price comes back by itself afterwards.
+   In the Midtrans dashboard set the payment notification URL to  <site>/api/pay/midtrans */
+const PAY = {
+  key: (process.env.GW_MIDTRANS_SERVER_KEY || '').trim(), prod: process.env.GW_MIDTRANS_PROD === '1',
+  url: (process.env.GW_MIDTRANS_URL || '').replace(/\/+$/, ''), site: (process.env.GW_SITE_URL || 'https://gatewarden.fun').replace(/\/+$/, '')
+};
+const PAY_ON = !!PAY.key;
+const SALE = { pct: Math.max(0, Math.min(90, Math.round(+process.env.GW_SALE_PCT || 0))), until: Date.parse((process.env.GW_SALE_UNTIL || '') + 'T23:59:59+07:00') || 0 };
+const ALL = ['captain', 'ranger', 'shade', 'arcanist', 'warden'];
+const PRODUCTS = [
+  { id: 'd100', name: 'Diamond Pouch', gems: 100, idr: 19000, tier: 0, heroes: [] },
+  { id: 's', name: 'Starter Bundle', gems: 300, idr: 49000, tier: 0, heroes: ['captain', 'ranger'] },
+  { id: 'm', name: 'Hero Bundle', gems: 800, idr: 99000, tier: 0, heroes: ALL, tag: 'POPULAR' },
+  { id: 'l', name: 'Legend Bundle', gems: 2000, idr: 199000, tier: 2, heroes: ALL, tag: 'BEST VALUE' }
+];
+const saleOn = () => SALE.pct > 0 && Date.now() < SALE.until;
+const priceOf = p => saleOn() ? Math.max(1000, Math.round(p.idr * (100 - SALE.pct) / 100000) * 1000) : p.idr;
+async function snapCreate(order, u, p) {
+  const base = PAY.url || (PAY.prod ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com');
+  const r = await fetch(base + '/snap/v1/transactions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Basic ' + Buffer.from(PAY.key + ':').toString('base64') },
+    body: JSON.stringify({
+      transaction_details: { order_id: order.id, gross_amount: order.amount },
+      item_details: [{ id: p.id, price: order.amount, quantity: 1, name: ('Gatewarden ' + p.name).slice(0, 50) }],
+      customer_details: { email: u.email, first_name: u.name },
+      callbacks: { finish: PAY.site + '/play?paid=' + order.id }
+    })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.redirect_url) throw new Error('payment provider said: ' + JSON.stringify(j).slice(0, 200));
+  return j.redirect_url;
+}
+function grantOrder(o) {                      // runs once per order, however often the provider repeats its notice
+  if (o.status === 'paid') return;
+  const u = DB.users[o.user], p = PRODUCTS.find(x => x.id === o.product);
+  o.status = 'paid'; o.paidAt = Date.now();
+  if (u && p) { u.grants = u.grants || []; u.grants.push({ id: o.id, product: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, claimed: false }); }
+}
+
 const DOMAINS = (process.env.GW_EMAIL_DOMAINS || 'gmail.com,googlemail.com').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
 
 /* ---------- mail: a minimal SMTP client over TLS (AUTH LOGIN) ---------- */
@@ -95,7 +144,7 @@ if (process.argv[2] === '--test-mail') {
 
 /* ---------- storage ---------- */
 fs.mkdirSync(DIR, { recursive: true });
-let DB = { users: {}, ids: {}, tokens: {} };
+let DB = { users: {}, ids: {}, tokens: {}, orders: {} };
 try { DB = Object.assign(DB, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) { /* first start */ }
 let dirty = false, writing = false;
 function persist() {
@@ -168,7 +217,23 @@ const server = http.createServer(async (req, res) => {
   const url = (req.url || '').split('?')[0].replace(/\/+$/, '');
   try {
     if (limited(ip, 'all', 240, 6e4)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-    if (req.method === 'GET' && url === '/api/health') return send(res, 200, { ok: true, mail: MAIL_ON });
+    if (req.method === 'GET' && url === '/api/health') return send(res, 200, { ok: true, mail: MAIL_ON, pay: PAY_ON });
+    if (req.method === 'GET' && url === '/api/shop') return send(res, 200, {
+      pay: PAY_ON, sale: saleOn() ? { pct: SALE.pct, until: SALE.until } : null,
+      products: PRODUCTS.map(p => ({ id: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, tag: p.tag || '', price: priceOf(p), was: p.idr }))
+    });
+    if (req.method === 'POST' && url === '/api/pay/midtrans') {          // the provider's notice; trusted only through its signature
+      const b = await readBody(req), o = DB.orders[String(b.order_id || '')];
+      const want = crypto.createHash('sha512').update(String(b.order_id) + String(b.status_code) + String(b.gross_amount) + PAY.key).digest('hex');
+      const got = String(b.signature_key || '');
+      if (!PAY_ON || !o || got.length !== want.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want))) return send(res, 403, { error: 'bad signature' });
+      if (Math.round(parseFloat(b.gross_amount)) !== o.amount) return send(res, 400, { error: 'amount mismatch' });
+      const st = String(b.transaction_status);
+      if (st === 'settlement' || (st === 'capture' && String(b.fraud_status || 'accept') === 'accept')) grantOrder(o);
+      else if ((st === 'expire' || st === 'cancel' || st === 'deny') && o.status === 'pending') o.status = st;
+      persist();
+      return send(res, 200, { ok: true });
+    }
 
     if (req.method === 'POST' && url === '/api/otp') {
       if (!MAIL_ON) return send(res, 503, { error: 'Login is not available yet' });
@@ -238,6 +303,24 @@ const server = http.createServer(async (req, res) => {
       if (name.length < 2) return send(res, 400, { error: 'Name: 2-16 characters' });
       u.name = name; persist();
       return send(res, 200, { user: pub(u) });
+    }
+    if (req.method === 'POST' && url === '/api/buy') {
+      if (!PAY_ON) return send(res, 503, { error: 'Payments are not open yet' });
+      if (limited(u.email, 'buy', 12, 36e5)) return send(res, 429, { error: 'Too many orders. Try again in an hour.' });
+      const want = String((await readBody(req)).product || ''), p = PRODUCTS.find(x => x.id === want);
+      if (!p) return send(res, 400, { error: 'Unknown product' });
+      const o = { id: 'GW' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'), user: u.email, product: p.id, amount: priceOf(p), status: 'pending', at: Date.now() };
+      let link;
+      try { link = await snapCreate(o, u, p); } catch (e) { console.error('buy failed:', e.message); return send(res, 502, { error: 'Could not start the payment. Try again in a moment.' }); }
+      DB.orders[o.id] = o; persist();
+      return send(res, 200, { order: o.id, url: link, amount: o.amount });
+    }
+    if (req.method === 'GET' && url === '/api/grants') return send(res, 200, { grants: (u.grants || []).filter(g => !g.claimed) });
+    if (req.method === 'POST' && url === '/api/claim') {
+      const ids = (await readBody(req)).ids; let n = 0;
+      if (Array.isArray(ids)) for (const g of (u.grants || [])) if (!g.claimed && ids.includes(g.id)) { g.claimed = true; g.claimedAt = Date.now(); n++; }
+      persist();
+      return send(res, 200, { claimed: n });
     }
     if (req.method === 'GET' && url === '/api/save') return send(res, 200, { save: u.save, savedAt: u.savedAt });
     if (req.method === 'PUT' && url === '/api/save') {
