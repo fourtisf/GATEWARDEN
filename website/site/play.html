@@ -892,9 +892,9 @@ const LANGS={en:'English',id:'Bahasa Indonesia',es:'Español',zh:'简体中文'}
 let LD=null,LMISS=/[?&]langrec\b/.test(location.search)?new Set():null;if(LMISS){LD={};window.__LMISS=LMISS;}
 const LC=new Map(),LNUM=/\d+(?:[.,]\d+)?/g;
 let LDU=null;function L0(t){let r=LD[t];if(r!=null)return r;if(LDU&&t===t.toUpperCase()){r=LDU[t];if(r!=null)return r;}return null;}
-function L1(t){let r=L0(t);if(r!=null)return r;const nums=t.match(LNUM);if(nums){const tpl=L0(t.replace(LNUM,'#'));if(tpl!=null){let i=0;return tpl.replace(/#/g,()=>nums[i++]||'');}}
+let LPAT=null;function L1(t){let r=L0(t);if(r!=null)return r;if(LPAT)for(const [re,tp] of LPAT){const m=t.match(re);if(m)return tp.replace(/\$(\d)/g,(_,i)=>{const g=m[+i]||'';const x=L1(g);return x==null?g:x;});}const nums=t.match(LNUM);if(nums){const tpl=L0(t.replace(LNUM,'#'));if(tpl!=null){let i=0;return tpl.replace(/#/g,()=>nums[i++]||'');}}
   const m=t.match(/^([^A-Za-z0-9#+(\-]+)(.*?)([\s▶▸!★☆]*)$/)||t.match(/^()(.*?)([\s▶▸!★☆]+)$/);if(m&&m[2]&&m[2]!==t){const x=L1(m[2]);if(x!=null)return m[1]+x+m[3];}return null;}
-function LIDX(){LDU={};if(LD)for(const k in LD){const u=k.toUpperCase();if(u!==k&&LD[u]==null)LDU[u]=String(LD[k]).toUpperCase();}}
+function LIDX(){LPAT=null;if(LD&&LD['~']){LPAT=[];for(const q of LD['~']){try{LPAT.push([new RegExp('^'+q[0]+'$'),q[1]]);}catch(e){}}}LDU={};if(LD)for(const k in LD){if(k==='~')continue;const u=k.toUpperCase();if(u!==k&&LD[u]==null)LDU[u]=String(LD[k]).toUpperCase();}}
 function L(s){if(!LD||typeof s!=='string')return s;let c=LC.get(s);if(c!==undefined)return c;let out=s;
   if(s.indexOf('\n')>=0&&s.trim().indexOf('\n')>=0)out=s.split('\n').map(L).join('\n');
   else{const t=s.trim();if(t&&/[A-Za-z]{2}/.test(t)){let r=L1(t);
@@ -3550,11 +3550,11 @@ function gameOver(){
   if(S.phase==='over')return;
   S.phase='over';S.modal=null;AU.lose();shake(26);F.endFx={k:'lose',t:0};F.hitStop=0.25;burst(CORE.x,CORE.y-60,'#ff5fa2',90,540);burst(CORE.x,CORE.y-60,'#ffffff',50,380);for(let i=0;i<3;i++)ring(CORE.x,CORE.y-30,'#ff5fa2',160+i*120,.6+i*0.15);
   const sh=finishRun(false);syncMusic();
-  setTimeout(()=>{overlay(`<div class="modal endLose"><div class="endIcon">💔</div><h1 style="color:#ff9cc2">THE GATE HAS FALLEN</h1><p>${HEROES[S.hero].name} held ${MAPS[S.map].name} until wave ${S.wave}.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn primary" data-act="again">TRY AGAIN</button><button class="btn mbtn ghost" data-act="sanctum">SANCTUM</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);},TEST.fast||TEST.turbo?20:3000);
+  setTimeout(()=>{overlay(`<div class="modal endLose"><div class="endIcon">💔</div><h1 style="color:#ff9cc2">THE GATE HAS FALLEN</h1><p>${HEROES[S.hero].name} held ${MAPS[S.map].name} until wave ${S.wave}.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn primary" data-act="again">TRY AGAIN</button><button class="btn mbtn ghost" data-act="sanctum">SANCTUM</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);},TEST.fast||TEST.turbo?20:3000);
 }
-function showVictory(){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">THE GATE STANDS</h1><p>All 20 waves cleared on ${MAPS[S.map].name}. The Demon Lord is slain.</p>${statsHTML()}${endHTML(S.shardsEarned||0)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">ENDLESS MODE</button><button class="btn mbtn primary" data-act="again">NEW RUN</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
+function showVictory(){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">THE GATE STANDS</h1><p>All 20 waves cleared on ${MAPS[S.map].name}. The Demon Lord is slain.</p>${statsHTML()}${endHTML(S.shardsEarned||0)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">ENDLESS MODE</button><button class="btn mbtn primary" data-act="again">NEW RUN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
 function wishBtn(cls){return `<button class="btn mbtn ${cls||'pink'}" data-act="wishlist">${STEAM_URL?'★ WISHLIST ON STEAM':'COMING SOON TO STEAM'}</button>`;}
-function showDemoEnd(sh){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">DEMO COMPLETE!</h1><p>You held the Gate for ${S.wave} waves. The full game goes on to <b>20 waves, the Demon Lord himself, Ascension 1–10</b> and endless mode.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns">${wishBtn('pink')}<button class="btn mbtn primary" data-act="again">PLAY AGAIN</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
+function showDemoEnd(sh){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">DEMO COMPLETE!</h1><p>You held the Gate for ${S.wave} waves. The full game goes on to <b>20 waves, the Demon Lord himself, Ascension 1–10</b> and endless mode.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns">${wishBtn('pink')}<button class="btn mbtn primary" data-act="again">PLAY AGAIN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
 function shardHTML(sh){return `<div class="shardLine">${ICON_SHARD} +${sh} SOUL SHARDS · total ${P.shards}</div><p style="font-size:13px;margin-top:8px">Spend Soul Shards in the Sanctum on permanent upgrades and new heroes.</p>`;}
 function statsHTML(){const s=S.stats;return `<div class="statsRow">${[['WAVE',S.wave],['LEVEL',S.level],['KILLS',s.kills],['BEST COMBO',s.maxCombo],['ELITES',s.elites],['BOSSES',s.bosses]].map(([k,v])=>`<div class="sbox"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('')}</div><p style="margin-top:12px;font-size:13px">Best on ${MAPS[S.map].name}: wave ${P.best[S.map]||0}</p>`;}
 function newRun(hero,map,opt){
@@ -3594,6 +3594,11 @@ function setupTitleScene(){
 
 /* ================= menus ================= */
 let MENU='main', HSEL=null, MSEL=null, RESETARM=false;
+const HOME_URL='./';
+function shareRun(){const url='https://gatewarden.fun',txt=L(`I held the Gate until wave ${S.wave} in Gatewarden. Can you beat that?`);const done=()=>toast('Copied — paste it anywhere','good');
+  try{if(navigator.share&&TOUCH){navigator.share({title:'Gatewarden',text:txt,url}).catch(()=>{});return;}}catch(e){}
+  const full=txt+' '+url;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(full).then(done,()=>{});return;}}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=full;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}catch(e){}}
 const GW_LOGO='assets/logo.webp';
 function showTitle(){
   MENU='main';RESETARM=false;
@@ -3616,7 +3621,7 @@ function showTitle(){
     ${loginInfo().ready?`<button class="btn mbtn ghost loginBtn" data-act="login">🎁 DAILY BONUS +${loginInfo().reward}</button>`:''}
     <button class="btn mbtn ghost" data-act="settings">SETTINGS</button>
     <button class="btn mbtn ghost" data-act="music">♪ MUSIC ${P.settings.musicOn===false?'OFF':'ON'}</button>
-    ${NATIVE?'<button class="btn mbtn ghost" data-act="quit">QUIT</button>':''}
+    ${NATIVE?'<button class="btn mbtn ghost" data-act="quit">QUIT</button>':''}${HOME_URL?'<button class="btn mbtn ghost" data-act="home">⌂ HOME</button>':''}
    </div>
    ${DEMO?`<button class="btn mbtn pink tmWish" data-act="wishlist">${STEAM_URL?'★ WISHLIST ON STEAM':'COMING SOON TO STEAM'}</button>`:''}
   </div>
@@ -3853,6 +3858,8 @@ function doAct(a,arg){
   else if(a==='beast')showBeast();
   else if(a==='login'){claimLogin();if(MENU==='missions')showMissions();else showTitle();}
   else if(a==='title'){S.paused=false;toTitle();}
+  else if(a==='share')shareRun();
+  else if(a==='home'){if(HOME_URL)location.href=HOME_URL;}
   else if(a==='resume')resume();
   else if(a==='pauseMenu'){if(S.paused)overlay(pauseHTML());else togglePause();}
   else if(a==='card')pickCard(+arg);
@@ -4026,7 +4033,7 @@ function boot(){ensureQuests();fit();initTouch();if(!P.gift){P.gift=1;P.shards+=
 const fontsReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 fontsReady.then(()=>{boot();try{if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)overlay(`<div class="modal" style="width:640px"><h2>TOUCH CONTROLS</h2><p>Hold your device sideways. Drag on the <b>left side</b> of the screen to move — your hero attacks the nearest enemy automatically. Tap the <b>skill buttons</b> at the bottom to dash and cast.<br><br>Gatewarden is designed for PC, so menus are small on phones.</p><div class="mbtns"><button class="btn mbtn primary" data-act="back">PLAY</button></div></div>`);}catch(e){}});
 initLang();
-window.__G={setLang,LANGS,LDUMP(){const out=new Set(),seen=new Set(),walk=(o,d)=>{if(o==null||d>5)return;if(typeof o==='string'){if(o.length<160&&/[A-Za-z]{2}/.test(o)&&!/^[#.]|^[a-z_]+$|\(|rgba|^M[0-9 -]/.test(o))out.add(o);return;}if(typeof o==='function'){for(const l of [0,1]){try{const r=o(l,'Captain');if(typeof r==='string')out.add(r);}catch(e){}}return;}if(typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k in o){if(['col','tint','base','pats','kit','icon','id','cls','proj','tgt','role2','summon','mus','bias','extra','gate','hero','mon','spr'].includes(k))continue;walk(o[k],d+1);}};for(const t of [BARK,UBARK,BIND_NAME,CARDS,RELICS,SKILLS,UNIT,UINFO,HEROES,ACH,GATE_POW,EVENTS,DAILY_MODS,MAPS,PERM,TOWERS,EVOS,SHRINES,THEMES,TUT,QUEST_T,TRAIN,ASC,BOSS_LINE,KEEPER,GUARD_NAME,UNLOCKS,RAR,BOSS_MOVE,LAND_BOSS])walk(t,0);for(const k in ED)out.add(ED[k].name);return [...out];},drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,pickGatePower,openGatePower,swapHero,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
+window.__G={setLang,LANGS,gameOver,showVictory,LDUMP(){const out=new Set(),seen=new Set(),walk=(o,d)=>{if(o==null||d>5)return;if(typeof o==='string'){if(o.length<160&&/[A-Za-z]{2}/.test(o)&&!/^[#.]|^[a-z_]+$|\(|rgba|^M[0-9 -]/.test(o))out.add(o);return;}if(typeof o==='function'){for(const l of [0,1]){try{const r=o(l,'Captain');if(typeof r==='string')out.add(r);}catch(e){}}return;}if(typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k in o){if(['col','tint','base','pats','kit','icon','id','cls','proj','tgt','role2','summon','mus','bias','extra','gate','hero','mon','spr'].includes(k))continue;walk(o[k],d+1);}};for(const t of [BARK,UBARK,BIND_NAME,CARDS,RELICS,SKILLS,UNIT,UINFO,HEROES,ACH,GATE_POW,EVENTS,DAILY_MODS,MAPS,PERM,TOWERS,EVOS,SHRINES,THEMES,TUT,QUEST_T,TRAIN,ASC,BOSS_LINE,KEEPER,GUARD_NAME,UNLOCKS,RAR,BOSS_MOVE,LAND_BOSS])walk(t,0);for(const k in ED)out.add(ED[k].name);return [...out];},drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,pickGatePower,openGatePower,swapHero,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
 })();
 </script>
 </body>

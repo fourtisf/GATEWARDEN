@@ -309,6 +309,10 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
 .nav nav+#lang{margin-left:0}
 @media (max-width:1040px){#lang{margin-left:auto}.nav .btn{margin-left:0}.nav .wrap{gap:10px}}
 
+.comm{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:26px}
+.comm[hidden],.comm a[hidden]{display:none}
+.comm span{color:var(--mute);font-size:16px;font-weight:600;margin-right:4px}
+
 .rv{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}
@@ -642,6 +646,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
       <a class="btn play big" href="play">▶ Play the free demo</a>
       <a class="btn wish big" data-steam href="#wishlist">Coming soon to Steam</a>
     </div>
+    <div class="comm" id="comm" hidden><span>Stay in the loop</span><a class="btn wish sm" id="cDiscord" target="_blank" rel="noopener" hidden>Join our Discord</a><a class="btn wish sm" id="cNotify" target="_blank" rel="noopener" hidden>Get launch news by email</a></div>
   </div>
 </section>
 </main>
@@ -683,6 +688,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
     $('[data-steam-pill]').textContent='Wishlist now on Steam · Free demo out now';
     $('[data-steam-text]').textContent='The free demo has all five heroes and the first ten waves. Wishlist the full game on Steam to hear the moment it launches.';
   }
+  (function(){var d=$('#cDiscord'),n=$('#cNotify'),ok=function(u){return typeof u==='string'&&/^https:\/\//.test(u);};if(ok(C.discordUrl)){d.href=C.discordUrl;d.hidden=false;}if(ok(C.notifyUrl)){n.href=C.notifyUrl;n.hidden=false;}if(!d.hidden||!n.hidden)$('#comm').hidden=false;})();
   if(C.demo===false){$$('a.play').forEach(function(a){a.textContent='▶ Play now';});}
 
   /* heroes */
