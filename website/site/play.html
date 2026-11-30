@@ -486,7 +486,7 @@ html.portrait body::after{content:"↻  Turn your phone sideways to play";positi
 .touch .menuBtns.tm{margin-top:12px;gap:8px}
 .touch #shopBtn kbd,.touch #swapBtn kbd,.touch #shopBtn .kb,.touch #swapBtn .kb{display:none}
 .gwLogo{display:block;height:214px;width:auto;margin:-8px auto 0;filter:drop-shadow(0 12px 26px rgba(0,0,0,.5))}
-.touch .gwLogo{height:150px;margin:-6px auto -4px}
+.touch .gwLogo{height:118px;margin:-6px auto -4px}
 .touch .modal.menu .tagline{display:none}
 /* phone: compact shop that fits without much scrolling, bigger tap targets */
 .touch .shopHead{margin-bottom:8px;padding-bottom:8px}
@@ -516,6 +516,20 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .keyRow b{padding:4px 12px;border-radius:8px;background:rgba(62,242,208,.14);border:1px solid rgba(62,242,208,.4);color:#b8fff0;font-weight:800;min-width:46px;text-align:center;white-space:nowrap}
 .keyRow:hover{border-color:var(--teal)}
 .keyRow.wait{border-color:var(--pink);background:rgba(255,95,162,.14)}.keyRow.wait b{background:var(--pink);border-color:transparent;color:#fff}
+.gemBtn{height:42px!important;font-size:12.5px!important;border-color:rgba(155,232,255,.5)!important;color:#d6f6ff!important}
+.gemLine{background:rgba(155,232,255,.12)!important;border-color:rgba(155,232,255,.45)!important;color:#d6f6ff!important}
+.gemGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:6px}
+.gemCard{border-radius:14px;padding:10px 8px;background:rgba(255,255,255,.05);border:1.5px solid color-mix(in srgb,var(--hc) 55%,transparent);text-align:center}
+.gemCard img{width:76px;height:76px;display:block;margin:0 auto 2px}
+.gemCard b{display:block;font:800 16px 'Outfit',sans-serif;color:#fff}
+.gemCard.own{background:rgba(62,242,208,.08)}
+.gemOwn{display:block;margin-top:10px;padding:9px 0;font:800 13px 'Outfit',sans-serif;color:var(--teal)}
+.gemPacks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.gemPack{pointer-events:auto;cursor:pointer;position:relative;padding:16px 10px 12px;border-radius:14px;border:1.5px solid rgba(155,232,255,.45);background:linear-gradient(180deg,rgba(60,110,170,.35),rgba(20,30,82,.6));color:#fff;font-family:'Outfit',sans-serif}
+.gemPack:hover{border-color:var(--teal)}
+.gemPack i{position:absolute;left:50%;top:-10px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;padding:2px 10px;border-radius:999px;background:var(--pink);color:#fff;white-space:nowrap}
+.gemPack .gp1{display:block;font-size:24px;font-weight:800}.gemPack .gp2{display:block;margin-top:2px;font-size:15px;font-weight:600;color:#b9bfe8}
+.touch .gemGrid{grid-template-columns:repeat(3,1fr)}
 </style>
 </head>
 <body>
@@ -845,7 +859,28 @@ const SKILLS={
 const POOL=['chainstorm','totem','golem','poison','tornado','goldrush','timewarp','meteor','frost'];
 const MASTERY_XP=[0,250,700,1400,2400,3800,5600,8000,11000,15000];
 const MASTERY_REW=['','+5% damage','Crimson skin','+10% max HP','+1 card reroll each wave','Shadow skin','+5% damage','Start every run with a relic','+10% max HP','Golden skin'];
-const SKINS={default:{name:'Classic',f:'',lv:1,col:'#8f98c9'},crimson:{name:'Crimson',f:'hue-rotate(140deg) saturate(1.25)',lv:3,col:'#ff5f7a'},shadow:{name:'Shadow',f:'saturate(.3) brightness(.78) contrast(1.25)',lv:6,col:'#4a4f6e'},golden:{name:'Golden',f:'sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.08)',lv:10,col:'#ffd166'}};
+const SKINS={default:{name:'Classic',f:'',lv:1,col:'#8f98c9'},crimson:{name:'Crimson',f:'hue-rotate(140deg) saturate(1.25)',lv:3,col:'#ff5f7a'},shadow:{name:'Shadow',f:'saturate(.3) brightness(.78) contrast(1.25)',lv:6,col:'#4a4f6e'},golden:{name:'Golden',f:'sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.08)',lv:10,col:'#ffd166'},
+ neon:{name:'Neon',f:'hue-rotate(95deg) saturate(1.9) brightness(1.12)',lv:99,gem:60,col:'#7dff9a'},ember:{name:'Ember',f:'hue-rotate(-150deg) saturate(1.9) brightness(1.1)',lv:99,gem:60,col:'#ff7a59'},
+ glacier:{name:'Glacier',f:'hue-rotate(35deg) saturate(1.3) brightness(1.3)',lv:99,gem:80,col:'#9be8ff'},royal:{name:'Royal',f:'hue-rotate(-95deg) saturate(1.6)',lv:99,gem:80,col:'#b48cff'},
+ phantom:{name:'Phantom',f:'grayscale(1) brightness(1.5) contrast(1.15) opacity(.82)',lv:99,gem:120,col:'#e8ecff'},prism:{name:'Prism',f:'hue-rotate(200deg) saturate(2.2) brightness(1.2) contrast(1.1)',lv:99,gem:150,col:'#ff5fa2'}};
+/* ---- Diamonds: a second currency for cosmetics only (premium skins). Earned by playing; top-up packs are listed in TOPUP
+   but real payment needs a provider (Steam microtransactions or a web payment page), see gemTopup(). ---- */
+const GEM='💎';const TOPUP=[{id:'s',gems:80,price:'US$0.99'},{id:'m',gems:250,price:'US$2.99',tag:'POPULAR'},{id:'l',gems:600,price:'US$5.99',tag:'BEST VALUE'}];
+const skinOk=(k,hero)=>SKINS[k].gem?!!(P.own&&P.own[k]):mLevel(hero)>=SKINS[k].lv;
+function addGems(n,why){if(!n)return;P.gems=(P.gems||0)+n;if(why&&!TEST.turbo)setTimeout(()=>toast(`+${n} ${GEM} ${why}`,'good'),400);}
+function buySkin(k){const sk=SKINS[k];if(!sk||!sk.gem)return;P.own=P.own||{};if(P.own[k])return;if((P.gems||0)<sk.gem){toast('Not enough Diamonds','bad');AU.err();return;}P.gems-=sk.gem;P.own[k]=1;saveP();AU.chest();toast(`${sk.name} skin unlocked for every hero`,'good');showGems();}
+function gemTopup(id){const pk=TOPUP.find(x=>x.id===id);if(!pk)return;
+  if(NATIVE&&NATIVE.buyGems){try{NATIVE.buyGems(id);}catch(e){}return;}
+  const u=typeof CFG!=='undefined'&&CFG&&CFG.topupUrl;if(typeof u==='string'&&/^https:\/\//.test(u)){try{window.open(u,'_blank','noopener');}catch(e){}return;}
+  toast('Top-up opens with the Steam release. Diamonds can be earned by playing.','');AU.click();}
+function showGems(){MENU='gems';P.own=P.own||{};const hk=P.last&&IMG[P.last.hero]?P.last.hero:'captain';
+  overlay(`<div class="modal" style="width:1120px"><h2>DIAMOND SHOP</h2><p>Diamonds buy looks only. They never make you stronger.</p><div class="shardLine gemLine">${GEM} ${P.gems||0} DIAMONDS</div>
+  <div class="secT">PREMIUM SKINS <span>One purchase unlocks the skin for all five heroes</span></div>
+  <div class="gemGrid">${Object.entries(SKINS).filter(([k,v])=>v.gem).map(([k,sk])=>`<div class="gemCard ${P.own[k]?'own':''}" style="--hc:${sk.col}"><img src="${IMG[hk]}" style="filter:${sk.f}"><b>${sk.name}</b>${P.own[k]?'<span class="gemOwn">OWNED ✓</span>':`<button class="shopBuy ${(P.gems||0)>=sk.gem?'':'cant'}" data-act="gembuy" data-arg="${k}">${GEM} ${sk.gem}</button>`}</div>`).join('')}</div>
+  <div class="secT">GET DIAMONDS <span>Rank up +5 · daily bonus +2 · win a run +10</span></div>
+  <div class="gemPacks">${TOPUP.map(pk=>`<button class="gemPack" data-act="gemtop" data-arg="${pk.id}">${pk.tag?`<i>${pk.tag}</i>`:''}<span class="gp1">${GEM} ${pk.gems}</span><span class="gp2">${pk.price}</span></button>`).join('')}</div>
+  <div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
+
 const ASC=['Normal','Enemies +15% HP','Elites appear twice as often','Gate −20% max HP','Enemies move 12% faster','Bosses attack 25% more often','Recruits cost 20% more','Enemies deal +20% damage','Fewer treasure chests','Your regeneration is halved','Enemies +25% HP'];
 const DAILY_MODS={
   glass:{icon:'🗡️',name:'Glass Cannon',d:'+60% hero damage, −40% hero max HP'},
@@ -880,7 +915,7 @@ const HERO_SRC=new Set(['hero','blade','wolf','bolt','wave','meteor','shock','fi
 /* ================= persistent save ================= */
 const SAVE_KEY='gatewarden.save.v1';
 function defaultP(){return {beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
-  settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
+  gems:0,own:{},settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
 function readRaw(){if(NATIVE){try{return NATIVE.loadSave()||null;}catch(e){return null;}}try{return localStorage.getItem(SAVE_KEY);}catch(e){return null;}}
 function loadP(){const d=defaultP();try{const s=JSON.parse(readRaw()||'null');if(s){for(const k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&s[k]&&typeof s[k]==='object')d[k]=Object.assign(d[k],s[k]);else d[k]=s[k];}}}catch(e){}return d;}
 let P=loadP();
@@ -2621,7 +2656,7 @@ function rankBarHTML(extra){const r=rankInfo();return `<div class="rankBar"><div
 function addRankXp(v){const b=rankInfo().l;P.rxp=(P.rxp||0)+v;const a=rankInfo().l;let sh=0;for(let l=b;l<a;l++)sh+=20+5*l;P.shards+=sh;return {up:a>b?a:0,sh};}
 const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function loginInfo(){const t=dayKey(new Date()),y=dayKey(new Date(Date.now()-864e5)),L=P.login;const ready=L.day!==t,streak=ready?(L.day===y?L.streak+1:1):L.streak;return {ready,streak,reward:15+10*Math.min(streak,7)};}
-function claimLogin(){const i=loginInfo();if(!i.ready)return;P.login={day:dayKey(new Date()),streak:i.streak};P.shards+=i.reward;saveP();AU.chest();toast(`Daily bonus: +${i.reward} Soul Shards · day ${i.streak} streak`,'good');}
+function claimLogin(){const i=loginInfo();if(!i.ready)return;P.login={day:dayKey(new Date()),streak:i.streak};P.shards+=i.reward;addGems(2);saveP();AU.chest();toast(`Daily bonus: +${i.reward} Soul Shards · day ${i.streak} streak`,'good');}
 function retainHTML(){let h='';
   const reached=S.wave-(S.won?0:1);
   if(!S.daily&&reached>(S.prevBest||0)&&reached>0){if(!S.recPaid){S.recPaid=10+5*reached;P.shards+=S.recPaid;saveP();}h+=`<div class="shardLine" style="margin-top:8px;background:rgba(255,209,102,.12);border-color:rgba(255,209,102,.5);color:#ffe9b0">🏆 NEW RECORD ON ${MAPS[S.map].name.toUpperCase()}: WAVE ${reached} · +${S.recPaid} SHARDS</div>`;}
@@ -3313,14 +3348,14 @@ function runShards(won){
   return Math.round(v*MAPS[S.map].shard*(1+0.2*S.asc)*(S.daily?1.25:1)*(diffK()?DIFFS[diffK()].sh:1));
 }
 function finishRun(won){
-  if(won&&!S.won){S.won=true;P.stats.wins++;}
+  if(won&&!S.won){S.won=true;P.stats.wins++;addGems(10,'for the victory');}
   const total=runShards(!!S.won), sh=Math.max(0,total-(S.awarded||0));S.awarded=total;
   P.shards+=sh;S.shardsEarned=sh;
   if(!S.counted){S.counted=true;P.stats.runs++;}
   P.stats.kills+=S.stats.kills-(S.killsCounted||0);S.killsCounted=S.stats.kills;
   P.best[S.map]=Math.max(P.best[S.map]||0,S.wave-(won?0:1));
   P.rec.combo=Math.max(P.rec.combo,S.stats.maxCombo);P.rec.kills=Math.max(P.rec.kills,S.stats.kills);P.rec.level=Math.max(P.rec.level,S.level);
-  {const rt=Math.round(S.wave*22+S.stats.kills*0.25+S.stats.bosses*50+(S.won?250:0)),rg=rt-(S.rxpAwarded||0);if(rg>0){S.rxpAwarded=rt;const r=addRankXp(rg);S.rxpGain=(S.rxpGain||0)+rg;if(r.up){S.rankUp=r.up;S.rankSh=(S.rankSh||0)+r.sh;}}}
+  {const rt=Math.round(S.wave*22+S.stats.kills*0.25+S.stats.bosses*50+(S.won?250:0)),rg=rt-(S.rxpAwarded||0);if(rg>0){S.rxpAwarded=rt;const r=addRankXp(rg);S.rxpGain=(S.rxpGain||0)+rg;if(r.up){S.rankUp=r.up;S.rankSh=(S.rankSh||0)+r.sh;addGems(5,'rank up');}}}
   // hero mastery
   const before=mLevel(S.hero), gx=Math.round(S.stats.kills*0.5+S.wave*25+S.stats.bosses*60)-(S.mxpAwarded||0);
   if(gx>0){P.hxp[S.hero]=(P.hxp[S.hero]||0)+gx;S.mxpAwarded=(S.mxpAwarded||0)+gx;}
@@ -3617,6 +3652,7 @@ function showTitle(){
     <button class="btn mbtn ghost" data-act="beast">BESTIARY <span style="opacity:.6">${Object.keys(P.tame||{}).length}/${MONS.length}</span></button>
     <button class="btn mbtn ghost" data-act="how">HOW TO PLAY</button>
    </div>
+   <button class="btn mbtn ghost gemBtn" data-act="gems">${GEM} DIAMOND SHOP <span style="opacity:.7">${P.gems||0}</span></button>
    <div class="tmRow">
     ${loginInfo().ready?`<button class="btn mbtn ghost loginBtn" data-act="login">🎁 DAILY BONUS +${loginInfo().reward}</button>`:''}
     <button class="btn mbtn ghost" data-act="settings">SETTINGS</button>
@@ -3651,7 +3687,7 @@ function showSelect(){
   const info=hfo?`⭐ <b style="color:${H.col}">${H.name}</b> is part of the <b>full game on Steam</b> — 5 heroes, 8 lands, 20 waves, Ascension 1–10 and more.`:own?`<b style="color:${H.col}">${H.name}</b> starts in <b>${MAPS[MSEL].name}</b> <span style="color:var(--muted)">— ${MAPS[MSEL].d}</span><div class="hq" style="color:${H.col}">“${H.quote}”</div>`:`🔒 <b style="color:${H.col}">${H.name}</b> is locked — costs <b style="color:#e1d4ff">${H.cost} Soul Shards</b>, you have <b style="color:#e1d4ff">${P.shards}</b>. ${can?'Click UNLOCK to get this hero.':'Every run you play earns Soul Shards — even if you lose.'}`;
   const startBtn=hfo?`<button class="btn mbtn pink" data-act="wishlist">${STEAM_URL?'★ WISHLIST ON STEAM':'COMING SOON TO STEAM'}</button>`:own?`<button class="btn mbtn primary" data-act="start">START RUN ▶</button>`:can?`<button class="btn mbtn pink" data-act="unlockHero" data-arg="${HSEL}">UNLOCK ${H.name.toUpperCase()} · ${ICON_SHARD} ${H.cost}</button>`:`<button class="btn mbtn primary" disabled>🔒 NEED ${H.cost} SHARDS</button>`;
   const ml=mLevel(HSEL),hx=P.hxp[HSEL]||0,cur=MASTERY_XP[ml-1]||0,nx=MASTERY_XP[ml]||cur,pc=ml>=10?100:Math.round((hx-cur)/Math.max(1,nx-cur)*100);
-  const skins=Object.entries(SKINS).map(([k,sk])=>{const okS=ml>=sk.lv,sel=(P.skin[HSEL]||'default')===k;return `<div class="skinBtn ${sel?'sel':''} ${okS?'':'lock'}" style="background:${sk.col}" data-act="skin" data-arg="${k}" data-tip="${esc(sk.name+(okS?'':' — unlocks at Mastery '+sk.lv))}"></div>`;}).join('');
+  const skins=Object.entries(SKINS).map(([k,sk])=>{const okS=skinOk(k,HSEL),sel=(P.skin[HSEL]||'default')===k;return `<div class="skinBtn ${sel?'sel':''} ${okS?'':'lock'}" style="background:${sk.col}" data-act="skin" data-arg="${k}" data-tip="${esc(sk.name+(okS?'':sk.gem?' — Diamond Shop':' — unlocks at Mastery '+sk.lv))}"></div>`;}).join('');
   const mast=own?`<div class="mastery"><div class="mb2"><div class="ml" style="color:${H.col}">MASTERY ${ml}${ml<10?` · ${hx}/${nx} XP`:' · MAX'}</div><div class="qbar"><i style="width:${pc}%"></i></div><div class="mt">${ml<10?`Next: ${MASTERY_REW[ml]}`:'All mastery rewards unlocked'}</div></div><div class="skins">${skins}</div></div>`:'';
   const amax=P.asc[MSEL]||0, asel=Math.min(P.ascSel[MSEL]||0,amax);
   const dk=DIFFS[P.settings.diff]?P.settings.diff:'normal',DD=DIFFS[dk],di=DIFF_KEYS.indexOf(dk),diffCtl=`<button class="ascBtn" data-act="diffDown" ${di<=0?'disabled':''}>◀</button><div class="an" style="color:${DD.col};min-width:74px;text-align:center">${DD.name}</div><button class="ascBtn" data-act="diffUp" ${di>=2?'disabled':''}>▶</button>`;
@@ -3884,7 +3920,10 @@ function doAct(a,arg){
   else if(a==='diffUp'||a==='diffDown'){const i=DIFF_KEYS.indexOf(DIFFS[P.settings.diff]?P.settings.diff:'normal');P.settings.diff=DIFF_KEYS[clamp(i+(a==='diffUp'?1:-1),0,2)];saveP();AU.click();showSelect();}
   else if(a==='ascUp'){P.ascSel[MSEL]=Math.min((P.ascSel[MSEL]||0)+1,P.asc[MSEL]||0);saveP();showSelect();}
   else if(a==='ascDown'){P.ascSel[MSEL]=Math.max((P.ascSel[MSEL]||0)-1,0);saveP();showSelect();}
-  else if(a==='skin'){if(mLevel(HSEL)>=SKINS[arg].lv){P.skin[HSEL]=arg;saveP();showSelect();}else{toast(`${SKINS[arg].name} skin unlocks at Mastery ${SKINS[arg].lv}`,'bad');AU.err();}}
+  else if(a==='skin'){if(skinOk(arg,HSEL)){P.skin[HSEL]=arg;saveP();showSelect();}else if(SKINS[arg].gem){toast(`${SKINS[arg].name} skin is in the Diamond Shop`,'bad');AU.err();}else{toast(`${SKINS[arg].name} skin unlocks at Mastery ${SKINS[arg].lv}`,'bad');AU.err();}}
+  else if(a==='gems')showGems();
+  else if(a==='gembuy')buySkin(arg);
+  else if(a==='gemtop')gemTopup(arg);
 }
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.set;if(!k)return;P.settings[k]=e.target.value/100;applySettings();saveP();});
 $('#speedBtn').addEventListener('click',()=>cycleSpeed());
