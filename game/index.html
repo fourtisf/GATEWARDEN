@@ -631,6 +631,7 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .bund{padding:22px 14px 16px!important}.bGems{font-size:32px!important}.bSk span{font-size:11.5px!important}
 .touch .bundRow{grid-template-columns:repeat(4,minmax(0,1fr))}.touch .bWorth,.touch .bMore,.touch .bNote{display:none}
 .bSk{padding:3px 9px!important}.bSk img{width:32px!important;height:32px!important}.bSkins{gap:5px!important}.bWorth{margin-top:8px!important;padding:5px 10px!important}.bBuy{height:46px!important;margin-top:8px!important;font-size:16px!important}.saleBar{margin-top:8px!important;padding:6px 18px!important}.modal .saleBar+.achHint{margin:8px 0 14px}
+.bIdr{margin-top:5px;font:600 12px 'Outfit',sans-serif;color:#9aa2d4}.bBuy{font-size:19px!important}
 </style>
 </head>
 <body>
@@ -962,7 +963,7 @@ const SKINS={default:{name:'Classic',f:'',lv:1,col:'#8f98c9'},crimson:{name:'Cri
 /* ---- Diamonds: a second currency for cosmetics only (premium skins). Earned by playing; top-up packs are listed in TOPUP
    but real payment needs a provider (Steam microtransactions or a web payment page), see gemTopup(). ---- */
 const GEM='💎';/* Money packs are bundles: Diamonds plus skins (owner request). tier = which of a hero's three skins (0 cheapest), heroes = whose. */
-const TOPUP=[{id:'d100',name:'Diamond Pouch',gems:100,idr:19000,tier:0,heroes:[]},{id:'s',name:'Starter Bundle',gems:300,idr:49000,tier:0,heroes:['captain','ranger']},{id:'m',name:'Hero Bundle',gems:800,idr:99000,tag:'POPULAR',tier:0,heroes:['captain','ranger','shade','arcanist','warden']},{id:'l',name:'Legend Bundle',gems:2000,idr:199000,tag:'BEST VALUE',tier:2,heroes:['captain','ranger','shade','arcanist','warden']}];
+const TOPUP=[{id:'d100',name:'Diamond Pouch',gems:100,usd:1.99,tier:0,heroes:[]},{id:'s',name:'Starter Bundle',gems:300,usd:4.99,tier:0,heroes:['captain','ranger']},{id:'m',name:'Hero Bundle',gems:800,usd:9.99,tag:'POPULAR',tier:0,heroes:['captain','ranger','shade','arcanist','warden']},{id:'l',name:'Legend Bundle',gems:2000,usd:19.99,tag:'BEST VALUE',tier:2,heroes:['captain','ranger','shade','arcanist','warden']}];
 /* Premium skins are per hero: three each, bought with Diamonds, and they give stats while worn (owner's decision). */
 const HSKIN={captain:[['ember','Flame Captain'],['glacier','Frost Commander'],['prism','Gate Champion']],ranger:[['neon','Forest Stalker'],['ember','Sunfire Hunter'],['phantom','Ghost Archer']],shade:[['royal','Night Prince'],['phantom','White Death'],['prism','Blood Moon']],arcanist:[['glacier','Ice Sage'],['neon','Venom Sage'],['prism','Star Oracle']],warden:[['ember','Forge Guardian'],['royal','Royal Bulwark'],['phantom','Iron Ghost']]};
 const HSK_TIER=[{gem:60,dmg:0.05,hp:0},{gem:110,dmg:0.08,hp:0.05},{gem:170,dmg:0.12,hp:0.10}];
@@ -978,9 +979,9 @@ function buySkin(arg){const [hero,k]=String(arg).split(':'),t=hskin(hero,k);if(!
 /* Real purchases (website): the account server holds the prices (Rupiah) and any sale, opens a Midtrans payment page, and
    after Midtrans confirms it lists a "grant" that the game collects (accGrants). The list in TOPUP is only what is shown
    before the server answers. Nothing here can give Diamonds without a paid order. */
-let SHOPD=null,PAYWAIT=0;const rp=n=>'Rp '+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+let SHOPD=null,PAYWAIT=0;const rp=n=>'Rp '+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'),usd=n=>'$'+(+n).toFixed(2);
 function shopLoad(){if(!ACC_API||SHOPD||shopLoad.busy)return;shopLoad.busy=1;fetch(ACC_API+'/shop').then(r=>r.ok?r.json():null).then(j=>{shopLoad.busy=0;if(j&&j.products){SHOPD=j;if(MENU==='gems')showGems();}}).catch(()=>{shopLoad.busy=0;});}
-function shopItems(){return (SHOPD?SHOPD.products:TOPUP.map(p=>Object.assign({price:p.idr,was:p.idr},p)));}
+function shopItems(){return (SHOPD?SHOPD.products:TOPUP.map(p=>Object.assign({price:p.usd,was:p.usd,idr:0},p)));}
 async function gemTopup(id){const pk=shopItems().find(x=>x.id===id);if(!pk||gemTopup.busy)return;
   if(NATIVE&&NATIVE.buyGems){try{NATIVE.buyGems(id);}catch(e){}return;}
   if(!ACC_API||!SHOPD||!SHOPD.pay){toast('Payments are not open yet. Diamonds can be earned by playing.','');AU.click();return;}
@@ -1009,7 +1010,7 @@ function showGems(){MENU='gems';P.own=P.own||{};
   const packs=`${sale?`<div class="saleBar"><b>SALE −${sale.pct}%</b><span>on every pack, until ${new Date(sale.until).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'})}</span></div>`:''}<p class="achHint">Pay with QRIS, e-wallet, bank transfer or card. Your purchase is saved to your account.</p>
   <div class="bundRow">${IT.map(pk=>{const m=Math.round((pk.gems/pk.price/base-1)*100),off=pk.was>pk.price?(sale?sale.pct:Math.round((1-pk.price/pk.was)*100)):0,worth=pk.gems+pk.heroes.length*HSK_TIER[pk.tier||0].gem;return `<div class="bund ${pk.tag?'hot':''}">${pk.tag?`<i class="bTag">${pk.tag}</i>`:''}${off?`<i class="bOff">−${off}%</i>`:''}<div class="bName">${pk.name}</div><div class="bGems">${GEM} ${pk.gems}</div><div class="bPlus">${pk.heroes.length?`+ ${pk.heroes.length} SKINS`:'DIAMONDS ONLY'}</div>${m>0?`<div class="bMore">+${m}% MORE DIAMONDS</div>`:'<div class="bMore base">GOOD FOR A FIRST TRY</div>'}
     <div class="bSkins">${pk.heroes.map(h=>{const k=HSKIN[h][pk.tier][0],t=hskin(h,k);return `<div class="bSk" style="--hc:${HEROES[h].col}"><img src="${IMG[h]}" style="filter:${SKINS[k].f}" alt=""><div><b>${t.name}</b><span>${hskText(t)}</span></div></div>`;}).join('')}${pk.heroes.length?'':'<div class="bNote">Spend them on any skin, a hero, a revive or double shards.</div>'}</div>
-    ${pk.heroes.length?`<div class="bWorth">TOTAL VALUE <b>${GEM} ${worth}</b></div>`:''}<button class="btn mbtn pink bBuy" data-act="gemtop" data-arg="${pk.id}">${off?`<s>${rp(pk.was)}</s>`:''}${rp(pk.price)}</button></div>`;}).join('')}</div>${SHOPD&&SHOPD.pay?'':'<p class="payOff">Payments are not open yet. Prices are shown so you know what is coming.</p>'}`;
+    ${pk.heroes.length?`<div class="bWorth">TOTAL VALUE <b>${GEM} ${worth}</b></div>`:''}<button class="btn mbtn pink bBuy" data-act="gemtop" data-arg="${pk.id}">${off?`<s>${usd(pk.was)}</s>`:''}${usd(pk.price)}</button>${pk.idr?`<div class="bIdr">charged as ${rp(pk.idr)}</div>`:''}</div>`;}).join('')}</div>${SHOPD&&SHOPD.pay?'':'<p class="payOff">Payments are not open yet. Prices are shown so you know what is coming.</p>'}`;
   overlay(`<div class="modal" style="width:1240px"><h2>DIAMOND SHOP</h2><div class="shardLine gemLine">${GEM} ${P.gems||0} DIAMONDS</div>
   <div class="howTabs">${tab('skins','SKINS')}${tab('bundles','BUNDLES')}</div>${GEMTAB==='bundles'?packs:skins}
   <div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
