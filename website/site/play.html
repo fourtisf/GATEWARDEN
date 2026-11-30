@@ -612,7 +612,8 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .bTag{position:absolute;left:50%;top:-12px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;letter-spacing:.8px;padding:3px 14px;border-radius:999px;background:var(--pink);color:#fff;white-space:nowrap}
 .bName{font-size:20px;font-weight:800;color:#fff}.bGems{font-size:36px;font-weight:800;color:#d6f6ff;line-height:1.15;margin-top:2px}.bPlus{font-size:13px;font-weight:800;letter-spacing:1px;color:#7dffb0;margin:2px 0 10px}
 .bSkins{display:grid;gap:6px;flex:1;align-content:start}.bSk{display:flex;align-items:center;gap:9px;padding:5px 10px;border-radius:11px;background:rgba(5,8,26,.4);border:1px solid color-mix(in srgb,var(--hc) 45%,transparent);text-align:left}.bSk img{width:38px;height:38px;flex:none}.bSk b{display:block;font-size:14px;font-weight:800;color:#fff;line-height:1.15}.bSk span{display:block;font-size:12px;font-weight:600;color:#b8fff0}
-.bBuy{width:100%;height:50px!important;margin-top:14px;font-size:18px!important}
+.bWorth{margin-top:12px;padding:7px 10px;border-radius:10px;background:rgba(125,255,176,.1);border:1px dashed rgba(125,255,176,.45);font:800 12.5px 'Outfit',sans-serif;letter-spacing:.8px;color:#7dffb0}.bWorth b{color:#fff;font-size:15px;margin-left:4px}
+.bBuy{width:100%;height:50px!important;margin-top:10px;font-size:18px!important}
 .touch .bundRow{gap:8px}.touch .bund{padding:14px 8px 10px}.touch .bGems{font-size:24px}.touch .bSk span{display:none}.touch .bSk img{width:28px;height:28px}
 </style>
 </head>
@@ -950,7 +951,7 @@ const SKINS={default:{name:'Classic',f:'',lv:1,col:'#8f98c9'},crimson:{name:'Cri
 /* ---- Diamonds: a second currency for cosmetics only (premium skins). Earned by playing; top-up packs are listed in TOPUP
    but real payment needs a provider (Steam microtransactions or a web payment page), see gemTopup(). ---- */
 const GEM='💎';/* Money packs are bundles: Diamonds plus skins (owner request). tier = which of a hero's three skins (0 cheapest), heroes = whose. */
-const TOPUP=[{id:'s',name:'Starter Bundle',gems:150,price:'US$2.99',tier:0,heroes:['captain','ranger']},{id:'m',name:'Hero Bundle',gems:400,price:'US$6.99',tag:'POPULAR',tier:0,heroes:['captain','ranger','shade','arcanist','warden']},{id:'l',name:'Legend Bundle',gems:900,price:'US$14.99',tag:'BEST VALUE',tier:2,heroes:['captain','ranger','shade','arcanist','warden']}];
+const TOPUP=[{id:'s',name:'Starter Bundle',gems:300,price:'US$4.99',tier:0,heroes:['captain','ranger']},{id:'m',name:'Hero Bundle',gems:800,price:'US$9.99',tag:'POPULAR',tier:0,heroes:['captain','ranger','shade','arcanist','warden']},{id:'l',name:'Legend Bundle',gems:2000,price:'US$19.99',tag:'BEST VALUE',tier:2,heroes:['captain','ranger','shade','arcanist','warden']}];
 /* Premium skins are per hero: three each, bought with Diamonds, and they give stats while worn (owner's decision). */
 const HSKIN={captain:[['ember','Flame Captain'],['glacier','Frost Commander'],['prism','Gate Champion']],ranger:[['neon','Forest Stalker'],['ember','Sunfire Hunter'],['phantom','Ghost Archer']],shade:[['royal','Night Prince'],['phantom','White Death'],['prism','Blood Moon']],arcanist:[['glacier','Ice Sage'],['neon','Venom Sage'],['prism','Star Oracle']],warden:[['ember','Forge Guardian'],['royal','Royal Bulwark'],['phantom','Iron Ghost']]};
 const HSK_TIER=[{gem:60,dmg:0.05,hp:0},{gem:110,dmg:0.08,hp:0.05},{gem:170,dmg:0.12,hp:0.10}];
@@ -978,7 +979,7 @@ function showGems(){MENU='gems';P.own=P.own||{};
   const packs=`<p class="achHint">A bundle gives Diamonds and skins together. Rank up +5 · daily bonus +2 · win a run +10 are still free.</p>
   <div class="bundRow">${TOPUP.map(pk=>`<div class="bund ${pk.tag?'hot':''}">${pk.tag?`<i class="bTag">${pk.tag}</i>`:''}<div class="bName">${pk.name}</div><div class="bGems">${GEM} ${pk.gems}</div><div class="bPlus">+ ${pk.heroes.length} SKINS</div>
     <div class="bSkins">${pk.heroes.map(h=>{const k=HSKIN[h][pk.tier][0],t=hskin(h,k);return `<div class="bSk" style="--hc:${HEROES[h].col}"><img src="${IMG[h]}" style="filter:${SKINS[k].f}" alt=""><div><b>${t.name}</b><span>${hskText(t)}</span></div></div>`;}).join('')}</div>
-    <button class="btn mbtn pink bBuy" data-act="gemtop" data-arg="${pk.id}">${pk.price}</button></div>`).join('')}</div>`;
+    <div class="bWorth">TOTAL VALUE <b>${GEM} ${pk.gems+pk.heroes.reduce((a,h)=>a+HSK_TIER[pk.tier].gem,0)}</b></div><button class="btn mbtn pink bBuy" data-act="gemtop" data-arg="${pk.id}">${pk.price}</button></div>`).join('')}</div>`;
   overlay(`<div class="modal" style="width:1240px"><h2>DIAMOND SHOP</h2><div class="shardLine gemLine">${GEM} ${P.gems||0} DIAMONDS</div>
   <div class="howTabs">${tab('skins','SKINS')}${tab('bundles','BUNDLES')}</div>${GEMTAB==='bundles'?packs:skins}
   <div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
