@@ -599,6 +599,22 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .bWorth{margin-top:12px;padding:7px 10px;border-radius:10px;background:rgba(125,255,176,.1);border:1px dashed rgba(125,255,176,.45);font:800 12.5px 'Outfit',sans-serif;letter-spacing:.8px;color:#7dffb0}.bWorth b{color:#fff;font-size:15px;margin-left:4px}
 .bBuy{width:100%;height:50px!important;margin-top:10px;font-size:18px!important}
 .touch .bundRow{gap:8px}.touch .bund{padding:14px 8px 10px}.touch .bGems{font-size:24px}.touch .bSk span{display:none}.touch .bSk img{width:28px;height:28px}
+.gsGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:4px;align-items:start}
+.gsCol{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:9px;min-width:0;border-radius:18px;background:rgba(5,8,26,.28);border:1px solid color-mix(in srgb,var(--hc) 30%,transparent)}
+.gsHead{display:flex;align-items:center;gap:10px;height:64px;padding:0 4px;text-align:left}.gsHead img{width:56px;height:56px;flex:none;filter:drop-shadow(0 5px 7px rgba(0,0,0,.5))}.gsHead b{display:block;font:800 19px 'Outfit',sans-serif;color:var(--hc);line-height:1.1;margin-bottom:5px}
+.gsOwn{display:inline-block;font:800 11.5px 'Outfit',sans-serif;letter-spacing:.6px;color:#7dffb0}
+.gsUnlock{pointer-events:auto;cursor:pointer;border:none;border-radius:9px;padding:6px 10px;background:linear-gradient(180deg,#ff9cc2,#ff5fa2);color:#fff;font:800 11.5px 'Outfit',sans-serif;letter-spacing:.5px;white-space:nowrap}.gsUnlock.cant{background:rgba(255,95,162,.25);color:#ffd3e6}
+.gsCol.noHero .gsCard img{filter:grayscale(.6) brightness(.8)!important}
+.gsCard{padding:9px 11px 10px;border-radius:13px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);text-align:left}
+.gsCard.own{border-color:color-mix(in srgb,var(--hc) 55%,transparent)}.gsCard.on{border-color:var(--teal);background:rgba(62,242,208,.08);box-shadow:0 0 16px -6px var(--teal)}
+.gsN{display:block;font:800 15px 'Outfit',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.gsR{display:flex;align-items:center;gap:7px}.gsR img{width:40px;height:40px;flex:none}
+.gsB span{white-space:nowrap}
+.gsB{flex:1;font:700 13.5px/1.35 'Outfit',sans-serif;color:#b8fff0;min-height:34px;display:flex;flex-direction:column;justify-content:center}
+.gsBtn{pointer-events:auto;cursor:pointer;flex:none;min-width:66px;height:36px;padding:0 8px;border:none;border-radius:10px;background:linear-gradient(180deg,#8ad6ff,#4aa8e8);color:#04161c;font:800 14px 'Outfit',sans-serif;white-space:nowrap}
+.gsBtn.cant{background:rgba(255,255,255,.08);color:#aab2e0}.gsBtn.wear{background:rgba(255,255,255,.12);color:#fff}.gsBtn.worn{background:rgba(62,242,208,.18);color:var(--teal);font-size:12.5px}
+.gsCol .gemSet{margin-top:2px}.gsDone{padding:12px;border-radius:13px;text-align:center;font:800 12.5px 'Outfit',sans-serif;letter-spacing:.6px;color:#7dffb0;background:rgba(125,255,176,.08);border:1px dashed rgba(125,255,176,.4)}
+.touch .gsGrid{gap:6px}.touch .gsCol{padding:6px}.touch .gsHead{height:48px;gap:6px}.touch .gsHead img{width:38px;height:38px}.touch .gsHead b{font-size:15px}.touch .gsR img{display:none}.touch .gsBtn{min-width:60px}
 </style>
 </head>
 <body>
@@ -954,7 +970,10 @@ let GEMTAB='skins';
 function showGems(){MENU='gems';P.own=P.own||{};
   const tab=(k,l)=>`<button class="btn mbtn small ${GEMTAB===k?'primary':'ghost'}" data-act="gemTab" data-arg="${k}">${l}</button>`;
   const skins=`<p class="achHint">Each hero has three premium skins. A skin gives its bonus while that hero wears it.</p>
-  <div class="gemGrid">${HERO_ORDER.map(h=>{const st=skinSet(h);return `<div class="gemCol" style="--hc:${HEROES[h].col}"><div class="gemHero">${HEROES[h].name}</div>${P.heroes[h]?'':`<div class="gemLock"><img src="${IMG[h]}" alt=""><span>You do not have this hero yet</span><button class="shopBuy ${(P.gems||0)>=heroGem(h)?'':'cant'}" data-act="gemhero" data-arg="${h}">UNLOCK HERO · ${GEM} ${heroGem(h)}</button></div>`}${(HSKIN[h]||[]).map(([k])=>{const t=hskin(h,k),sk=SKINS[k],own=hskOwn(h,k),on=own&&P.skin[h]===k;return `<div class="gemCard ${own?'own':''} ${on?'on':''}"><img src="${IMG[h]}" style="filter:${sk.f}"><div class="gemTx"><b>${t.name}</b><span>${hskText(t)}</span></div>${own?`<button class="shopBuy ${on?'worn':''}" data-act="gembuy" data-arg="${h}:${k}">${on?'WORN ✓':'WEAR'}</button>`:`<button class="shopBuy ${(P.gems||0)>=t.gem&&P.heroes[h]?'':'cant'}" data-act="gembuy" data-arg="${h}:${k}">${GEM} ${t.gem}</button>`}</div>`;}).join('')}${st.L.length>=2?`<button class="gemSet ${(P.gems||0)>=st.price&&P.heroes[h]?'':'cant'}" data-act="gemset" data-arg="${h}"><b>ALL ${st.L.length} SKINS</b><span><s>${st.full}</s> ${GEM} ${st.price}</span><i>SAVE 20%</i></button>`:''}</div>`;}).join('')}</div>`;
+  <div class="gsGrid">${HERO_ORDER.map(h=>{const st=skinSet(h),has=!!P.heroes[h],g=P.gems||0;return `<div class="gsCol ${has?'':'noHero'}" style="--hc:${HEROES[h].col}">
+    <div class="gsHead"><img src="${IMG[h]}" alt=""><div><b>${HEROES[h].name}</b>${has?'<span class="gsOwn">YOUR HERO ✓</span>':`<button class="gsUnlock ${g>=heroGem(h)?'':'cant'}" data-act="gemhero" data-arg="${h}">UNLOCK · ${GEM} ${heroGem(h)}</button>`}</div></div>
+    ${(HSKIN[h]||[]).map(([k])=>{const t=hskin(h,k),sk=SKINS[k],own=hskOwn(h,k),on=own&&P.skin[h]===k;return `<div class="gsCard ${own?'own':''} ${on?'on':''}"><b class="gsN">${t.name}</b><div class="gsR"><img src="${IMG[h]}" style="filter:${sk.f}" alt=""><span class="gsB"><span>+${Math.round(t.dmg*100)}% DMG</span>${t.hp?`<span>+${Math.round(t.hp*100)}% HP</span>`:''}</span><button class="gsBtn ${own?(on?'worn':'wear'):(g>=t.gem&&has?'':'cant')}" data-act="gembuy" data-arg="${h}:${k}">${own?(on?'WORN ✓':'WEAR'):`${GEM} ${t.gem}`}</button></div></div>`;}).join('')}
+    ${st.L.length>=2?`<button class="gemSet ${g>=st.price&&has?'':'cant'}" data-act="gemset" data-arg="${h}"><b>ALL ${st.L.length} SKINS</b><span><s>${st.full}</s> ${GEM} ${st.price}</span><i>SAVE 20%</i></button>`:'<div class="gsDone">ALL SKINS OWNED ✓</div>'}</div>`;}).join('')}</div>`;
   const packs=`<p class="achHint">A bundle gives Diamonds and skins together. Rank up +5 · daily bonus +2 · win a run +10 are still free.</p>
   <div class="bundRow">${TOPUP.map(pk=>`<div class="bund ${pk.tag?'hot':''}">${pk.tag?`<i class="bTag">${pk.tag}</i>`:''}<div class="bName">${pk.name}</div><div class="bGems">${GEM} ${pk.gems}</div><div class="bPlus">+ ${pk.heroes.length} SKINS</div>
     <div class="bSkins">${pk.heroes.map(h=>{const k=HSKIN[h][pk.tier][0],t=hskin(h,k);return `<div class="bSk" style="--hc:${HEROES[h].col}"><img src="${IMG[h]}" style="filter:${SKINS[k].f}" alt=""><div><b>${t.name}</b><span>${hskText(t)}</span></div></div>`;}).join('')}</div>
