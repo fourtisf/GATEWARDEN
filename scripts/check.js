@@ -13,7 +13,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 console.log(`Gatewarden check (${release ? 'RELEASE' : 'dev'})`);
 const html = read('game/index.html');
 ok(`game/index.html ${(html.length / 1024).toFixed(0)} KB`);
-if (/fonts\.googleapis|https?:\/\/(?!store\.steampowered)/.test(html.replace(/https:\/\/[^"' ]*w3\.org[^"' ]*/g, ''))) err('game/index.html references the internet — Steam builds must work offline');
+// gatewarden.fun appears only as text in the "share my result" message; nothing is fetched from it.
+if (/fonts\.googleapis|https?:\/\/(?!store\.steampowered|gatewarden\.fun)/.test(html.replace(/https:\/\/[^"' ]*w3\.org[^"' ]*/g, ''))) err('game/index.html references the internet — Steam builds must work offline');
 else ok('no external network references');
 for (const f of ['outfit-latin-400-normal.woff2', 'outfit-latin-700-normal.woff2', 'silkscreen-latin-400-normal.woff2', 'silkscreen-latin-700-normal.woff2'])
   if (!fs.existsSync(path.join(root, 'game/fonts', f))) err('missing font ' + f);
