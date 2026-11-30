@@ -11,6 +11,9 @@ window.GW_CONFIG = {
   discordUrl: "",
   // notifyUrl: a page where visitors leave their email for launch news (Google Form, Mailchimp, etc.)
   notifyUrl: "",
+  // Player accounts (login, name, player ID, cloud save). "/api" = the account server from website/server on this VPS.
+  // The login button only appears while that server answers. Set "" to turn accounts off.
+  apiUrl: "/api",
   // true = show the "Test mode: unlock all" button in Settings (or open the site with ?dev). Keep false in production.
   dev: false
 };

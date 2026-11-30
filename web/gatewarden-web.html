@@ -509,6 +509,17 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .gemPack .gp1{display:block;font-size:24px;font-weight:800}.gemPack .gp2{display:block;margin-top:2px;font-size:15px;font-weight:600;color:#b9bfe8}
 .touch .gemGrid{grid-template-columns:repeat(5,1fr);gap:6px}.touch .gemCard{grid-template-columns:1fr;text-align:center}.touch .gemCard img{margin:0 auto;width:44px;height:44px}.touch .gemTx{text-align:center}.touch .gemCard .shopBuy{grid-column:auto}
 .gemLock{border-radius:12px;padding:8px 9px;background:rgba(255,95,162,.12);border:1.5px dashed rgba(255,95,162,.55);text-align:center}.gemLock{display:grid;grid-template-columns:58px 1fr;gap:2px 8px;align-items:center}.gemLock img{width:58px;height:58px;grid-row:1/3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}.gemLock span{margin-bottom:0!important;text-align:left}.touch .gemLock{grid-template-columns:1fr}.touch .gemLock img{width:44px;height:44px;grid-row:auto;margin:0 auto}.touch .gemLock span{text-align:center}.gemLock span{display:block;font:600 13px 'Outfit',sans-serif;color:#ffd3e6;margin-bottom:6px}.gemLock .shopBuy{margin-top:0;padding:8px 0;white-space:nowrap;font-size:10px;letter-spacing:.5px}
+.accChip{pointer-events:auto;cursor:pointer;position:absolute;top:14px;right:14px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:170px;padding:8px 14px;border-radius:14px;border:1.5px solid rgba(62,242,208,.5);background:rgba(62,242,208,.1);color:#fff;font:600 14.5px 'Outfit',system-ui,sans-serif}
+.accChip b{font-weight:800;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.accChip span{padding:2px 9px;border-radius:999px;background:rgba(5,8,26,.6);color:#b8fff0;font-weight:700;font-size:13px;letter-spacing:.04em}
+.accChip.out{border-color:var(--line2);background:rgba(255,255,255,.06);font-weight:700;letter-spacing:.04em}.accChip:hover{border-color:var(--teal)}
+.accForm{text-align:left;margin-top:16px;display:grid;gap:6px}.accForm label{font:700 13.5px 'Outfit',sans-serif;color:#b9bfe8;margin-top:6px}
+.accForm input,.accRo{pointer-events:auto;user-select:text;-webkit-user-select:text;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line2);background:rgba(5,8,26,.55);color:#fff;font:600 17px 'Outfit',system-ui,sans-serif;outline:none}
+.accForm input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(62,242,208,.18)}.accRo{color:#b9bfe8}
+.touch .accChip{top:6px;right:6px;padding:5px 10px;font-size:12.5px}.touch .accChip span{font-size:11.5px}.touch .accForm input{padding:9px 12px;font-size:16px}
+.accRow{display:flex;gap:8px}.accRow input{flex:1}.accHint{font-size:13.5px!important;text-align:left!important;margin-top:4px!important}
+.accMsg{margin-top:12px;padding:9px 12px;border-radius:10px;background:rgba(255,95,162,.14);border:1px solid rgba(255,95,162,.5);color:#ffd3e6;font:600 14.5px 'Outfit',sans-serif}
+.accId{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;padding:12px;border-radius:14px;background:rgba(62,242,208,.1);border:1.5px solid rgba(62,242,208,.45)}
+.accId span{font:700 13px 'Outfit',sans-serif;color:#b9bfe8;letter-spacing:.1em}.accId b{font:800 26px 'Outfit',sans-serif;color:#fff;letter-spacing:.06em;user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -931,7 +942,39 @@ function initLang(){const st=document.getElementById('stage');if(!st)return;new 
   let k=P.settings.lang;if(!k){try{k=localStorage.getItem('gw.lang')||'';}catch(e){}}if(!k||!LANGS[k]){const nv=(navigator.language||'en').slice(0,2).toLowerCase();k=LANGS[nv]&&LANG_DIR?nv:'en';}
   if(LMISS){LKICK();return;}setLang(k);}
 const mLevel = k => {const x=P.hxp[k]||0;let l=1;for(let i=1;i<MASTERY_XP.length;i++)if(x>=MASTERY_XP[i])l=i+1;return l;};
-function saveP(){const j=JSON.stringify(P);if(NATIVE){try{NATIVE.writeSave(j);}catch(e){}return;}try{localStorage.setItem(SAVE_KEY,j);}catch(e){}}
+/* ---- player accounts (website only): login, display name, player ID and cloud save through the small server in
+   website/server. ACC_API is '' in the Steam build (Steam is the identity there) and in the single-file web copy. ---- */
+const ACC_API=NATIVE?'':'';
+let ACC=null,ACC_OK=null,ACC_TAB='login',ACC_MSG='',ACC_UP=0;
+try{ACC=JSON.parse(localStorage.getItem('gw.acc')||'null');if(!ACC||!ACC.token||!ACC.user)ACC=null;}catch(e){ACC=null;}
+function accStore(){try{if(ACC)localStorage.setItem('gw.acc',JSON.stringify(ACC));else localStorage.removeItem('gw.acc');}catch(e){}}
+async function accCall(method,path,body){const h={'Content-Type':'application/json'};if(ACC)h.Authorization='Bearer '+ACC.token;
+  let r;try{r=await fetch(ACC_API+path,{method,headers:h,body:body?JSON.stringify(body):undefined});}catch(e){throw new Error('Cannot reach the account server. Check your connection.');}
+  let j={};try{j=await r.json();}catch(e){}if(!r.ok){if(r.status===401&&ACC&&path!=='/login'){ACC=null;accStore();}throw new Error(j.error||'Something went wrong');}return j;}
+function accCheck(){if(!ACC_API||ACC_OK!==null)return;ACC_OK=false;fetch(ACC_API+'/health').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){ACC_OK=true;if(S.phase==='title'&&MENU==='main')showTitle();if(ACC)accCall('GET','/me').then(j=>{ACC.user=j.user;accStore();accSync(false);}).catch(()=>{if(S.phase==='title'&&MENU==='main')showTitle();});}}).catch(()=>{});}
+function accChip(){if(!ACC_API||!ACC_OK)return '';return ACC?`<button class="accChip" data-act="account"><b>👤 ${esc(ACC.user.name)}</b><span>ID ${esc(ACC.user.id)}</span></button>`:`<button class="accChip out" data-act="account">👤 LOG IN<span>CREATE ACCOUNT</span></button>`;}
+function showAccount(){MENU='account';const m=ACC_MSG?`<div class="accMsg">${esc(ACC_MSG)}</div>`:'';
+  if(ACC){overlay(`<div class="modal" style="width:620px"><h2>MY ACCOUNT</h2><div class="accId"><span>PLAYER ID</span><b>${esc(ACC.user.id)}</b><button class="btn mbtn ghost small" data-act="accCopy">COPY</button></div>
+   <div class="accForm"><label>Name shown in the game</label><div class="accRow"><input id="accName" maxlength="16" value="${esc(ACC.user.name)}" autocomplete="off"><button class="btn mbtn primary small" data-act="accName">SAVE NAME</button></div>
+   <label>Username</label><div class="accRo">${esc(ACC.user.username)}</div><p class="accHint">Your progress is saved to this account, so you can log in on another device and continue.</p></div>${m}
+   <div class="mbtns"><button class="btn mbtn ghost" data-act="accLogout">LOG OUT</button><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);return;}
+  const reg=ACC_TAB==='register';
+  overlay(`<div class="modal" style="width:560px"><h2>${reg?'CREATE ACCOUNT':'LOG IN'}</h2><div class="howTabs"><button class="btn mbtn small ${reg?'ghost':'primary'}" data-act="accTab" data-arg="login">LOG IN</button><button class="btn mbtn small ${reg?'primary':'ghost'}" data-act="accTab" data-arg="register">CREATE ACCOUNT</button></div>
+   <div class="accForm"><label>Username</label><input id="accUser" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false"><label>Password</label><input id="accPass" type="password" maxlength="100" autocomplete="${reg?'new-password':'current-password'}">
+   ${reg?'<label>Name shown in the game</label><input id="accName" maxlength="16" autocomplete="off"><p class="accHint">Username: 3-20 letters, numbers or _ · Password: at least 6 characters</p>':''}</div>${m}
+   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button><button class="btn mbtn primary" data-act="accGo">${reg?'CREATE ACCOUNT':'LOG IN'}</button></div></div>`);
+  setTimeout(()=>{const u=document.getElementById('accUser');if(u&&!TOUCH)u.focus();},50);}
+async function accGo(){const v=id=>{const e=document.getElementById(id);return e?e.value:'';},reg=ACC_TAB==='register';ACC_MSG='Please wait…';const body={username:v('accUser').trim(),password:v('accPass'),name:v('accName').trim()};showAccount();
+  try{const j=await accCall('POST',reg?'/register':'/login',body);ACC={token:j.token,user:j.user};accStore();ACC_MSG='';AU.chest();toast(reg?`Welcome, ${ACC.user.name}! Your ID is ${ACC.user.id}`:`Welcome back, ${ACC.user.name}`,'good');await accSync(true);if(MENU==='account')showAccount();}
+  catch(e){ACC_MSG=e.message;showAccount();const u=document.getElementById('accUser');if(u)u.value=body.username;}}
+async function accSetName(){const e=document.getElementById('accName');if(!e)return;try{const j=await accCall('POST','/name',{name:e.value.trim()});ACC.user=j.user;accStore();ACC_MSG='';toast('Name saved','good');}catch(x){ACC_MSG=x.message;}showAccount();}
+function accLogout(){const had=ACC;ACC_MSG='';if(had)accCall('POST','/logout').catch(()=>{});ACC=null;accStore();toast('Logged out','');showAccount();}
+/* cloud save: after login the copy with more account XP wins; afterwards local saves are uploaded at most every 20 s */
+async function accSync(fromLogin){if(!ACC)return;try{const j=await accCall('GET','/save');let remote=null;try{remote=j.save?JSON.parse(j.save):null;}catch(e){}
+    if(remote&&(remote.rxp||0)>(P.rxp||0)&&S.phase==='title'){try{localStorage.setItem(SAVE_KEY,j.save);}catch(e){}P=loadP();toast('Progress loaded from your account','good');if(MENU==='main')showTitle();}
+    else accUpload(true);}catch(e){}}
+function accUpload(now){if(!ACC||!ACC_API)return;const t=Date.now();if(!now&&t-ACC_UP<20000){if(!accUpload.q){accUpload.q=setTimeout(()=>{accUpload.q=0;accUpload(true);},20000-(t-ACC_UP));}return;}ACC_UP=t;accCall('PUT','/save',{save:JSON.stringify(P)}).catch(()=>{});}
+function saveP(){const j=JSON.stringify(P);if(NATIVE){try{NATIVE.writeSave(j);}catch(e){}return;}try{localStorage.setItem(SAVE_KEY,j);}catch(e){}if(ACC)accUpload(false);}
 const permCost = k => Math.round(PERM[k].base*Math.pow(PERM[k].g,P.perm[k]));
 
 /* ================= run state ================= */
@@ -3616,10 +3659,11 @@ function shareRun(){const url='https://gatewarden.fun',txt=L(`I held the Gate un
   try{const ta=document.createElement('textarea');ta.value=full;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}catch(e){}}
 const GW_LOGO='';
 function showTitle(){
+  accCheck();
   MENU='main';RESETARM=false;
   const r=P.run;
   overlay(`<div class="titleWrap"><div class="modal menu" style="background:linear-gradient(180deg,rgba(30,38,104,.86),rgba(16,22,66,.9))">
-  ${GW_LOGO?`<img class="gwLogo" src="${GW_LOGO}" alt="Gatewarden" onerror="this.style.display='none';this.nextElementSibling.style.display=''"><div class="bigLogo" style="font-size:62px;display:none">GATE<span>WARDEN</span></div>`:`<div class="bigLogo" style="font-size:62px">GATE<span>WARDEN</span></div>`}<p class="tagline">Hordes from every side. One hero. Hold the Gate.</p>
+  ${GW_LOGO?`<img class="gwLogo" src="${GW_LOGO}" alt="Gatewarden" onerror="this.style.display='none';this.nextElementSibling.style.display=''"><div class="bigLogo" style="font-size:62px;display:none">GATE<span>WARDEN</span></div>`:`<div class="bigLogo" style="font-size:62px">GATE<span>WARDEN</span></div>`}${accChip()}<p class="tagline">Hordes from every side. One hero. Hold the Gate.</p>
   <div class="shardLine">${ICON_SHARD} ${P.shards} SOUL SHARDS</div>${rankBarHTML()}
   <div class="menuBtns tm">
    ${r?`<button class="btn mbtn primary" data-act="continue">CONTINUE<span class="contInfo">WAVE ${r.wave+1} · ${HEROES[r.hero].name.toUpperCase()} · ${MAPS[r.map].name.toUpperCase()}</span></button>`:''}
@@ -3858,6 +3902,12 @@ function doAct(a,arg){
   else if(a==='settingsP')showSettings('pause');
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();
+  else if(a==='account'){ACC_MSG='';showAccount();}
+  else if(a==='accTab'){ACC_TAB=arg==='register'?'register':'login';ACC_MSG='';showAccount();}
+  else if(a==='accGo')accGo();
+  else if(a==='accName')accSetName();
+  else if(a==='accLogout')accLogout();
+  else if(a==='accCopy'){try{navigator.clipboard.writeText(ACC.user.id);toast('ID copied','good');}catch(e){}}
   else if(a==='keys'){KEYWAIT=null;showKeys();}
   else if(a==='keyset'){KEYWAIT=arg;showKeys();}
   else if(a==='keyreset'){KEYWAIT=null;delete P.settings.keys;saveP();try{buildSkillBar();}catch(x){}showKeys();}
@@ -3915,6 +3965,7 @@ function cycleSpeed(){S.speed=S.speed>=2?1:2;renderHUD();}
 function toggleFS(){if(NATIVE){try{P.settings.fullscreen=!!NATIVE.toggleFullscreen();saveP();if(MENU==='settings')showSettings();}catch(e){}return;}try{const p=!document.fullscreenElement?document.documentElement.requestFullscreen?.():document.exitFullscreen?.();if(p&&p.catch)p.catch(()=>toast('Fullscreen is not allowed here','bad'));}catch(e){toast('Fullscreen is not allowed here','bad');}}
 const KMAP={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'attack',KeyJ:'attack'};
 document.addEventListener('keydown',e=>{
+  if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){if(e.key==='Enter'&&MENU==='account'){e.preventDefault();ACC?accSetName():accGo();}else if(e.key==='Escape'&&S.phase==='title')showTitle();return;}
   AU.init();
   if(e.code==='KeyM'&&!e.repeat){toggleMusic();if(S.phase==='title'&&MENU==='main')showTitle();return;}
   const ov=!$('#overlay').classList.contains('hidden');
@@ -3945,7 +3996,7 @@ document.addEventListener('keydown',e=>{
   else if(ec==='KeyR')triggerAbility('shock');
   else if(ec==='KeyF')triggerAbility('f');
 });
-document.addEventListener('keyup',e=>{const k=KMAP[keyCanon(e.code)]||KMAP[e.code];if(k){K[k]=false;if($('#overlay').classList.contains('hidden'))e.preventDefault();}});
+document.addEventListener('keyup',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=KMAP[keyCanon(e.code)]||KMAP[e.code];if(k){K[k]=false;if($('#overlay').classList.contains('hidden'))e.preventDefault();}});
 document.addEventListener('mouseup',()=>{const a=document.activeElement;if(a&&a.tagName==='BUTTON')a.blur();});
 window.addEventListener('blur',()=>{for(const k in K)K[k]=false;F.mouseDown=false;if(!TEST.auto&&!TEST.turbo&&S.phase==='battle'&&!S.paused&&!S.modal)togglePause();});
 function fieldPos(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*VW/r.width,y:(e.clientY-r.top)*VH/r.height};}
