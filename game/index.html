@@ -515,6 +515,7 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .gemPack i{position:absolute;left:50%;top:-10px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;padding:2px 10px;border-radius:999px;background:var(--pink);color:#fff;white-space:nowrap}
 .gemPack .gp1{display:block;font-size:24px;font-weight:800}.gemPack .gp2{display:block;margin-top:2px;font-size:15px;font-weight:600;color:#b9bfe8}
 .touch .gemGrid{grid-template-columns:repeat(5,1fr);gap:6px}.touch .gemCard{grid-template-columns:1fr;text-align:center}.touch .gemCard img{margin:0 auto;width:44px;height:44px}.touch .gemTx{text-align:center}.touch .gemCard .shopBuy{grid-column:auto}
+.gemLock{border-radius:12px;padding:8px 9px;background:rgba(255,95,162,.12);border:1.5px dashed rgba(255,95,162,.55);text-align:center}.gemLock span{display:block;font:600 13px 'Outfit',sans-serif;color:#ffd3e6;margin-bottom:6px}.gemLock .shopBuy{margin-top:0;padding:8px 0}
 </style>
 </head>
 <body>
@@ -855,14 +856,16 @@ function skinBonus(hero){const k=P.skin&&P.skin[hero],t=k&&hskin(hero,k);return 
 const hskText=t=>`+${Math.round(t.dmg*100)}% damage`+(t.hp?` · +${Math.round(t.hp*100)}% health`:'');
 const skinOk=(k,hero)=>SKINS[k].gem?(!!hskin(hero,k)&&hskOwn(hero,k)):mLevel(hero)>=SKINS[k].lv;
 function addGems(n,why){if(!n)return;P.gems=(P.gems||0)+n;if(why&&!TEST.turbo)setTimeout(()=>toast(`+${n} ${GEM} ${why}`,'good'),400);}
-function buySkin(arg){const [hero,k]=String(arg).split(':'),t=hskin(hero,k);if(!t)return;P.own=P.own||{};if(hskOwn(hero,k)){P.skin[hero]=k;saveP();showGems();return;}if(!P.heroes[hero]){toast('Unlock this hero first','bad');AU.err();return;}if((P.gems||0)<t.gem){toast('Not enough Diamonds','bad');AU.err();return;}P.gems-=t.gem;P.own[hero+':'+k]=1;P.skin[hero]=k;saveP();AU.chest();toast(`${t.name} unlocked and equipped`,'good');showGems();}
+const heroGem=h=>Math.round(HEROES[h].cost*0.4/10)*10;
+function buyHeroGem(h){const H=HEROES[h];if(!H||P.heroes[h])return;const c=heroGem(h);if((P.gems||0)<c){toast('Not enough Diamonds','bad');AU.err();return;}P.gems-=c;P.heroes[h]=true;saveP();AU.chest();toast(`${H.name} unlocked!`,'good');try{checkHeroAch();}catch(e){}showGems();}
+function buySkin(arg){const [hero,k]=String(arg).split(':'),t=hskin(hero,k);if(!t)return;P.own=P.own||{};if(hskOwn(hero,k)){P.skin[hero]=k;saveP();showGems();return;}if(!P.heroes[hero]){toast('Unlock this hero first — use the button under the hero name','bad');AU.err();return;}if((P.gems||0)<t.gem){toast('Not enough Diamonds','bad');AU.err();return;}P.gems-=t.gem;P.own[hero+':'+k]=1;P.skin[hero]=k;saveP();AU.chest();toast(`${t.name} unlocked and equipped`,'good');showGems();}
 function gemTopup(id){const pk=TOPUP.find(x=>x.id===id);if(!pk)return;
   if(NATIVE&&NATIVE.buyGems){try{NATIVE.buyGems(id);}catch(e){}return;}
   const u=typeof CFG!=='undefined'&&CFG&&CFG.topupUrl;if(typeof u==='string'&&/^https:\/\//.test(u)){try{window.open(u,'_blank','noopener');}catch(e){}return;}
   toast('Top-up opens with the Steam release. Diamonds can be earned by playing.','');AU.click();}
 function showGems(){MENU='gems';P.own=P.own||{};
   overlay(`<div class="modal" style="width:1240px"><h2>DIAMOND SHOP</h2><p>Each hero has three premium skins. A skin gives its bonus while that hero wears it.</p><div class="shardLine gemLine">${GEM} ${P.gems||0} DIAMONDS</div>
-  <div class="gemGrid">${HERO_ORDER.map(h=>`<div class="gemCol" style="--hc:${HEROES[h].col}"><div class="gemHero">${HEROES[h].name}${P.heroes[h]?'':' 🔒'}</div>${(HSKIN[h]||[]).map(([k])=>{const t=hskin(h,k),sk=SKINS[k],own=hskOwn(h,k),on=own&&P.skin[h]===k;return `<div class="gemCard ${own?'own':''} ${on?'on':''}"><img src="${IMG[h]}" style="filter:${sk.f}"><div class="gemTx"><b>${t.name}</b><span>${hskText(t)}</span></div>${own?`<button class="shopBuy ${on?'worn':''}" data-act="gembuy" data-arg="${h}:${k}">${on?'WORN ✓':'WEAR'}</button>`:`<button class="shopBuy ${(P.gems||0)>=t.gem&&P.heroes[h]?'':'cant'}" data-act="gembuy" data-arg="${h}:${k}">${GEM} ${t.gem}</button>`}</div>`;}).join('')}</div>`).join('')}</div>
+  <div class="gemGrid">${HERO_ORDER.map(h=>`<div class="gemCol" style="--hc:${HEROES[h].col}"><div class="gemHero">${HEROES[h].name}</div>${P.heroes[h]?'':`<div class="gemLock"><span>You do not have this hero yet</span><button class="shopBuy ${(P.gems||0)>=heroGem(h)?'':'cant'}" data-act="gemhero" data-arg="${h}">UNLOCK HERO · ${GEM} ${heroGem(h)}</button></div>`}${(HSKIN[h]||[]).map(([k])=>{const t=hskin(h,k),sk=SKINS[k],own=hskOwn(h,k),on=own&&P.skin[h]===k;return `<div class="gemCard ${own?'own':''} ${on?'on':''}"><img src="${IMG[h]}" style="filter:${sk.f}"><div class="gemTx"><b>${t.name}</b><span>${hskText(t)}</span></div>${own?`<button class="shopBuy ${on?'worn':''}" data-act="gembuy" data-arg="${h}:${k}">${on?'WORN ✓':'WEAR'}</button>`:`<button class="shopBuy ${(P.gems||0)>=t.gem&&P.heroes[h]?'':'cant'}" data-act="gembuy" data-arg="${h}:${k}">${GEM} ${t.gem}</button>`}</div>`;}).join('')}</div>`).join('')}</div>
   <div class="secT">GET DIAMONDS <span>Rank up +5 · daily bonus +2 · win a run +10</span></div>
   <div class="gemPacks">${TOPUP.map(pk=>`<button class="gemPack" data-act="gemtop" data-arg="${pk.id}">${pk.tag?`<i>${pk.tag}</i>`:''}<span class="gp1">${GEM} ${pk.gems}</span><span class="gp2">${pk.price}</span></button>`).join('')}</div>
   <div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
@@ -3907,6 +3910,7 @@ function doAct(a,arg){
   else if(a==='gems')showGems();
   else if(a==='gembuy')buySkin(arg);
   else if(a==='gemtop')gemTopup(arg);
+  else if(a==='gemhero')buyHeroGem(arg);
 }
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.set;if(!k)return;P.settings[k]=e.target.value/100;applySettings();saveP();});
 $('#speedBtn').addEventListener('click',()=>cycleSpeed());
