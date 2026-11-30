@@ -539,6 +539,7 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .accForm input,.accRo{pointer-events:auto;user-select:text;-webkit-user-select:text;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line2);background:rgba(5,8,26,.55);color:#fff;font:600 17px 'Outfit',system-ui,sans-serif;outline:none}
 .accForm input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(62,242,208,.18)}.accRo{color:#b9bfe8}
 .touch .accChip{top:6px;right:6px;padding:5px 10px;font-size:12.5px}.touch .accChip span{font-size:11.5px}.touch .accForm input{padding:9px 12px;font-size:16px}
+.accCode{text-align:center;font-size:30px!important;font-weight:800!important;letter-spacing:.45em;padding-left:.45em!important}.accLinks{display:flex;gap:8px;justify-content:center;margin-top:10px}.accMsg.ok{background:rgba(62,242,208,.12);border-color:rgba(62,242,208,.5);color:#c9fff3}
 .accRow{display:flex;gap:8px}.accRow input{flex:1}.accHint{font-size:13.5px!important;text-align:left!important;margin-top:4px!important}
 .accMsg{margin-top:12px;padding:9px 12px;border-radius:10px;background:rgba(255,95,162,.14);border:1px solid rgba(255,95,162,.5);color:#ffd3e6;font:600 14.5px 'Outfit',sans-serif}
 .accId{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;padding:12px;border-radius:14px;background:rgba(62,242,208,.1);border:1.5px solid rgba(62,242,208,.45)}
@@ -973,30 +974,40 @@ const mLevel = k => {const x=P.hxp[k]||0;let l=1;for(let i=1;i<MASTERY_XP.length
 /* ---- player accounts (website only): login, display name, player ID and cloud save through the small server in
    website/server. ACC_API is '' in the Steam build (Steam is the identity there) and in the single-file web copy. ---- */
 const ACC_API=NATIVE?'':(window.GW_CONFIG&&typeof window.GW_CONFIG.apiUrl==='string'?window.GW_CONFIG.apiUrl:'');
-let ACC=null,ACC_OK=null,ACC_TAB='login',ACC_MSG='',ACC_UP=0;
+let ACC=null,ACC_OK=null,ACC_STEP=0,ACC_EMAIL='',ACC_MSG='',ACC_UP=0;
 try{ACC=JSON.parse(localStorage.getItem('gw.acc')||'null');if(!ACC||!ACC.token||!ACC.user)ACC=null;}catch(e){ACC=null;}
 function accStore(){try{if(ACC)localStorage.setItem('gw.acc',JSON.stringify(ACC));else localStorage.removeItem('gw.acc');}catch(e){}}
 async function accCall(method,path,body){const h={'Content-Type':'application/json'};if(ACC)h.Authorization='Bearer '+ACC.token;
   let r;try{r=await fetch(ACC_API+path,{method,headers:h,body:body?JSON.stringify(body):undefined});}catch(e){throw new Error('Cannot reach the account server. Check your connection.');}
-  let j={};try{j=await r.json();}catch(e){}if(!r.ok){if(r.status===401&&ACC&&path!=='/login'){ACC=null;accStore();}throw new Error(j.error||'Something went wrong');}return j;}
-function accCheck(){if(!ACC_API||ACC_OK!==null)return;ACC_OK=false;fetch(ACC_API+'/health').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok){ACC_OK=true;if(S.phase==='title'&&MENU==='main')showTitle();if(ACC)accCall('GET','/me').then(j=>{ACC.user=j.user;accStore();accSync(false);}).catch(()=>{if(S.phase==='title'&&MENU==='main')showTitle();});}}).catch(()=>{});}
-function accChip(){if(!ACC_API||!ACC_OK)return '';return ACC?`<button class="accChip" data-act="account"><b>👤 ${esc(ACC.user.name)}</b><span>ID ${esc(ACC.user.id)}</span></button>`:`<button class="accChip out" data-act="account">👤 LOG IN<span>CREATE ACCOUNT</span></button>`;}
+  let j={};try{j=await r.json();}catch(e){}if(!r.ok){if(r.status===401&&ACC){ACC=null;accStore();}throw new Error(j.error||'Something went wrong');}return j;}
+function accCheck(){if(!ACC_API||ACC_OK!==null)return;ACC_OK=false;fetch(ACC_API+'/health').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok&&(j.mail||ACC)){ACC_OK=true;if(S.phase==='title'&&MENU==='main')showTitle();if(ACC)accCall('GET','/me').then(j=>{ACC.user=j.user;accStore();accSync(false);}).catch(()=>{if(S.phase==='title'&&MENU==='main')showTitle();});}}).catch(()=>{});}
+function accChip(){if(!ACC_API||!ACC_OK)return '';return ACC?`<button class="accChip" data-act="account"><b>👤 ${esc(ACC.user.name)}</b><span>ID ${esc(ACC.user.id)}</span></button>`:`<button class="accChip out" data-act="account">👤 LOG IN<span>WITH GMAIL</span></button>`;}
 function showAccount(){MENU='account';const m=ACC_MSG?`<div class="accMsg">${esc(ACC_MSG)}</div>`:'';
   if(ACC){overlay(`<div class="modal" style="width:620px"><h2>MY ACCOUNT</h2><div class="accId"><span>PLAYER ID</span><b>${esc(ACC.user.id)}</b><button class="btn mbtn ghost small" data-act="accCopy">COPY</button></div>
    <div class="accForm"><label>Name shown in the game</label><div class="accRow"><input id="accName" maxlength="16" value="${esc(ACC.user.name)}" autocomplete="off"><button class="btn mbtn primary small" data-act="accName">SAVE NAME</button></div>
-   <label>Username</label><div class="accRo">${esc(ACC.user.username)}</div><p class="accHint">Your progress is saved to this account, so you can log in on another device and continue.</p></div>${m}
+   <label>Email</label><div class="accRo">${esc(ACC.user.email||'')}</div><p class="accHint">Your progress is saved to this account, so you can log in on another device and continue.</p></div>${m}
    <div class="mbtns"><button class="btn mbtn ghost" data-act="accLogout">LOG OUT</button><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);return;}
-  const reg=ACC_TAB==='register';
-  overlay(`<div class="modal" style="width:560px"><h2>${reg?'CREATE ACCOUNT':'LOG IN'}</h2><div class="howTabs"><button class="btn mbtn small ${reg?'ghost':'primary'}" data-act="accTab" data-arg="login">LOG IN</button><button class="btn mbtn small ${reg?'primary':'ghost'}" data-act="accTab" data-arg="register">CREATE ACCOUNT</button></div>
-   <div class="accForm"><label>Username</label><input id="accUser" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false"><label>Password</label><input id="accPass" type="password" maxlength="100" autocomplete="${reg?'new-password':'current-password'}">
-   ${reg?'<label>Name shown in the game</label><input id="accName" maxlength="16" autocomplete="off"><p class="accHint">Username: 3-20 letters, numbers or _ · Password: at least 6 characters</p>':''}</div>${m}
-   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button><button class="btn mbtn primary" data-act="accGo">${reg?'CREATE ACCOUNT':'LOG IN'}</button></div></div>`);
+  if(ACC_STEP===1){overlay(`<div class="modal" style="width:560px"><h2>ENTER YOUR CODE</h2><p class="accHint" style="text-align:center!important">We sent a 6-digit code to</p><div class="accRo" style="text-align:center">${esc(ACC_EMAIL)}</div>
+   <div class="accForm"><input id="accCode" class="accCode" maxlength="6" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" placeholder="••••••"><p class="accHint" style="text-align:center!important">Check your inbox and the Spam folder. The code works for 10 minutes.</p></div>${m}
+   <div class="accLinks"><button class="btn mbtn ghost small" data-act="accBack">CHANGE EMAIL</button><button class="btn mbtn ghost small" data-act="accResend">SEND AGAIN</button></div>
+   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button><button class="btn mbtn primary" data-act="accGo">LOG IN</button></div></div>`);
+   setTimeout(()=>{const u=document.getElementById('accCode');if(u&&!TOUCH)u.focus();},50);return;}
+  overlay(`<div class="modal" style="width:560px"><h2>LOG IN</h2><p>Type your Gmail address. We email you a code. New here? The same steps create your account.</p>
+   <div class="accForm"><label>Gmail address</label><input id="accUser" type="email" maxlength="120" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(ACC_EMAIL)}"></div>${m}
+   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button><button class="btn mbtn primary" data-act="accGo">SEND CODE</button></div></div>`);
   setTimeout(()=>{const u=document.getElementById('accUser');if(u&&!TOUCH)u.focus();},50);}
-async function accGo(){const v=id=>{const e=document.getElementById(id);return e?e.value:'';},reg=ACC_TAB==='register';ACC_MSG='Please wait…';const body={username:v('accUser').trim(),password:v('accPass'),name:v('accName').trim()};showAccount();
-  try{const j=await accCall('POST',reg?'/register':'/login',body);ACC={token:j.token,user:j.user};accStore();ACC_MSG='';AU.chest();toast(reg?`Welcome, ${ACC.user.name}! Your ID is ${ACC.user.id}`:`Welcome back, ${ACC.user.name}`,'good');await accSync(true);if(MENU==='account')showAccount();}
-  catch(e){ACC_MSG=e.message;showAccount();const u=document.getElementById('accUser');if(u)u.value=body.username;}}
+let ACC_BUSY=false;
+async function accGo(resend){if(ACC_BUSY)return;const v=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
+  if(ACC_STEP===0||resend){if(!resend)ACC_EMAIL=v('accUser').toLowerCase();if(!ACC_EMAIL){ACC_MSG='Type a valid email address';showAccount();return;}
+    ACC_BUSY=true;ACC_MSG='Sending the code…';showAccount();
+    try{await accCall('POST','/otp',{email:ACC_EMAIL});ACC_STEP=1;ACC_MSG='';toast('Code sent. Check your email','good');}catch(e){ACC_MSG=e.message;if(/just sent/.test(e.message))ACC_STEP=1;}
+    ACC_BUSY=false;showAccount();return;}
+  const code=v('accCode').replace(/\D/g,'');if(code.length!==6){ACC_MSG='Type the 6-digit code from the email';showAccount();return;}
+  ACC_BUSY=true;ACC_MSG='Please wait…';showAccount();
+  try{const j=await accCall('POST','/verify',{email:ACC_EMAIL,code});ACC={token:j.token,user:j.user};accStore();ACC_STEP=0;ACC_MSG=j.isNew?'Account created. Pick the name other players will see.':'';AU.chest();toast(j.isNew?`Welcome! Your ID is ${ACC.user.id}`:`Welcome back, ${ACC.user.name}`,'good');ACC_BUSY=false;await accSync(true);if(MENU==='account')showAccount();}
+  catch(e){ACC_BUSY=false;ACC_MSG=e.message;showAccount();}}
 async function accSetName(){const e=document.getElementById('accName');if(!e)return;try{const j=await accCall('POST','/name',{name:e.value.trim()});ACC.user=j.user;accStore();ACC_MSG='';toast('Name saved','good');}catch(x){ACC_MSG=x.message;}showAccount();}
-function accLogout(){const had=ACC;ACC_MSG='';if(had)accCall('POST','/logout').catch(()=>{});ACC=null;accStore();toast('Logged out','');showAccount();}
+function accLogout(){const had=ACC;ACC_MSG='';ACC_STEP=0;ACC_EMAIL='';if(had)accCall('POST','/logout').catch(()=>{});ACC=null;accStore();toast('Logged out','');showAccount();}
 /* cloud save: after login the copy with more account XP wins; afterwards local saves are uploaded at most every 20 s */
 async function accSync(fromLogin){if(!ACC)return;try{const j=await accCall('GET','/save');let remote=null;try{remote=j.save?JSON.parse(j.save):null;}catch(e){}
     if(remote&&(remote.rxp||0)>(P.rxp||0)&&S.phase==='title'){try{localStorage.setItem(SAVE_KEY,j.save);}catch(e){}P=loadP();toast('Progress loaded from your account','good');if(MENU==='main')showTitle();}
@@ -3933,7 +3944,8 @@ function doAct(a,arg){
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();
   else if(a==='account'){ACC_MSG='';showAccount();}
-  else if(a==='accTab'){ACC_TAB=arg==='register'?'register':'login';ACC_MSG='';showAccount();}
+  else if(a==='accBack'){ACC_STEP=0;ACC_MSG='';showAccount();}
+  else if(a==='accResend')accGo(true);
   else if(a==='accGo')accGo();
   else if(a==='accName')accSetName();
   else if(a==='accLogout')accLogout();

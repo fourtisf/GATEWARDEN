@@ -1,26 +1,96 @@
 #!/usr/bin/env node
 /* Gatewarden account server. No dependencies: Node 18+ only.
    Run:  node server.js      (listens on 127.0.0.1:8787; nginx forwards /api/ to it)
-   Data: ./data/users.json   (override with GW_DATA_DIR). Passwords are stored as scrypt hashes, never in clear.
+   Data: ./data/users.json   (override with GW_DATA_DIR).
+
+   Players log in with their email address and a 6-digit code sent to it (no passwords).
+   Sending needs an SMTP mailbox, by default Gmail with an App Password:
+     GW_SMTP_USER=yourgame@gmail.com   GW_SMTP_PASS=<16-letter app password>
+     GW_SMTP_HOST=smtp.gmail.com  GW_SMTP_PORT=465  GW_MAIL_NAME=Gatewarden
+     GW_EMAIL_DOMAINS=gmail.com,googlemail.com   (which addresses may register; "*" = any)
+   Test sending:  node server.js --test-mail someone@gmail.com
 
    API (JSON in, JSON out):
-     POST /api/register {username, password, name}  -> {token, user}
-     POST /api/login    {username, password}        -> {token, user}
-     POST /api/logout                               (Authorization: Bearer <token>)
-     GET  /api/me                                   -> {user}
-     POST /api/name     {name}                      -> {user}
-     GET  /api/save                                 -> {save, savedAt}
-     PUT  /api/save     {save}                      -> {savedAt}
-   user = {id:"GW-123456", username, name, created} */
+     GET  /api/health                    -> {ok, mail}      mail=false until SMTP is configured
+     POST /api/otp      {email}          -> {ok}            sends the code
+     POST /api/verify   {email, code}    -> {token, user, isNew}
+     POST /api/logout                    (Authorization: Bearer <token>)
+     GET  /api/me                        -> {user}
+     POST /api/name     {name}           -> {user}
+     GET  /api/save                      -> {save, savedAt}
+     PUT  /api/save     {save}           -> {savedAt}
+   user = {id:"GW-123456", email, name, created} */
 'use strict';
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), tls = require('tls');
 
 const PORT = +process.env.GW_PORT || 8787;
 const HOST = process.env.GW_HOST || '127.0.0.1';
 const DIR = process.env.GW_DATA_DIR || path.join(__dirname, 'data');
 const FILE = path.join(DIR, 'users.json');
 const TOKEN_DAYS = 60, MAX_SAVE = 400 * 1024, MAX_BODY = 450 * 1024;
+const OTP_MIN = 10, OTP_TRIES = 5, OTP_WAIT = 60e3, OTP_PER_HOUR = 5;
+const SMTP = {
+  host: process.env.GW_SMTP_HOST || 'smtp.gmail.com', port: +process.env.GW_SMTP_PORT || 465,
+  user: (process.env.GW_SMTP_USER || '').trim(), pass: (process.env.GW_SMTP_PASS || '').replace(/\s+/g, ''),
+  name: (process.env.GW_MAIL_NAME || 'Gatewarden').replace(/[^\w .-]/g, '')
+};
+const MAIL_ON = !!(SMTP.user && SMTP.pass);
+const DOMAINS = (process.env.GW_EMAIL_DOMAINS || 'gmail.com,googlemail.com').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
 
+/* ---------- mail: a minimal SMTP client over TLS (AUTH LOGIN) ---------- */
+function sendMail(to, subject, text) {
+  return new Promise((resolve, reject) => {
+    const sock = tls.connect({ host: SMTP.host, port: SMTP.port, servername: SMTP.host });
+    let buf = '', step = 0, done = false;
+    const b64 = s => Buffer.from(s, 'utf8').toString('base64');
+    const body = [
+      `From: ${SMTP.name} <${SMTP.user}>`, `To: <${to}>`, `Subject: ${subject}`,
+      `Date: ${new Date().toUTCString()}`, `Message-ID: <${crypto.randomBytes(12).toString('hex')}@${SMTP.user.split('@')[1] || 'gatewarden'}>`,
+      'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '',
+      (b64(text).match(/.{1,76}/g) || []).join('\r\n')
+    ].join('\r\n');
+    const script = [
+      [220, () => `EHLO gatewarden`], [250, () => 'AUTH LOGIN'], [334, () => b64(SMTP.user)], [334, () => b64(SMTP.pass)],
+      [235, () => `MAIL FROM:<${SMTP.user}>`], [250, () => `RCPT TO:<${to}>`], [250, () => 'DATA'], [354, () => body + '\r\n.'], [250, () => 'QUIT']
+    ];
+    const fail = m => { if (done) return; done = true; sock.destroy(); reject(new Error(m)); };
+    sock.setTimeout(15000, () => fail('mail server timed out'));
+    sock.on('error', e => fail(e.message));
+    sock.on('close', () => fail('mail server closed the connection'));
+    sock.on('data', d => {
+      buf += d.toString('utf8');
+      let i;
+      while ((i = buf.indexOf('\r\n')) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (/^\d{3}-/.test(line)) continue;                       // multi-line reply, wait for the last line
+        const code = +line.slice(0, 3), st = script[step];
+        if (!st) return;
+        if (code !== st[0]) return fail(step === 4 ? 'mail login refused (check the Gmail address and App Password)' : 'mail server said: ' + line.slice(0, 120));
+        sock.write(st[1]() + '\r\n'); step++;
+        if (step === script.length) { done = true; resolve(); sock.end(); }
+      }
+    });
+  });
+}
+function codeMail(code) {
+  return {
+    subject: `${code} is your Gatewarden code`,
+    text: `Your Gatewarden login code is: ${code}\n\nIt works for ${OTP_MIN} minutes. If you did not ask for it, ignore this email.\n\n` +
+      `Kode masuk Gatewarden kamu: ${code}\nBerlaku ${OTP_MIN} menit. Kalau kamu tidak memintanya, abaikan email ini.\n\nhttps://gatewarden.fun`
+  };
+}
+
+if (process.argv[2] === '--test-mail') {
+  const to = String(process.argv[3] || '').trim().toLowerCase();
+  if (!MAIL_ON) { console.log('FAILED: GW_SMTP_USER / GW_SMTP_PASS are not set'); process.exit(1); }
+  const m = codeMail('123456');
+  sendMail(to, 'Gatewarden test: ' + m.subject, 'This is a test. Email sending works.\n\n' + m.text)
+    .then(() => { console.log('OK: test email sent to ' + to); process.exit(0); })
+    .catch(e => { console.log('FAILED: ' + e.message); process.exit(1); });
+  return;
+}
+
+/* ---------- storage ---------- */
 fs.mkdirSync(DIR, { recursive: true });
 let DB = { users: {}, ids: {}, tokens: {} };
 try { DB = Object.assign(DB, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) { /* first start */ }
@@ -36,13 +106,17 @@ function persist() {
 }
 
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
-function hashPw(pw, salt) { return crypto.scryptSync(pw, salt, 32).toString('hex'); }
 function newId() { for (;;) { const id = 'GW-' + String(crypto.randomInt(100000, 1000000)); if (!DB.ids[id]) return id; } }
-function pub(u) { return { id: u.id, username: u.username, name: u.name, created: u.created }; }
+function pub(u) { return { id: u.id, email: u.email, name: u.name, created: u.created }; }
 function cleanName(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+function cleanEmail(s) {
+  const e = String(s || '').trim().toLowerCase();
+  return /^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e) && e.length <= 120 ? e : '';
+}
+const domainOk = e => DOMAINS.includes('*') || DOMAINS.includes(e.split('@')[1]);
 function issue(u) {
   const t = crypto.randomBytes(32).toString('hex');
-  DB.tokens[sha(t)] = { u: u.username, exp: Date.now() + TOKEN_DAYS * 864e5 };
+  DB.tokens[sha(t)] = { u: u.email, exp: Date.now() + TOKEN_DAYS * 864e5 };
   return t;
 }
 function auth(req) {
@@ -55,14 +129,20 @@ function auth(req) {
   return u ? { u, k } : null;
 }
 
-// simple per-address limits: 12 login/register attempts per 10 minutes, 240 requests per minute
+/* codes live in memory only: {hash, exp, tries, sent:[times]} per email */
+const OTP = new Map();
 const hits = new Map();
 function limited(ip, kind, max, windowMs) {
   const key = kind + ':' + ip, now = Date.now(), a = (hits.get(key) || []).filter(t => now - t < windowMs);
   a.push(now); hits.set(key, a);
   return a.length > max;
 }
-setInterval(() => { const now = Date.now(); for (const [k, a] of hits) if (!a.length || now - a[a.length - 1] > 6e5) hits.delete(k); for (const k in DB.tokens) if (DB.tokens[k].exp < now) delete DB.tokens[k]; }, 6e5).unref();
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, a] of hits) if (!a.length || now - a[a.length - 1] > 36e5) hits.delete(k);
+  for (const [k, o] of OTP) if (o.exp < now && (!o.sent.length || now - o.sent[o.sent.length - 1] > 36e5)) OTP.delete(k);
+  for (const k in DB.tokens) if (DB.tokens[k].exp < now) delete DB.tokens[k];
+}, 6e5).unref();
 
 function send(res, code, obj) {
   const body = JSON.stringify(obj);
@@ -83,27 +163,41 @@ const server = http.createServer(async (req, res) => {
   const url = (req.url || '').split('?')[0].replace(/\/+$/, '');
   try {
     if (limited(ip, 'all', 240, 6e4)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
-    if (req.method === 'GET' && url === '/api/health') return send(res, 200, { ok: true });
+    if (req.method === 'GET' && url === '/api/health') return send(res, 200, { ok: true, mail: MAIL_ON });
 
-    if (req.method === 'POST' && (url === '/api/register' || url === '/api/login')) {
-      if (limited(ip, 'auth', 12, 6e5)) return send(res, 429, { error: 'Too many attempts. Try again in 10 minutes.' });
-      const b = await readBody(req);
-      const username = String(b.username || '').trim().toLowerCase(), password = String(b.password || '');
-      if (!/^[a-z0-9_]{3,20}$/.test(username)) return send(res, 400, { error: 'Username: 3-20 letters, numbers or _' });
-      if (password.length < 6 || password.length > 100) return send(res, 400, { error: 'Password: at least 6 characters' });
-      if (url === '/api/register') {
-        if (DB.users[username]) return send(res, 409, { error: 'That username is taken' });
-        const salt = crypto.randomBytes(16).toString('hex');
-        const u = { id: newId(), username, name: cleanName(b.name) || username, salt, hash: hashPw(password, salt), created: Date.now(), save: null, savedAt: 0 };
-        DB.users[username] = u; DB.ids[u.id] = username;
-        const token = issue(u); persist();
-        return send(res, 200, { token, user: pub(u) });
+    if (req.method === 'POST' && url === '/api/otp') {
+      if (!MAIL_ON) return send(res, 503, { error: 'Login is not available yet' });
+      const email = cleanEmail((await readBody(req)).email);
+      if (!email) return send(res, 400, { error: 'Type a valid email address' });
+      if (!domainOk(email)) return send(res, 400, { error: 'Please use a Gmail address (name@gmail.com)' });
+      const now = Date.now(), o = OTP.get(email) || { sent: [] };
+      o.sent = o.sent.filter(t => now - t < 36e5);
+      if (o.sent.length && now - o.sent[o.sent.length - 1] < OTP_WAIT) return send(res, 429, { error: 'A code was just sent. Wait a minute before asking again.' });
+      if (o.sent.length >= OTP_PER_HOUR || limited(ip, 'otp', 12, 36e5)) return send(res, 429, { error: 'Too many codes requested. Try again in an hour.' });
+      const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0'), m = codeMail(code);
+      try { await sendMail(email, m.subject, m.text); }
+      catch (e) { console.error('mail failed:', e.message); return send(res, 502, { error: 'Could not send the email. Try again in a moment.' }); }
+      o.hash = sha(email + ':' + code); o.exp = now + OTP_MIN * 6e4; o.tries = 0; o.sent.push(now); OTP.set(email, o);
+      return send(res, 200, { ok: true });
+    }
+
+    if (req.method === 'POST' && url === '/api/verify') {
+      if (limited(ip, 'auth', 30, 6e5)) return send(res, 429, { error: 'Too many attempts. Try again in 10 minutes.' });
+      const b = await readBody(req), email = cleanEmail(b.email), code = String(b.code || '').replace(/\D/g, '');
+      const o = email && OTP.get(email);
+      if (!o || !o.hash || o.exp < Date.now()) return send(res, 400, { error: 'That code has expired. Ask for a new one.' });
+      if (++o.tries > OTP_TRIES) { o.hash = null; return send(res, 400, { error: 'Too many wrong tries. Ask for a new code.' }); }
+      if (code.length !== 6 || !crypto.timingSafeEqual(Buffer.from(sha(email + ':' + code)), Buffer.from(o.hash))) return send(res, 400, { error: 'Wrong code. Check the email and try again.' });
+      o.hash = null;
+      let u = DB.users[email], isNew = false;
+      if (!u) {
+        isNew = true;
+        u = { id: newId(), email, name: '', created: Date.now(), save: null, savedAt: 0 };
+        u.name = 'Warden ' + u.id.slice(3);
+        DB.users[email] = u; DB.ids[u.id] = email;
       }
-      const u = DB.users[username];
-      const ok = u && crypto.timingSafeEqual(Buffer.from(hashPw(password, u.salt), 'hex'), Buffer.from(u.hash, 'hex'));
-      if (!ok) return send(res, 401, { error: 'Wrong username or password' });
       const token = issue(u); persist();
-      return send(res, 200, { token, user: pub(u) });
+      return send(res, 200, { token, user: pub(u), isNew });
     }
 
     const a = auth(req);
@@ -130,4 +224,4 @@ const server = http.createServer(async (req, res) => {
     return send(res, e.message === 'too large' ? 413 : 400, { error: e.message === 'too large' ? 'Request too large' : 'Bad request' });
   }
 });
-server.listen(PORT, HOST, () => console.log(`Gatewarden account server on http://${HOST}:${PORT}  (data: ${FILE})`));
+server.listen(PORT, HOST, () => console.log(`Gatewarden account server on http://${HOST}:${PORT}  (data: ${FILE}, email ${MAIL_ON ? 'from ' + SMTP.user : 'NOT configured'})`));
