@@ -557,6 +557,15 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .touch .authTabs{margin-bottom:8px;padding:4px}.touch .authTabs button{height:34px;font-size:14px}.touch .modal.auth .authS,.touch .modal .authHint{display:none}.touch .authForm .authLbl{margin-top:6px;margin-bottom:3px;font-size:13px}.touch .modal.auth .authIn{height:44px;font-size:16px}.touch .authForm{padding-top:14px!important}
 .authBtn.wait{filter:saturate(.6) brightness(.85);cursor:default}.authBtn:disabled{transform:none}
 #heroName .pName{color:#b8fff0;text-transform:none;font-weight:800}
+.swapRow{display:flex;gap:14px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.swapCard{pointer-events:auto;cursor:pointer;position:relative;width:200px;padding:16px 14px 14px;border-radius:18px;border:2px solid color-mix(in srgb,var(--hc) 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 16%,transparent),rgba(5,8,26,.45));color:#fff;font-family:'Outfit',system-ui,sans-serif;text-align:center;transition:transform .12s,box-shadow .12s,border-color .12s}
+.swapCard:hover{transform:translateY(-4px);border-color:var(--hc);box-shadow:0 12px 30px -8px var(--hc)}
+.swapCard img{width:104px;height:104px;display:block;margin:0 auto 6px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.swapCard b{display:block;font-size:20px;font-weight:800}.swapCard i{display:block;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--hc);margin:2px 0 10px;min-height:16px}
+.swHp{display:block;height:8px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}.swHp em{display:block;height:100%;background:linear-gradient(90deg,#ff5fa2,#ff9cc2)}
+.swapCard small{display:block;margin-top:5px;font-size:13px;font-weight:700;color:#cfd4ff}
+.swK{position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.touch .swK{display:none}.touch .swapCard{width:150px;padding:10px}.touch .swapCard img{width:70px;height:70px}
 </style>
 </head>
 <body>
@@ -3590,11 +3599,18 @@ function drawGatePow(c){const P0=S.gatePow;if(!P0||!P0.length||(S.phase!=='battl
   c.font='20px sans-serif';c.textAlign='center';c.textBaseline='middle';P0.forEach((k,i)=>{const a=F.t*0.9+i/P0.length*Math.PI*2,x=CORE.x+Math.cos(a)*66,y=CORE.y-92+Math.sin(a)*18;c.globalAlpha=0.55+0.45*(Math.sin(a)*0.5+0.5);c.fillStyle='rgba(8,10,34,.75)';c.beginPath();c.arc(x,y,14,0,Math.PI*2);c.fill();c.strokeStyle=GATE_POW[k].col;c.lineWidth=1.8;c.stroke();c.globalAlpha=1;c.fillStyle='#fff';c.fillText(GATE_POW[k].icon,x,y+1);});c.restore();}
 /* ---------- take control of a hired hero ---------- */
 function hiredAlive(){return S.army.filter(u=>UNIT[u.type].hero&&(F.units||[]).some(e=>e.uid===u.uid&&e.alive));}
-function swapHero(){const hr=F.hero;if(S.phase!=='battle'||!hr||!hr.alive||S.paused||S.modal||S.daily||F.endFx)return;
+/* TAB / the SWAP HERO button: with two or more hired heroes alive the player picks one from a small list (owner request);
+   with only one there is nothing to choose, so it swaps at once. */
+function openSwap(L){S.modal='swap';S.swapL=L.map(u=>u.uid);AU.click();
+  overlay(`<div class="modal" style="width:${Math.min(1100,260+L.length*215)}px"><h2>SWAP HERO</h2><p>Pick the hero you want to play as. Your current hero joins the army.</p><div class="swapRow">${L.map((u,i)=>{const k=UNIT[u.type].hero,H=HEROES[k],e=F.units.find(x=>x.uid===u.uid),hp=e?Math.round(clamp(e.hp/e.maxHp,0,1)*100):100,inf=UINFO[u.type]||[];return `<button class="swapCard" style="--hc:${H.col}" data-act="swapPick" data-arg="${i}"><span class="swK">${i+1}</span><img src="${IMG[k]}" alt=""><b>${H.name}</b><i>${esc(inf[0]||'')}</i><span class="swHp"><em style="width:${hp}%"></em></span><small>HP ${hp}%</small></button>`;}).join('')}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="swapClose">CANCEL</button></div></div>`);}
+function closeSwap(){if(S.modal!=='swap')return;S.modal=null;hideOverlay();}
+function pickSwap(i){if(S.modal!=='swap')return;const uid=(S.swapL||[])[i];if(uid==null)return;S.modal=null;hideOverlay();swapHero(uid);}
+function swapHero(uid){const hr=F.hero;if(S.phase!=='battle'||!hr||!hr.alive||S.paused||S.modal||S.daily||F.endFx)return;
   if(!S.army.some(u=>UNIT[u.type].hero)){toast('Hire a hero in the shop (slot 5), then press TAB to play as them','bad');return;}
   if(F.swapCd>0){toast(`Swap ready in ${Math.ceil(F.swapCd)}s`,'bad');AU.err();return;}
   const L=hiredAlive();if(!L.length){toast('Your hired heroes have fallen this wave','bad');AU.err();return;}
-  S.swapI=(S.swapI||0)+1;const u=L[S.swapI%L.length],e=F.units.find(x=>x.uid===u.uid),oldK=S.hero,newK=UNIT[u.type].hero,hx=hr.x,hy=hr.y,r0=hr.hp/hr.maxHp,r1=e.hp/e.maxHp,face=hr.face;
+  if(uid==null&&L.length>1){openSwap(L);return;}
+  const u=uid!=null?L.find(x=>x.uid===uid):L[0];if(!u)return;const e=F.units.find(x=>x.uid===u.uid),oldK=S.hero,newK=UNIT[u.type].hero,hx=hr.x,hy=hr.y,r0=hr.hp/hr.maxHp,r1=e.hp/e.maxHp,face=hr.face;
   S.hero=newK;u.type='x'+oldK;HSC=null;F.units=F.units.filter(x=>x!==e);
   const nh=makeHero(),st=hs();nh.x=e.x;nh.y=e.y;nh.maxHp=st.maxHp;nh.spd=st.spd;nh.hp=Math.max(1,st.maxHp*Math.max(0.35,r1));nh.inv=1.2;nh.face=face;F.hero=nh;
   syncField(false);const ne=F.units.find(x=>x.uid===u.uid);if(ne){ne.x=hx;ne.y=hy;ne.hp=Math.max(1,ne.maxHp*Math.max(0.35,r0));ne.spawnDelay=0;}
@@ -3991,6 +4007,8 @@ function doAct(a,arg){
   else if(a==='settingsP')showSettings('pause');
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();
+  else if(a==='swapPick')pickSwap(+arg);
+  else if(a==='swapClose')closeSwap();
   else if(a==='account'){ACC_MSG='';showAccount();}
   else if(a==='accBack'){ACC_STEP=0;ACC_MSG='';showAccount();}
   else if(a==='accMode'){ACC_MODE=arg==='register'?'register':arg==='reset'?'reset':'login';ACC_STEP=0;ACC_MSG='';const u=document.getElementById('accUser');if(u)ACC_EMAIL=u.value.trim().toLowerCase();ACC_PW=ACC_PW2='';showAccount();}
@@ -4065,6 +4083,7 @@ document.addEventListener('keydown',e=>{
   if(S.modal==='chest'){if(/^Digit[1-3]$/.test(e.code))pickRelic(+e.code.slice(5)-1);return;}
   if(S.modal==='pact'){if(/^Digit[1-3]$/.test(e.code))pickPact(+e.code.slice(5)-1);return;}
   if(S.modal==='event'){if(/^Digit[1-2]$/.test(e.code))pickEvent(+e.code.slice(5)-1);return;}
+  if(S.modal==='swap'){e.preventDefault();if(/^Digit[1-9]$/.test(e.code))pickSwap(+e.code.slice(5)-1);else if(e.code==='Escape'||e.code==='Tab'||ec==='Tab')closeSwap();return;}
   if(S.modal==='gatepow'){if(/^Digit[1-3]$/.test(e.code))pickGatePower(+e.code.slice(5)-1);return;}
   if(S.modal==='fshop'){if(/^Digit[1-5]$/.test(e.code))buyOffer(+e.code.slice(5)-1);else if(e.code==='KeyB'||e.code==='Escape'||e.code==='Enter')toggleFieldShop();return;}
   if(S.phase==='shop'&&!S.paused){if(/^Digit[1-5]$/.test(e.code))buyOffer(+e.code.slice(5)-1);else if(e.code==='Enter')startWave();else if(e.code==='KeyG')toggleFormation();else if(e.code==='Escape')togglePause();return;}
@@ -4195,7 +4214,7 @@ function boot(){ensureQuests();fit();initTouch();if(!P.gift){P.gift=1;P.shards+=
 const fontsReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 fontsReady.then(boot);
 initLang();
-window.__G={setLang,LANGS,gameOver,showVictory,LDUMP(){const out=new Set(),seen=new Set(),walk=(o,d)=>{if(o==null||d>5)return;if(typeof o==='string'){if(o.length<160&&/[A-Za-z]{2}/.test(o)&&!/^[#.]|^[a-z_]+$|\(|rgba|^M[0-9 -]/.test(o))out.add(o);return;}if(typeof o==='function'){for(const l of [0,1]){try{const r=o(l,'Captain');if(typeof r==='string')out.add(r);}catch(e){}}return;}if(typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k in o){if(['col','tint','base','pats','kit','icon','id','cls','proj','tgt','role2','summon','mus','bias','extra','gate','hero','mon','spr'].includes(k))continue;walk(o[k],d+1);}};for(const t of [BARK,UBARK,BIND_NAME,CARDS,RELICS,SKILLS,UNIT,UINFO,HEROES,ACH,GATE_POW,EVENTS,DAILY_MODS,MAPS,PERM,TOWERS,EVOS,SHRINES,THEMES,TUT,QUEST_T,TRAIN,ASC,BOSS_LINE,KEEPER,GUARD_NAME,UNLOCKS,RAR,BOSS_MOVE,LAND_BOSS])walk(t,0);for(const k in ED)out.add(ED[k].name);return [...out];},drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,pickGatePower,openGatePower,swapHero,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
+window.__G={setLang,LANGS,gameOver,showVictory,LDUMP(){const out=new Set(),seen=new Set(),walk=(o,d)=>{if(o==null||d>5)return;if(typeof o==='string'){if(o.length<160&&/[A-Za-z]{2}/.test(o)&&!/^[#.]|^[a-z_]+$|\(|rgba|^M[0-9 -]/.test(o))out.add(o);return;}if(typeof o==='function'){for(const l of [0,1]){try{const r=o(l,'Captain');if(typeof r==='string')out.add(r);}catch(e){}}return;}if(typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k in o){if(['col','tint','base','pats','kit','icon','id','cls','proj','tgt','role2','summon','mus','bias','extra','gate','hero','mon','spr'].includes(k))continue;walk(o[k],d+1);}};for(const t of [BARK,UBARK,BIND_NAME,CARDS,RELICS,SKILLS,UNIT,UINFO,HEROES,ACH,GATE_POW,EVENTS,DAILY_MODS,MAPS,PERM,TOWERS,EVOS,SHRINES,THEMES,TUT,QUEST_T,TRAIN,ASC,BOSS_LINE,KEEPER,GUARD_NAME,UNLOCKS,RAR,BOSS_MOVE,LAND_BOSS])walk(t,0);for(const k in ED)out.add(ED[k].name);return [...out];},drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,pickGatePower,openGatePower,swapHero,syncField,pickSwap,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
 })();
 </script>
 </body>
