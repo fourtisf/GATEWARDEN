@@ -567,6 +567,20 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .swapCard small{display:block;margin-top:5px;font-size:13px;font-weight:700;color:#cfd4ff}
 .swK{position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.1);border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
 .touch .swK{display:none}.touch .swapCard{width:150px;padding:10px}.touch .swapCard img{width:70px;height:70px}
+.pc2{padding:14px;gap:8px}.pTop{display:flex;gap:11px;align-items:center}.pc2 .pi{font-size:30px;width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:rgba(180,140,255,.14);flex:none}
+.pc2 .pn{font-size:17px;font-weight:800}.pc2 .pd{font-size:13.5px;color:#b9bfe8;line-height:1.3}
+.pLv{display:flex;align-items:center;gap:10px}.pLv span{font:800 12px 'Outfit',sans-serif;letter-spacing:.6px;color:#cfc2ff;white-space:nowrap}.pLv .pips{flex:1;margin:0}.pc2 .pip{height:7px}
+.pNow{display:flex;justify-content:space-between;gap:8px;font:600 13.5px 'Outfit',sans-serif;color:#9aa2d4}.pNow b{color:#fff;font-weight:700;text-align:right}.pNow.nx b{color:#7dffb0}
+.pc2 .pbuy{height:40px;font-size:13.5px;letter-spacing:.6px;margin-top:4px}.pc2 .pbuy:disabled{background:rgba(255,255,255,.08);color:#9aa2d4;cursor:default}.pc2.maxed{border-color:rgba(62,242,208,.45)}.pc2.maxed .pbuy:disabled{background:rgba(62,242,208,.14);color:var(--teal)}
+.achProg{display:flex;align-items:center;gap:14px;max-width:560px;margin:10px auto 4px}.achProg b{font:800 24px 'Outfit',sans-serif;color:#fff;white-space:nowrap}.achProg i{font:800 15px 'Outfit',sans-serif;font-style:normal;color:var(--teal)}
+.apBar{flex:1;height:12px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}.apBar em{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#3ef2d0,#8ffcea)}
+.modal .achHint{font-size:14.5px;color:#b9bfe8;margin:14px 0 10px}
+.achM .achList{gap:9px;max-height:468px;overflow-y:auto;pointer-events:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:rgba(62,242,208,.5) transparent}.touch .achM .achList{max-height:none;overflow:visible;padding-right:0}.achList.al3{grid-template-columns:repeat(3,1fr)}.achList.al2{grid-template-columns:repeat(2,1fr)}
+.ach.ac2{padding:9px 14px;gap:12px;border-radius:14px;min-height:58px}.ac2 .ai{width:40px;height:40px;font-size:21px;flex:none}.ac2 .aTx{min-width:0}.ac2 .an{font-size:15px;font-weight:800}.ac2 .ad{font-size:13px;color:#aab2e0;line-height:1.25}
+.ac2 .ar{font-size:14px;padding:4px 10px;border-radius:999px;background:rgba(180,140,255,.14)}.ac2.done{background:rgba(62,242,208,.08)}.ac2.done .ar{background:rgba(62,242,208,.2);color:var(--teal);font-size:16px}
+.ac2:not(.done) .an{color:#cfd4ff}
+.recGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:8px}.recGrid.r4{grid-template-columns:repeat(4,1fr)}.recGrid .sbox{padding:14px 8px}.recGrid .sbox .v{font-size:30px}.recGrid .sbox .k{font-size:12px;line-height:1.25;margin-top:4px}
+.touch .achList.al3,.touch .achList.al2{grid-template-columns:repeat(2,1fr)}.touch .recGrid{grid-template-columns:repeat(3,1fr)}.touch .recGrid.r4{grid-template-columns:repeat(4,1fr)}.touch .permGrid{grid-template-columns:repeat(2,1fr)}
 </style>
 </head>
 <body>
@@ -832,14 +846,14 @@ const MAPS={
 };
 const MAP_ORDER=['ruins','cave','frost','dunes','marsh','grave','storm','hell'];
 const PERM={
-  might:{icon:'⚔️',name:'Hero Damage',d:'+6% damage',max:10,base:30,g:1.35},
-  vigor:{icon:'❤️',name:'Hero Health',d:'+12 max HP',max:10,base:25,g:1.35},
-  fortress:{icon:'🏰',name:'Gate Health',d:'+30 Gate HP',max:10,base:25,g:1.35},
-  fortune:{icon:'💰',name:'More Gold',d:'+8% gold',max:8,base:35,g:1.4},
-  insight:{icon:'📘',name:'More XP',d:'+8% XP',max:8,base:35,g:1.4},
-  swift:{icon:'👟',name:'Move Speed',d:'+4% move speed',max:5,base:40,g:1.45},
-  purse:{icon:'👛',name:'Starting Gold',d:'+15 starting gold',max:5,base:30,g:1.5},
-  reroll:{icon:'🎲',name:'Card Rerolls',d:'+1 card reroll every wave',max:3,base:80,g:1.8},
+  might:{v:6,u:'% damage',t:'Your hero hits harder.',icon:'⚔️',name:'Hero Damage',d:'+6% damage',max:10,base:30,g:1.35},
+  vigor:{v:12,u:' health',t:'Your hero has more health.',icon:'❤️',name:'Hero Health',d:'+12 max HP',max:10,base:25,g:1.35},
+  fortress:{v:30,u:' Gate health',t:'The Gate has more health.',icon:'🏰',name:'Gate Health',d:'+30 Gate HP',max:10,base:25,g:1.35},
+  fortune:{v:8,u:'% gold',t:'Enemies drop more gold.',icon:'💰',name:'More Gold',d:'+8% gold',max:8,base:35,g:1.4},
+  insight:{v:8,u:'% XP',t:'Your hero levels up faster.',icon:'📘',name:'More XP',d:'+8% XP',max:8,base:35,g:1.4},
+  swift:{v:4,u:'% speed',t:'Your hero moves faster.',icon:'👟',name:'Move Speed',d:'+4% move speed',max:5,base:40,g:1.45},
+  purse:{v:15,u:' gold at the start',t:'Start every run with extra gold.',icon:'👛',name:'Starting Gold',d:'+15 starting gold',max:5,base:30,g:1.5},
+  reroll:{v:1,u:' card change per wave',t:'Swap the cards you are offered on level up.',icon:'🎲',name:'Card Rerolls',d:'+1 card reroll every wave',max:3,base:80,g:1.8},
 };
 const ACH=[
   {id:'w5',icon:'🛡️',name:'First Stand',d:'Clear wave 5',r:20},
@@ -897,7 +911,7 @@ const SKINS={default:{name:'Classic',f:'',lv:1,col:'#8f98c9'},crimson:{name:'Cri
  phantom:{name:'Phantom',f:'grayscale(1) brightness(1.5) contrast(1.15) opacity(.82)',lv:99,gem:120,col:'#e8ecff'},prism:{name:'Prism',f:'hue-rotate(200deg) saturate(2.2) brightness(1.2) contrast(1.1)',lv:99,gem:150,col:'#ff5fa2'}};
 /* ---- Diamonds: a second currency for cosmetics only (premium skins). Earned by playing; top-up packs are listed in TOPUP
    but real payment needs a provider (Steam microtransactions or a web payment page), see gemTopup(). ---- */
-const GEM='💎';const TOPUP=[{id:'s',gems:80,price:'US$0.99'},{id:'m',gems:250,price:'US$2.99',tag:'POPULAR'},{id:'l',gems:600,price:'US$5.99',tag:'BEST VALUE'}];
+const GEM='💎';const TOPUP=[{id:'s',gems:80,price:'US$1.99'},{id:'m',gems:250,price:'US$4.99',tag:'POPULAR'},{id:'l',gems:600,price:'US$9.99',tag:'BEST VALUE'}];
 /* Premium skins are per hero: three each, bought with Diamonds, and they give stats while worn (owner's decision). */
 const HSKIN={captain:[['ember','Flame Captain'],['glacier','Frost Commander'],['prism','Gate Champion']],ranger:[['neon','Forest Stalker'],['ember','Sunfire Hunter'],['phantom','Ghost Archer']],shade:[['royal','Night Prince'],['phantom','White Death'],['prism','Blood Moon']],arcanist:[['glacier','Ice Sage'],['neon','Venom Sage'],['prism','Star Oracle']],warden:[['ember','Forge Guardian'],['royal','Royal Bulwark'],['phantom','Iron Ghost']]};
 const HSK_TIER=[{gem:60,dmg:0.05,hp:0},{gem:110,dmg:0.08,hp:0.05},{gem:170,dmg:0.12,hp:0.10}];
@@ -3720,10 +3734,10 @@ function gameOver(){
   if(S.phase==='over')return;
   S.phase='over';S.modal=null;AU.lose();shake(26);F.endFx={k:'lose',t:0};F.hitStop=0.25;burst(CORE.x,CORE.y-60,'#ff5fa2',90,540);burst(CORE.x,CORE.y-60,'#ffffff',50,380);for(let i=0;i<3;i++)ring(CORE.x,CORE.y-30,'#ff5fa2',160+i*120,.6+i*0.15);
   const sh=finishRun(false);syncMusic();
-  setTimeout(()=>{overlay(`<div class="modal endLose"><div class="endIcon">💔</div><h1 style="color:#ff9cc2">THE GATE HAS FALLEN</h1><p>${HEROES[S.hero].name} held ${MAPS[S.map].name} until wave ${S.wave}.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn primary" data-act="again">TRY AGAIN</button><button class="btn mbtn ghost" data-act="sanctum">SANCTUM</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);},TEST.fast||TEST.turbo?20:3000);
+  setTimeout(()=>{overlay(`<div class="modal endLose"><div class="endIcon">💔</div><h1 style="color:#ff9cc2">THE GATE HAS FALLEN</h1><p>${HEROES[S.hero].name} held ${MAPS[S.map].name} until wave ${S.wave}.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn primary" data-act="again">TRY AGAIN</button><button class="btn mbtn ghost" data-act="sanctum">UPGRADES</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);},TEST.fast||TEST.turbo?20:3000);
 }
 function showVictory(){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">THE GATE STANDS</h1><p>All 20 waves cleared on ${MAPS[S.map].name}. The Demon Lord is slain.</p>${statsHTML()}${endHTML(S.shardsEarned||0)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">ENDLESS MODE</button><button class="btn mbtn primary" data-act="again">NEW RUN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
-function shardHTML(sh){return `<div class="shardLine">${ICON_SHARD} +${sh} SOUL SHARDS · total ${P.shards}</div><p style="font-size:13px;margin-top:8px">Spend Soul Shards in the Sanctum on permanent upgrades and new heroes.</p>`;}
+function shardHTML(sh){return `<div class="shardLine">${ICON_SHARD} +${sh} SOUL SHARDS · total ${P.shards}</div><p style="font-size:13px;margin-top:8px">Spend Soul Shards on permanent upgrades (UPGRADES) and new heroes (HERO SHOP).</p>`;}
 function statsHTML(){const s=S.stats;return `<div class="statsRow">${[['WAVE',S.wave],['LEVEL',S.level],['KILLS',s.kills],['BEST COMBO',s.maxCombo],['ELITES',s.elites],['BOSSES',s.bosses]].map(([k,v])=>`<div class="sbox"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('')}</div><p style="margin-top:12px;font-size:13px">Best on ${MAPS[S.map].name}: wave ${P.best[S.map]||0}</p>`;}
 function newRun(hero,map,opt){
   opt=opt||{};hideOverlay();const sp=S.speed;hero=hero||P.last.hero;map=map||P.last.map;
@@ -3783,7 +3797,7 @@ function showTitle(){
    <button class="btn mbtn ${r?'ghost':'primary'}" data-act="play">${r?'NEW RUN':'PLAY'}</button>
    <div class="tmGrid">
     <button class="btn mbtn ghost" data-act="heroshop">HERO SHOP${HERO_ORDER.some(k=>!P.heroes[k]&&P.shards>=HEROES[k].cost)?' <span style="color:#ff5fa2">●</span>':''}</button>
-    <button class="btn mbtn ghost" data-act="sanctum">SANCTUM</button>
+    <button class="btn mbtn ghost" data-act="sanctum">UPGRADES</button>
     <button class="btn mbtn ghost" data-act="missions">MISSIONS</button>
     <button class="btn mbtn ghost" data-act="achievements">AWARDS <span style="opacity:.6">${Object.keys(P.ach).length}/${ACH.length}</span></button>
     <button class="btn mbtn ghost" data-act="beast">BESTIARY <span style="opacity:.6">${Object.keys(P.tame||{}).length}/${MONS.length}</span></button>
@@ -3847,10 +3861,13 @@ function unlockHero(k){
 }
 function showSanctum(){
   MENU='sanctum';
-  const cards=Object.entries(PERM).map(([k,p])=>{const lv=P.perm[k],max=lv>=p.max,c=permCost(k);
-    return `<div class="pcard"><div class="pi">${p.icon}</div><div class="pn">${p.name}</div><div class="pd">${p.d} per level</div><div class="pips">${Array.from({length:p.max},(_,i)=>`<div class="pip ${i<lv?'on':''}"></div>`).join('')}</div><button class="pbuy" data-act="perm" data-arg="${k}" ${max||P.shards<c?'disabled':''}>${max?'MAXED':`${ICON_SHARD} ${c}`}</button></div>`;}).join('');
-  overlay(`<div class="modal" style="width:1000px"><h2>SANCTUM</h2><p>Spend Soul Shards here. These upgrades stay forever and work in every run.</p><div class="shardLine">${ICON_SHARD} ${P.shards} SOUL SHARDS</div>
-  <div class="permGrid" style="margin-top:18px">${cards}</div>
+  const cards=Object.entries(PERM).map(([k,p])=>{const lv=P.perm[k],max=lv>=p.max,c=permCost(k),can=P.shards>=c;
+    return `<div class="pcard pc2 ${max?'maxed':''}"><div class="pTop"><div class="pi">${p.icon}</div><div><div class="pn">${p.name}</div><div class="pd">${p.t}</div></div></div>
+      <div class="pLv"><span>LEVEL ${lv} / ${p.max}</span><div class="pips">${Array.from({length:p.max},(_,i)=>`<div class="pip ${i<lv?'on':''}"></div>`).join('')}</div></div>
+      <div class="pNow"><span>Now</span><b>${lv?'+'+lv*p.v+p.u:'No bonus yet'}</b></div>${max?'':`<div class="pNow nx"><span>Next level</span><b>+${(lv+1)*p.v}${p.u}</b></div>`}
+      <button class="pbuy" data-act="perm" data-arg="${k}" ${max||!can?'disabled':''}>${max?'MAX LEVEL ✓':can?`UPGRADE · ${ICON_SHARD} ${c}`:`NEED ${ICON_SHARD} ${c}`}</button></div>`;}).join('');
+  overlay(`<div class="modal" style="width:1120px"><h2>PERMANENT UPGRADES</h2><p>Buy an upgrade once and keep it forever, in every run. You pay with Soul Shards, which you earn by playing.</p><div class="shardLine">YOU HAVE ${ICON_SHARD} ${P.shards} SOUL SHARDS</div>
+  <div class="permGrid" style="margin-top:16px">${cards}</div>
   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button><button class="btn mbtn primary" data-act="play">PLAY ▶</button></div></div>`);
 }
 function buyPerm(k){
@@ -3858,13 +3875,20 @@ function buyPerm(k){
   if(P.shards<c){toast('Not enough Soul Shards','bad');AU.err();return;}
   P.shards-=c;P.perm[k]++;saveP();AU.buy();showSanctum();
 }
+let ACHTAB='awards';
 function showAch(){
-  MENU='ach';
-  const list=ACH.map(a=>`<div class="ach ${P.ach[a.id]?'done':''}"><div class="ai">${a.icon}</div><div><div class="an">${a.name}</div><div class="ad">${a.d}</div></div><div class="ar">${P.ach[a.id]?'✓':`${ICON_SHARD} ${a.r}`}</div></div>`).join('');
-  const st=P.stats;
-  overlay(`<div class="modal" style="width:1280px"><h2>ACHIEVEMENTS</h2><p>${Object.keys(P.ach).length} / ${ACH.length} unlocked · ${st.runs} runs · ${st.wins} wins · ${st.kills} total kills</p>
-  <div class="statsRow recRow">${MAP_ORDER.map(k=>`<div class="sbox"><div class="v">${P.best[k]||0}</div><div class="k">BEST WAVE · ${MAPS[k].name.toUpperCase()}</div></div>`).join('')}<div class="sbox"><div class="v">${P.rec.combo}</div><div class="k">BEST COMBO</div></div><div class="sbox"><div class="v">${P.rec.kills}</div><div class="k">MOST KILLS IN A RUN</div></div><div class="sbox"><div class="v">${P.rec.level}</div><div class="k">HIGHEST LEVEL</div></div></div>
-  <div class="achList" style="margin-top:12px">${list}</div><div class="sec" style="margin-top:16px;text-align:left;color:#cfd4ff">CARD COLLECTION <span style="color:var(--muted)">· ${UNLOCKS.filter(u=>P.unl[u.id]).length} / ${UNLOCKS.length} unlocked</span></div><div class="achList">${UNLOCKS.map(u=>{const cd=CARDS.find(c=>c.id===u.id),on=!!P.unl[u.id];return `<div class="ach ${on?'done':''}"><div class="ai">${cd.icon}</div><div><div class="an">${cd.name}</div><div class="ad">${on?cd.d(0):u.txt}</div></div><div class="ar">${on?'✓':'🔒'}</div></div>`;}).join('')}</div><div class="mbtns" style="margin-top:14px"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);
+  MENU='ach';const st=P.stats,got=ACH.filter(a=>P.ach[a.id]).length,cardsGot=UNLOCKS.filter(u=>P.unl[u.id]).length;
+  const tab=(k,l)=>`<button class="btn mbtn small ${ACHTAB===k?'primary':'ghost'}" data-act="achTab" data-arg="${k}">${l}</button>`;
+  const row=(done,icon,name,desc,right)=>`<div class="ach ac2 ${done?'done':''}"><div class="ai">${icon}</div><div class="aTx"><div class="an">${name}</div><div class="ad">${desc}</div></div><div class="ar">${right}</div></div>`;
+  const box=(v,k)=>`<div class="sbox"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  let body;
+  if(ACHTAB==='records')body=`<div class="secT">YOUR BEST</div><div class="recGrid">${box(P.rec.combo,'BEST COMBO')}${box(P.rec.kills,'MOST KILLS IN A RUN')}${box(P.rec.level,'HIGHEST LEVEL')}${box(st.runs,'RUNS PLAYED')}${box(st.wins,'RUNS WON')}${box(st.kills,'TOTAL KILLS')}</div><div class="secT">BEST WAVE IN EACH LAND</div><div class="recGrid r4">${MAP_ORDER.map(k=>box(P.best[k]||0,MAPS[k].name.toUpperCase())).join('')}</div>`;
+  else if(ACHTAB==='cards')body=`<p class="achHint">Unlock these to find new cards when you level up.</p><div class="achList al2">${UNLOCKS.slice().sort((a,b)=>(P.unl[b.id]?1:0)-(P.unl[a.id]?1:0)).map(u=>{const cd=CARDS.find(c=>c.id===u.id),on=!!P.unl[u.id];return row(on,cd.icon,cd.name,on?cd.d(0):u.txt,on?'✓':'🔒');}).join('')}</div>`;
+  else body=`<p class="achHint">Finish a goal to earn Soul Shards. Finished goals are shown first.</p><div class="achList al3">${ACH.slice().sort((a,b)=>(P.ach[b.id]?1:0)-(P.ach[a.id]?1:0)).map(a=>row(P.ach[a.id],a.icon,a.name,a.d,P.ach[a.id]?'✓':`${ICON_SHARD} ${a.r}`)).join('')}</div>`;
+  overlay(`<div class="modal achM" style="width:1180px"><h2>ACHIEVEMENTS</h2>
+  <div class="achProg"><b>${got} / ${ACH.length}</b><span class="apBar"><em style="width:${Math.round(got/ACH.length*100)}%"></em></span><i>${Math.round(got/ACH.length*100)}%</i></div>
+  <div class="howTabs">${tab('awards',`GOALS ${got}/${ACH.length}`)}${tab('records','RECORDS')}${tab('cards',`CARDS ${cardsGot}/${UNLOCKS.length}`)}</div>
+  ${body}<div class="mbtns" style="margin-top:16px"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);
 }
 function showSettings(from){
   MENU='settings';SETFROM=from||SETFROM||'main';
@@ -4014,6 +4038,7 @@ function doAct(a,arg){
   else if(a==='settingsP')showSettings('pause');
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();
+  else if(a==='achTab'){ACHTAB=arg==='records'?'records':arg==='cards'?'cards':'awards';showAch();}
   else if(a==='swapPick')pickSwap(+arg);
   else if(a==='swapClose')closeSwap();
   else if(a==='account'){ACC_MSG='';showAccount();}
