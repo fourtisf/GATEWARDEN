@@ -3,7 +3,8 @@
    Run:  node server.js      (listens on 127.0.0.1:8787; nginx forwards /api/ to it)
    Data: ./data/users.json   (override with GW_DATA_DIR).
 
-   Players log in with their email address and a 6-digit code sent to it (no passwords).
+   Players create an account with email + password; a 6-digit code sent to the email confirms it once.
+   After that they log in with email + password. The code is used again only for a forgotten password.
    Sending needs an SMTP mailbox (port 465, TLS). The owner uses support@gatewarden.fun on Hostinger
    (GW_SMTP_HOST=smtp.hostinger.com, the mailbox password); Gmail with an App Password also works:
      GW_SMTP_USER=yourgame@gmail.com   GW_SMTP_PASS=<16-letter app password>
@@ -13,8 +14,9 @@
 
    API (JSON in, JSON out):
      GET  /api/health                    -> {ok, mail}      mail=false until SMTP is configured
-     POST /api/otp      {email}          -> {ok}            sends the code
-     POST /api/verify   {email, code}    -> {token, user, isNew}
+     POST /api/otp      {email, password, mode}  -> {ok}    mode "register" or "reset"; sends the code
+     POST /api/verify   {email, code}    -> {token, user, isNew}   creates the account / sets the new password
+     POST /api/login    {email, password} -> {token, user}
      POST /api/logout                    (Authorization: Bearer <token>)
      GET  /api/me                        -> {user}
      POST /api/name     {name}           -> {user}
@@ -107,6 +109,8 @@ function persist() {
 }
 
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
+const pwOk = p => typeof p === 'string' && p.length >= 8 && p.length <= 100;
 function newId() { for (;;) { const id = 'GW-' + String(crypto.randomInt(100000, 1000000)); if (!DB.ids[id]) return id; } }
 function pub(u) { return { id: u.id, email: u.email, name: u.name, created: u.created }; }
 function cleanName(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
@@ -168,9 +172,13 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && url === '/api/otp') {
       if (!MAIL_ON) return send(res, 503, { error: 'Login is not available yet' });
-      const email = cleanEmail((await readBody(req)).email);
+      const b = await readBody(req), email = cleanEmail(b.email), mode = b.mode === 'reset' ? 'reset' : 'register';
       if (!email) return send(res, 400, { error: 'Type a valid email address' });
       if (!domainOk(email)) return send(res, 400, { error: 'Please use a Gmail address (name@gmail.com)' });
+      if (!pwOk(b.password)) return send(res, 400, { error: 'Password: at least 8 characters' });
+      const had = DB.users[email];
+      if (mode === 'register' && had && had.hash) return send(res, 409, { error: 'This email already has an account. Log in instead.' });
+      if (mode === 'reset' && !had) return send(res, 404, { error: 'No account uses this email. Create one first.' });
       const now = Date.now(), o = OTP.get(email) || { sent: [] };
       o.sent = o.sent.filter(t => now - t < 36e5);
       if (o.sent.length && now - o.sent[o.sent.length - 1] < OTP_WAIT) return send(res, 429, { error: 'A code was just sent. Wait a minute before asking again.' });
@@ -178,6 +186,7 @@ const server = http.createServer(async (req, res) => {
       const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0'), m = codeMail(code);
       try { await sendMail(email, m.subject, m.text); }
       catch (e) { console.error('mail failed:', e.message); return send(res, 502, { error: 'Could not send the email. Try again in a moment.' }); }
+      o.salt = crypto.randomBytes(16).toString('hex'); o.pw = hashPw(b.password, o.salt);   // applied when the code is confirmed
       o.hash = sha(email + ':' + code); o.exp = now + OTP_MIN * 6e4; o.tries = 0; o.sent.push(now); OTP.set(email, o);
       return send(res, 200, { ok: true });
     }
@@ -197,8 +206,25 @@ const server = http.createServer(async (req, res) => {
         u.name = 'Warden ' + u.id.slice(3);
         DB.users[email] = u; DB.ids[u.id] = email;
       }
+      if (o.pw) {
+        u.salt = o.salt; u.hash = o.pw; o.pw = o.salt = null;
+        for (const k in DB.tokens) if (DB.tokens[k].u === email) delete DB.tokens[k];   // a new password logs other devices out
+      }
       const token = issue(u); persist();
       return send(res, 200, { token, user: pub(u), isNew });
+    }
+
+    if (req.method === 'POST' && url === '/api/login') {
+      if (limited(ip, 'auth', 30, 6e5)) return send(res, 429, { error: 'Too many attempts. Try again in 10 minutes.' });
+      const b = await readBody(req), email = cleanEmail(b.email), pw = String(b.password || '');
+      if (!email || !pw || pw.length > 100) return send(res, 401, { error: 'Wrong email or password' });
+      if (limited(email, 'pw', 10, 9e5)) return send(res, 429, { error: 'Too many attempts. Try again in 15 minutes.' });
+      const u = DB.users[email];
+      if (u && !u.hash) return send(res, 401, { error: 'This account has no password yet. Use "Forgot password" to set one.' });
+      const ok = u && crypto.timingSafeEqual(Buffer.from(hashPw(pw, u.salt), 'hex'), Buffer.from(u.hash, 'hex'));
+      if (!ok) return send(res, 401, { error: 'Wrong email or password' });
+      const token = issue(u); persist();
+      return send(res, 200, { token, user: pub(u) });
     }
 
     const a = auth(req);

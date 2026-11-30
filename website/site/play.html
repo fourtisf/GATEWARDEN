@@ -571,6 +571,13 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .authLink{pointer-events:auto;cursor:pointer;background:none;border:none;padding:6px 2px;font:700 14.5px 'Outfit',system-ui,sans-serif;color:#9fdccf}.authLink:hover{color:#fff;text-decoration:underline}.authLink:disabled{color:#6f77a8;cursor:default;text-decoration:none}
 .authForm>.authLink{margin:auto auto 0;padding-top:18px}
 .touch .modal.auth{width:560px}.touch .authGrid{grid-template-columns:1fr;min-height:0}.touch .authArt{display:none}.touch .authForm{padding:18px 26px 16px}.touch .authSteps{margin-bottom:10px}.touch .authT{font-size:25px;margin-bottom:4px}.touch .modal .authS{font-size:14.5px;margin-bottom:10px}.touch .authIn{height:50px}.touch .otpBox{height:54px;font-size:26px}.touch .authBtn{height:50px!important;margin-top:12px}.touch .authMail{margin:-6px 0 10px;font-size:16px}.touch .modal .authNote{margin-top:8px}.touch .authForm>.authLink{padding-top:6px}
+.authTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin-bottom:22px;border-radius:15px;background:rgba(5,8,26,.5);border:1px solid rgba(255,255,255,.1)}
+.authTabs button{pointer-events:auto;cursor:pointer;height:42px;border:none;border-radius:11px;background:none;color:#9aa2d4;font:800 15px 'Outfit',system-ui,sans-serif}.authTabs button.on{background:linear-gradient(180deg,#3b4496,#2a3280);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}.authTabs button:not(.on):hover{color:#fff}
+.authForm .authLbl{margin-top:14px}.authForm .authLbl:first-of-type{margin-top:0}
+.authPwW{position:relative}.authPwW .authIn{padding-right:56px}.authEye{pointer-events:auto;cursor:pointer;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:none;border-radius:11px;background:rgba(255,255,255,.06);font-size:18px;color:#fff}.authEye:hover{background:rgba(255,255,255,.14)}
+.modal .authHint{font:500 13.5px 'Outfit',system-ui,sans-serif;color:#8f97c9;margin:8px 0 0;text-align:left}
+.modal.auth .authS{margin-bottom:18px}.modal.auth .authIn{height:54px}.modal.auth .authSteps{margin-bottom:20px}.authForm{padding-top:32px!important}
+.touch .authTabs{margin-bottom:8px;padding:4px}.touch .authTabs button{height:34px;font-size:14px}.touch .modal.auth .authS,.touch .modal .authHint{display:none}.touch .authForm .authLbl{margin-top:6px;margin-bottom:3px;font-size:13px}.touch .modal.auth .authIn{height:44px;font-size:16px}.touch .authForm{padding-top:14px!important}
 </style>
 </head>
 <body>
@@ -1011,7 +1018,7 @@ async function accCall(method,path,body){const h={'Content-Type':'application/js
   let r;try{r=await fetch(ACC_API+path,{method,headers:h,body:body?JSON.stringify(body):undefined});}catch(e){throw new Error('Cannot reach the account server. Check your connection.');}
   let j={};try{j=await r.json();}catch(e){}if(!r.ok){if(r.status===401&&ACC){ACC=null;accStore();}throw new Error(j.error||'Something went wrong');}return j;}
 function accCheck(){if(!ACC_API||ACC_OK!==null)return;ACC_OK=false;fetch(ACC_API+'/health').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok&&(j.mail||ACC)){ACC_OK=true;if(S.phase==='title'&&MENU==='main')showTitle();if(ACC)accCall('GET','/me').then(j=>{ACC.user=j.user;accStore();accSync(false);}).catch(()=>{if(S.phase==='title'&&MENU==='main')showTitle();});}}).catch(()=>{});}
-function accChip(){if(!ACC_API||!ACC_OK)return '';return ACC?`<button class="accChip" data-act="account"><b>👤 ${esc(ACC.user.name)}</b><span>ID ${esc(ACC.user.id)}</span></button>`:`<button class="accChip out" data-act="account">👤 LOG IN<span>WITH GMAIL</span></button>`;}
+function accChip(){if(!ACC_API||!ACC_OK)return '';return ACC?`<button class="accChip" data-act="account"><b>👤 ${esc(ACC.user.name)}</b><span>ID ${esc(ACC.user.id)}</span></button>`:`<button class="accChip out" data-act="account">👤 LOG IN<span>CREATE ACCOUNT</span></button>`;}
 function accBackBtn(){return accGate()?(HOME_URL?'<button class="btn mbtn ghost" data-act="home">⌂ HOME</button>':''):'<button class="btn mbtn ghost" data-act="back">BACK</button>';}
 function showAccount(){MENU='account';const m=ACC_MSG?`<div class="accMsg">${esc(ACC_MSG)}</div>`:'';
   if(ACC){overlay(`<div class="modal" style="width:620px"><h2>MY ACCOUNT</h2><div class="accId"><span>PLAYER ID</span><b>${esc(ACC.user.id)}</b><button class="btn mbtn ghost small" data-act="accCopy">COPY</button></div>
@@ -1022,18 +1029,28 @@ function showAccount(){MENU='account';const m=ACC_MSG?`<div class="accMsg">${esc
   const art=`<div class="authArt">${GW_LOGO?`<img class="authLogo" src="${GW_LOGO}" alt="Gatewarden">`:'<div class="bigLogo" style="font-size:40px">GATE<span>WARDEN</span></div>'}
     <div class="authHeroes">${HERO_ORDER.map(h=>`<img src="${IMG[h]}" alt="">`).join('')}</div>
     <div class="authPitch">One account. Your progress everywhere.</div>
-    <ul class="authList"><li><i>💾</i><span>Progress saved to your account</span></li><li><i>🪪</i><span>Your own name and player ID</span></li><li><i>🔑</i><span>No password to remember</span></li></ul></div>`;
-  const steps=`<div class="authSteps"><span class="${step===0?'on':'done'}"><b>${step===0?'1':'✓'}</b>Email</span><em></em><span class="${step===1?'on':''}"><b>2</b>Code</span></div>`;
+    <ul class="authList"><li><i>💾</i><span>Progress saved to your account</span></li><li><i>🪪</i><span>Your own name and player ID</span></li><li><i>🔑</i><span>Forgot your password? Reset it by email</span></li></ul></div>`;
+  const reg=ACC_MODE==='register',rst=ACC_MODE==='reset';
+  const steps=`<div class="authSteps"><span class="${step===0?'on':'done'}"><b>${step===0?'1':'✓'}</b>${rst?'New password':'Your details'}</span><em></em><span class="${step===1?'on':''}"><b>2</b>Email code</span></div>`;
+  const tabs=`<div class="authTabs"><button class="${reg?'':'on'}" data-act="accMode" data-arg="login">Log in</button><button class="${reg?'on':''}" data-act="accMode" data-arg="register">Create account</button></div>`;
   const exit=gate?(HOME_URL?'<button class="authLink" data-act="home">⌂ Back to the home page</button>':''):'<button class="authLink" data-act="back">← Back to the menu</button>';
+  const mailF=`<label class="authLbl" for="accUser">Gmail address</label><input id="accUser" class="authIn" type="email" maxlength="120" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(ACC_EMAIL)}">`;
+  const pwF=(id,lbl,val,ac)=>`<label class="authLbl" for="${id}">${lbl}</label><div class="authPwW"><input id="${id}" class="authIn authPw" type="password" maxlength="100" autocomplete="${ac}" value="${esc(val)}"><button type="button" class="authEye" data-act="accEye" aria-label="Show password">👁</button></div>`;
   const form=step===1?`${steps}<h3 class="authT">Check your email</h3><p class="authS">We sent a 6-digit code to</p><div class="authMail">${esc(ACC_EMAIL)}</div>
      <div class="otpRow">${[0,1,2,3,4,5].map(n=>`<input class="otpBox" ${n===0?'id="accCode" autocomplete="one-time-code"':'autocomplete="off"'} inputmode="numeric" pattern="[0-9]*" aria-label="Digit ${n+1}">`).join('')}</div>${m}
-     <button class="btn mbtn primary authBtn" data-act="accGo">LOG IN</button>
+     <button class="btn mbtn primary authBtn" data-act="accGo">${rst?'SAVE NEW PASSWORD':'CREATE ACCOUNT'}</button>
      <div class="authRow"><button class="authLink" data-act="accBack">Change email</button><button class="authLink" id="accResend" data-act="accResend">Send again</button></div>
      <p class="authNote">Not there? Look in the Spam folder. The code works for 10 minutes.</p>`
-   :`${steps}<h3 class="authT">${gate?'Log in to play':'Log in'}</h3><p class="authS">It is free. We email you a 6-digit code. New here? The same steps create your account.</p>
-     <label class="authLbl" for="accUser">Gmail address</label><input id="accUser" class="authIn" type="email" maxlength="120" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com" value="${esc(ACC_EMAIL)}">${m}
-     <button class="btn mbtn primary authBtn" data-act="accGo">SEND CODE</button>
-     <p class="authNote">🔒 Your email is only used to send login codes.</p>${exit}`;
+   :rst?`${steps}<h3 class="authT">Set a new password</h3><p class="authS">We email you a code to make sure it is you.</p>
+     ${mailF}${pwF('accPass','New password',ACC_PW,'new-password')}${pwF('accPass2','Type it again',ACC_PW2,'new-password')}${m}
+     <button class="btn mbtn primary authBtn" data-act="accGo">SEND CODE</button><button class="authLink" data-act="accMode" data-arg="login">← Back to log in</button>`
+   :reg?`${tabs}<h3 class="authT">Create your account</h3><p class="authS">It is free. We email you a code once, to confirm your address.</p>
+     ${mailF}${pwF('accPass','Password',ACC_PW,'new-password')}${pwF('accPass2','Type the password again',ACC_PW2,'new-password')}<p class="authHint">At least 8 characters.</p>${m}
+     <button class="btn mbtn primary authBtn" data-act="accGo">CREATE ACCOUNT</button>${exit}`
+   :`${tabs}<h3 class="authT">${gate?'Log in to play':'Welcome back'}</h3><p class="authS">Use your Gmail address and your password.</p>
+     ${mailF}${pwF('accPass','Password',ACC_PW,'current-password')}${m}
+     <button class="btn mbtn primary authBtn" data-act="accGo">LOG IN</button>
+     <div class="authRow"><button class="authLink" data-act="accMode" data-arg="reset">Forgot password?</button><button class="authLink" data-act="accMode" data-arg="register">New here? Create account</button></div>${exit}`;
   overlay(`<div class="modal auth"><div class="authGrid">${art}<div class="authForm">${form}</div></div></div>`);
   setTimeout(()=>{const u=document.getElementById(step===1?'accCode':'accUser');if(u&&!TOUCH)u.focus();accResendTick();},50);}
 /* six code boxes: typing moves on, Backspace moves back, a pasted or auto-filled code spreads over the boxes */
@@ -1047,17 +1064,23 @@ document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.classList||!t
 let ACC_SENT=0;function accResendTick(){clearTimeout(accResendTick.t);const b=document.getElementById('accResend');if(!b)return;const left=Math.ceil((ACC_SENT+60000-Date.now())/1000);
   if(left>0){b.disabled=true;b.textContent=L('Send again')+' ('+left+'s)';accResendTick.t=setTimeout(accResendTick,1000);}else{b.disabled=false;b.textContent=L('Send again');}}
 let ACC_BUSY=false;
-async function accGo(resend){if(ACC_BUSY)return;const v=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
-  if(ACC_STEP===0||resend){if(!resend)ACC_EMAIL=v('accUser').toLowerCase();if(!ACC_EMAIL){ACC_MSG='Type a valid email address';showAccount();return;}
+let ACC_MODE='login',ACC_PW='',ACC_PW2='';
+function accIn(j){ACC={token:j.token,user:j.user};accStore();ACC_STEP=0;ACC_PW=ACC_PW2='';ACC_MODE='login';ACC_BUSY=false;ACC_MSG=j.isNew?'Account created. Pick the name other players will see.':'';AU.chest();toast(j.isNew?`Welcome! Your ID is ${ACC.user.id}`:`Welcome back, ${ACC.user.name}`,'good');return accSync(true).then(()=>{if(MENU==='account')showAccount();});}
+async function accGo(resend){if(ACC_BUSY)return;const v=id=>{const e=document.getElementById(id);return e?e.value:'';},bad=t=>{ACC_MSG=t;showAccount();};
+  if(ACC_STEP===0&&!resend){ACC_EMAIL=v('accUser').trim().toLowerCase();ACC_PW=v('accPass');ACC_PW2=v('accPass2');}
+  if(ACC_STEP===0||resend){if(!ACC_EMAIL)return bad('Type a valid email address');
+    if(ACC_MODE==='login'){if(!ACC_PW)return bad('Type your password');ACC_BUSY=true;ACC_MSG='Please wait…';showAccount();
+      try{await accIn(await accCall('POST','/login',{email:ACC_EMAIL,password:ACC_PW}));}catch(e){ACC_BUSY=false;bad(e.message);}return;}
+    if(ACC_PW.length<8)return bad('Password: at least 8 characters');
+    if(!resend&&ACC_PW!==ACC_PW2)return bad('The two passwords are not the same');
     ACC_BUSY=true;ACC_MSG='Sending the code…';showAccount();
-    try{await accCall('POST','/otp',{email:ACC_EMAIL});ACC_STEP=1;ACC_SENT=Date.now();ACC_MSG='';toast('Code sent. Check your email','good');}catch(e){ACC_MSG=e.message;if(/just sent/.test(e.message))ACC_STEP=1;}
+    try{await accCall('POST','/otp',{email:ACC_EMAIL,password:ACC_PW,mode:ACC_MODE==='reset'?'reset':'register'});ACC_STEP=1;ACC_SENT=Date.now();ACC_MSG='';toast('Code sent. Check your email','good');}catch(e){ACC_MSG=e.message;if(/just sent/.test(e.message)&&ACC_SENT)ACC_STEP=1;}
     ACC_BUSY=false;showAccount();return;}
-  const code=otpValue();if(code.length!==6){ACC_MSG='Type the 6-digit code from the email';showAccount();return;}
+  const code=otpValue();if(code.length!==6)return bad('Type the 6-digit code from the email');
   ACC_BUSY=true;ACC_MSG='Please wait…';showAccount();
-  try{const j=await accCall('POST','/verify',{email:ACC_EMAIL,code});ACC={token:j.token,user:j.user};accStore();ACC_STEP=0;ACC_MSG=j.isNew?'Account created. Pick the name other players will see.':'';AU.chest();toast(j.isNew?`Welcome! Your ID is ${ACC.user.id}`:`Welcome back, ${ACC.user.name}`,'good');ACC_BUSY=false;await accSync(true);if(MENU==='account')showAccount();}
-  catch(e){ACC_BUSY=false;ACC_MSG=e.message;showAccount();}}
+  try{await accIn(await accCall('POST','/verify',{email:ACC_EMAIL,code}));}catch(e){ACC_BUSY=false;bad(e.message);}}
 async function accSetName(){const e=document.getElementById('accName');if(!e)return;try{const j=await accCall('POST','/name',{name:e.value.trim()});ACC.user=j.user;accStore();ACC_MSG='';toast('Name saved','good');}catch(x){ACC_MSG=x.message;}showAccount();}
-function accLogout(){const had=ACC;ACC_MSG='';ACC_STEP=0;ACC_EMAIL='';if(had)accCall('POST','/logout').catch(()=>{});ACC=null;accStore();toast('Logged out','');showAccount();}
+function accLogout(){const had=ACC;ACC_MSG='';ACC_STEP=0;ACC_EMAIL='';ACC_MODE='login';if(had)accCall('POST','/logout').catch(()=>{});ACC=null;accStore();toast('Logged out','');showAccount();}
 /* cloud save: after login the copy with more account XP wins; afterwards local saves are uploaded at most every 20 s */
 async function accSync(fromLogin){if(!ACC)return;try{const j=await accCall('GET','/save');let remote=null;try{remote=j.save?JSON.parse(j.save):null;}catch(e){}
     if(remote&&(remote.rxp||0)>(P.rxp||0)&&S.phase==='title'){try{localStorage.setItem(SAVE_KEY,j.save);}catch(e){}P=loadP();toast('Progress loaded from your account','good');if(MENU==='main')showTitle();}
@@ -3994,6 +4017,8 @@ function doAct(a,arg){
   else if(a==='fullscreen')toggleFS();
   else if(a==='account'){ACC_MSG='';showAccount();}
   else if(a==='accBack'){ACC_STEP=0;ACC_MSG='';showAccount();}
+  else if(a==='accMode'){ACC_MODE=arg==='register'?'register':arg==='reset'?'reset':'login';ACC_STEP=0;ACC_MSG='';const u=document.getElementById('accUser');if(u)ACC_EMAIL=u.value.trim().toLowerCase();ACC_PW=ACC_PW2='';showAccount();}
+  else if(a==='accEye'){document.querySelectorAll('.authPw').forEach(x=>{x.type=x.type==='password'?'text':'password';});}
   else if(a==='accResend'){if(Date.now()-ACC_SENT>=60000)accGo(true);}
   else if(a==='accGo')accGo();
   else if(a==='accName')accSetName();
