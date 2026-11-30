@@ -1923,7 +1923,7 @@ function tryAttack(src){
   const hr=F.hero;
   if(!hr||!hr.alive||hr.cdT>0||hr.dashT>0||hr.sdash||hr.strike||!canAct())return;
   const st=hs(), W=HEROES[S.hero].weapon;let ang=aimAngle(hr,src);
-  hr.lock=null;if(W==='bow'||W==='staff'){const tg=lockTarget(hr,ang,st.range);if(tg){hr.lock=tg;ang=Math.atan2(tg.y-tg.h*tg.sc*0.4-(hr.y-24),tg.x-hr.x);}}
+  hr.lock=null;{const rng=W==='bow'||W==='staff',tg=lockTarget(hr,ang,rng?st.range:st.range+40);if(tg){if(rng)hr.lock=tg;ang=Math.atan2(tg.y-tg.h*tg.sc*0.4-(hr.y-24),tg.x-hr.x);}}
   if(Math.abs(Math.cos(ang))>0.2)hr.face=Math.cos(ang)>=0?1:-1;hr.aimA=ang;
   hr.combo=(F.t-hr.lastAtk<0.9)?(hr.combo+1)%st.heavyEvery:0;hr.lastAtk=F.t;
   const big=hr.combo===st.heavyEvery-1;
