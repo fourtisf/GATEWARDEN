@@ -220,9 +220,10 @@ const server = http.createServer(async (req, res) => {
       if (!email || !pw || pw.length > 100) return send(res, 401, { error: 'Wrong email or password' });
       if (limited(email, 'pw', 10, 9e5)) return send(res, 429, { error: 'Too many attempts. Try again in 15 minutes.' });
       const u = DB.users[email];
+      if (!u) return send(res, 404, { error: 'This email has no account yet. Create one.', code: 'noaccount' });
       if (u && !u.hash) return send(res, 401, { error: 'This account has no password yet. Use "Forgot password" to set one.' });
       const ok = u && crypto.timingSafeEqual(Buffer.from(hashPw(pw, u.salt), 'hex'), Buffer.from(u.hash, 'hex'));
-      if (!ok) return send(res, 401, { error: 'Wrong email or password' });
+      if (!ok) return send(res, 401, { error: 'Wrong password. Try again, or use "Forgot password".' });
       const token = issue(u); persist();
       return send(res, 200, { token, user: pub(u) });
     }

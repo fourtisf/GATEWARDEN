@@ -1016,7 +1016,7 @@ try{ACC=JSON.parse(localStorage.getItem('gw.acc')||'null');if(!ACC||!ACC.token||
 function accStore(){try{if(ACC)localStorage.setItem('gw.acc',JSON.stringify(ACC));else localStorage.removeItem('gw.acc');}catch(e){}}
 async function accCall(method,path,body){const h={'Content-Type':'application/json'};if(ACC)h.Authorization='Bearer '+ACC.token;
   let r;try{r=await fetch(ACC_API+path,{method,headers:h,body:body?JSON.stringify(body):undefined});}catch(e){throw new Error('Cannot reach the account server. Check your connection.');}
-  let j={};try{j=await r.json();}catch(e){}if(!r.ok){if(r.status===401&&ACC){ACC=null;accStore();}throw new Error(j.error||'Something went wrong');}return j;}
+  let j={};try{j=await r.json();}catch(e){}if(!r.ok){if(r.status===401&&ACC){ACC=null;accStore();}const er=new Error(j.error||'Something went wrong');er.code=j.code;throw er;}return j;}
 function accCheck(){if(!ACC_API||ACC_OK!==null)return;ACC_OK=false;fetch(ACC_API+'/health').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok&&(j.mail||ACC)){ACC_OK=true;if(S.phase==='title'&&MENU==='main')showTitle();if(ACC)accCall('GET','/me').then(j=>{ACC.user=j.user;accStore();accSync(false);}).catch(()=>{if(S.phase==='title'&&MENU==='main')showTitle();});}}).catch(()=>{});}
 function accChip(){if(!ACC_API||!ACC_OK)return '';return ACC?`<button class="accChip" data-act="account"><b>👤 ${esc(ACC.user.name)}</b><span>ID ${esc(ACC.user.id)}</span></button>`:`<button class="accChip out" data-act="account">👤 LOG IN<span>CREATE ACCOUNT</span></button>`;}
 function accBackBtn(){return accGate()?(HOME_URL?'<button class="btn mbtn ghost" data-act="home">⌂ HOME</button>':''):'<button class="btn mbtn ghost" data-act="back">BACK</button>';}
@@ -1070,7 +1070,7 @@ async function accGo(resend){if(ACC_BUSY)return;const v=id=>{const e=document.ge
   if(ACC_STEP===0&&!resend){ACC_EMAIL=v('accUser').trim().toLowerCase();ACC_PW=v('accPass');ACC_PW2=v('accPass2');}
   if(ACC_STEP===0||resend){if(!ACC_EMAIL)return bad('Type a valid email address');
     if(ACC_MODE==='login'){if(!ACC_PW)return bad('Type your password');ACC_BUSY=true;ACC_MSG='Please wait…';showAccount();
-      try{await accIn(await accCall('POST','/login',{email:ACC_EMAIL,password:ACC_PW}));}catch(e){ACC_BUSY=false;bad(e.message);}return;}
+      try{await accIn(await accCall('POST','/login',{email:ACC_EMAIL,password:ACC_PW}));}catch(e){ACC_BUSY=false;if(e.code==='noaccount'){ACC_MODE='register';ACC_PW2='';ACC_MSG='This email has no account yet. Type the password once more to create it.';showAccount();setTimeout(()=>{const x=document.getElementById('accPass2');if(x&&!TOUCH)x.focus();},80);}else bad(e.message);}return;}
     if(ACC_PW.length<8)return bad('Password: at least 8 characters');
     if(!resend&&ACC_PW!==ACC_PW2)return bad('The two passwords are not the same');
     ACC_BUSY=true;ACC_MSG='Sending the code…';showAccount();
