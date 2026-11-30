@@ -38,7 +38,7 @@ if [ "$1" = "--mail" ] || ! grep -q '^GW_SMTP_PASS=.\+' "$MAILENV" 2>/dev/null; 
   case "$GW_P" in *"'"*) echo "That password contains a ' character, which cannot be stored. Change the mailbox password and run this again."; GW_P="" ;; esac
   if [ -n "$GW_U" ] && [ -n "$GW_P" ]; then
     ( umask 077; printf "GW_SMTP_USER='%s'\nGW_SMTP_PASS='%s'\nGW_SMTP_HOST='%s'\nGW_SMTP_PORT=465\n" "$GW_U" "$GW_P" "$GW_H" > "$MAILENV" )
-    echo "Saved."
+    echo "Saved. The password you typed has ${#GW_P} characters (count them against the real one)."
   else
     echo "Skipped: login stays hidden in the game until this is filled in."
   fi
