@@ -653,6 +653,13 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .landBox{margin-top:6px;padding:6px 12px}
 .coach{margin:2px 0 10px;padding:8px 14px;border-radius:11px;background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.4);font:600 14.5px/1.35 'Outfit',system-ui,sans-serif;color:#dffff8;text-align:left}.coach b{color:#fff}
 .rcard.srecC{box-shadow:0 0 0 2px var(--teal),0 0 22px -6px var(--teal)}.rcard.srecC::before{content:'★ GOOD BUY';position:absolute;left:50%;top:-10px;transform:translateX(-50%);padding:2px 10px;border-radius:999px;background:var(--teal);color:#04161c;font:800 10.5px 'Outfit',sans-serif;letter-spacing:.6px;white-space:nowrap;z-index:2}
+.modeRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.modeCard{pointer-events:auto;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;padding:22px 14px 14px;border-radius:18px;border:2px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));text-align:center;transition:transform .12s,border-color .12s,box-shadow .12s}
+.modeCard:hover,.modeCard.on{border-color:var(--rc);box-shadow:0 0 26px -8px var(--rc)}.modeCard:hover{transform:translateY(-4px)}
+.modeCard .mi{font-size:46px;line-height:1}.modeCard .mt{margin-top:10px;padding:3px 11px;border-radius:999px;border:1.5px solid var(--rc);color:var(--rc);font:800 12px 'Outfit',sans-serif;letter-spacing:1px}
+.modeCard .mn{margin-top:9px;font:800 22px 'Outfit',sans-serif;color:#fff}.modeCard .md{margin-top:7px;font:500 14.5px/1.4 'Outfit',sans-serif;color:#c9cef0;flex:1}
+.modeCard .mb{margin-top:10px;font:700 12.5px 'Outfit',sans-serif;color:#8f98c9;letter-spacing:.6px}.modeCard .mgo{margin-top:10px;align-self:stretch;padding:10px;border-radius:12px;background:var(--rc);color:#0b1030;font:800 15px 'Outfit',sans-serif;letter-spacing:1px}
+.touch .modeRow{gap:8px;margin-top:10px}.touch .modeCard{padding:10px 8px 8px}.touch .modeCard .mi{font-size:26px}.touch .modeCard .mn{font-size:16px}.touch .modeCard .md{font-size:12px}.touch .modeCard .mgo{padding:7px}
 </style>
 </head>
 <body>
@@ -1073,7 +1080,7 @@ const HERO_SRC=new Set(['hero','blade','wolf','bolt','wave','meteor','shock','fi
 
 /* ================= persistent save ================= */
 const SAVE_KEY='gatewarden.save.v1';
-function defaultP(){return {beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
+function defaultP(){return {mbest:{},beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
   gems:0,own:{},pass:{season:'',xp:0,free:{},prem:{},premium:false},title:'',settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
 function readRaw(){if(NATIVE){try{return NATIVE.loadSave()||null;}catch(e){return null;}}try{return localStorage.getItem(SAVE_KEY);}catch(e){return null;}}
 function loadP(){const d=defaultP();try{const s=JSON.parse(readRaw()||'null');if(s){for(const k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&s[k]&&typeof s[k]==='object')d[k]=Object.assign(d[k],s[k]);else d[k]=s[k];}}}catch(e){}return d;}
@@ -1210,6 +1217,14 @@ const cl = id => S.cards[id]||0;
 const evo = id => !!S.cards[id];
 const scn = () => S.scene||S.map;
 const modOn = id => !!(S&&S.mods&&S.mods.includes(id));
+/* ---- game modes, picked after START RUN (showModes). S.mode is '' for the classic campaign. ---- */
+const MODES={classic:{icon:'🏰',col:'#3ef2d0',name:'Hold the Gate',tag:'CLASSIC',d:'The main campaign. A boss every 5 waves, then the Demon Lord.'},
+ rush:{icon:'👑',col:'#ff5fa2',name:'Boss Rush',tag:'8 BOSSES',d:'A boss in every wave. Eight fights, each one bigger than the last.'},
+ horde:{icon:'🐜',col:'#ffd166',name:'Horde Night',tag:'10 WAVES',d:'Twice as many enemies, and they explode when they die.'},
+ solo:{icon:'🗡️',col:'#b48cff',name:'Lone Hero',tag:'10 WAVES',d:'No soldiers. Your hero is far stronger and skills recharge much faster.'}};
+const MODE_W={rush:8,horde:10,solo:10},RUSH_T=[0,0,0,1,1,2,2,3],RUSH_H=[0.35,0.5,0.65,0.7,0.8,0.75,0.85,0.55];
+const modeIs = k => !!(S&&S.mode===k);
+function rushList(map){const L=(MAPS[map].bosses||[]).slice(0,3),o=shuffle(Object.keys(ED).filter(k=>ED[k].boss&&ED[k].tier!==undefined&&k!=='demon'&&!L.includes(k)));return L.concat(o).slice(0,7).concat('demon');}
 const skillOf = k => k==='q'?HEROES[S.hero].skills.q:k==='e'?HEROES[S.hero].skills.e:k==='f'?S.fskill:null;
 const skName = k => {const id=skillOf(k);return id?SKILLS[id].name:'Skill';};
 const SK_POW=1.3,SK_CD=0.66;
@@ -1218,7 +1233,7 @@ const interestCap = () => 5 + (has('piggy')?5:0);
 const LAND_BOSS={ruins:'king',cave:'crystalcol',frost:'frostwitch',dunes:'sandking',marsh:'plaguewitch',grave:'colossus',storm:'stormlord',hell:'witch'};
 const sceneAt = w => MAP_ORDER[(MAP_ORDER.indexOf(S.map)+w-1)%MAP_ORDER.length];
 const LAW = () => (MAPS[S.map]&&MAPS[S.map].law)||{};
-const bossFor = w => (w===5||w===10||w===15) ? (MAPS[S.map].bosses||[])[w/5-1]||LAND_BOSS[S.map] : BOSS_BY_WAVE[w] || (w>20 && w%5===0 ? BOSS_CYCLE[((w/5)-1)%4] : null);
+const bossFor = w => modeIs('rush') ? (S.rushB||[])[(w-1)%8]||'king' : (w===5||w===10||w===15) ? (MAPS[S.map].bosses||[])[w/5-1]||LAND_BOSS[S.map] : BOSS_BY_WAVE[w] || (w>20 && w%5===0 ? BOSS_CYCLE[((w/5)-1)%4] : null);
 const synCount = k => S.army.filter(u=>ucls(u.type)===k).length;
 const coreMax = () => Math.round((350*(1+0.25*cl('fort'))+(has('gate')?150:0)+40*S.train.gate+30*P.perm.fortress)*(S.asc>=3?0.8:1));
 const TRAIN={atk:{icon:'🗡️',name:'Hero Damage',d:'+8% hero damage',base:25,g:1.35},hp:{icon:'💪',name:'Hero Health',d:'+15 hero health',base:20,g:1.33},gate:{icon:'🧱',name:'Gate Health',d:'+40 Gate health',base:30,g:1.38}};
@@ -1241,7 +1256,7 @@ const goldMult = () => (1+0.2*cl('greed'))*(has('chestr')?1.3:1)*(1+0.08*P.perm.
 const xpMult = () => (1+0.2*cl('wisdom'))*(1+0.08*P.perm.insight)*(modOn('giants')?1.6:1);
 function abilCd(k){
   if(k==='dash')return 1.8*Math.pow(0.8,cl('dashcd'))*(has('swift')?0.6:1);
-  const g=(1-0.08*cl('cdr'))*(modOn('spells')?0.6:1);
+  const g=(1-0.08*cl('cdr'))*(modOn('spells')?0.6:1)*(modeIs('solo')?0.65:1);
   if(k==='shock')return ULTS[HEROES[S.hero].ult].cd*g*SK_CD;
   const id=skillOf(k);if(!id)return 1;
   return SKILLS[id].cd*SK_CD*(1-0.15*cl(k+'m'))*g*(k==='q'&&evo('twincast')?0.75:1);
@@ -1273,8 +1288,8 @@ function hs(){
   if(HSC&&HSC.t===F.t)return HSC.v;
   const H=HEROES[S.hero], hr=F.hero, pm=P.perm, W=WEAP[H.weapon];
   const ml=mLevel(S.hero);
-  let maxHp=(H.hp+30*cl('vital')+15*S.train.hp+12*pm.vigor)*(has('giant')?1.5:1)*(1+(ml>=4?0.1:0)+(ml>=9?0.1:0))*(modOn('glass')?0.6:1)*(cl('glass')?0.7:1)*(1+skinBonus(S.hero).hp);
-  let atk=(1+skinBonus(S.hero).dmg)*H.atk*(1+0.2*cl('blade'))*(1+0.03*Math.max(0,S.wave-1))*(1+0.08*S.train.atk)*(1+0.06*pm.might)*(1+(ml>=2?0.05:0)+(ml>=7?0.05:0))*(modOn('glass')?1.6:1)*(cl('glass')?1.7:1)*(F.buff&&F.buff.fury>0?1.6:1)*(F.inWell?1.3:1);
+  let maxHp=(H.hp+30*cl('vital')+15*S.train.hp+12*pm.vigor)*(has('giant')?1.5:1)*(1+(ml>=4?0.1:0)+(ml>=9?0.1:0))*(modOn('glass')?0.6:1)*(modeIs('solo')?1.8:1)*(cl('glass')?0.7:1)*(1+skinBonus(S.hero).hp);
+  let atk=(1+skinBonus(S.hero).dmg)*H.atk*(1+0.2*cl('blade'))*(1+0.03*Math.max(0,S.wave-1))*(1+0.08*S.train.atk)*(1+0.06*pm.might)*(1+(ml>=2?0.05:0)+(ml>=7?0.05:0))*(modOn('glass')?1.6:1)*(modeIs('solo')?1.9:1)*(cl('glass')?1.7:1)*(F.buff&&F.buff.fury>0?1.6:1)*(F.inWell?1.3:1);
   let bp=0;if(hr&&F.banners)for(const b of F.banners)if(Math.hypot(hr.x-b.x,(hr.y-b.y)*1.3)<b.r)bp=Math.max(bp,b.pow);
   const buffed=bp>0;atk*=1+bp;
   if(has('berserk')&&hr&&hr.hp<hr.maxHp*0.5)atk*=1.35;
@@ -2473,7 +2488,7 @@ function spawnEnemy(key,x,y,opts){
   const e={side:'e',id:F.eid++,type:key,x,y,r:d.r*(d.boss?1.1:1.25)*(d.sc||1),sc:sprScale(key),h:d.h,hp:d.hp*hm,maxHp:d.hp*hm,atk:d.atk*atkMult(w),
     cdT:rand(0,.6),range:d.range,spd:d.spd*rand(.9,1.1),alive:true,flash:0,atkAnim:0,anim:rand(0,6),face:x<CORE.x?1:-1,boss:!!d.boss,moving:true,frozen:0,stun:0,elite:false,oc:0,
     patT:2.5,patI:0,busy:0,chT:rand(1,2.5),state:null,slowT:0,taunt:0,wander:rand(0,Math.PI*2),life:d.treasure?14:0};
-  if(d.boss&&w<=20&&d.tier!==undefined){const t=clamp(Math.round(w/5)-1,0,3),BH=[900,2300,3300,7400],BA=[1,1.3,1.6,2];e.hp=e.maxHp=BH[t]*hm*bossEase(w);e.atk=d.atk*BA[t]/BA[d.tier]*atkMult(w)*bossEase(w);}
+  if(d.boss&&w<=20&&d.tier!==undefined){const R=modeIs('rush'),ri=Math.min(w-1,7),t=R?RUSH_T[ri]:clamp(Math.round(w/5)-1,0,3),BH=[900,2300,3300,7400],BA=[1,1.3,1.6,2];e.hp=e.maxHp=BH[t]*hm*bossEase(w)*(R?RUSH_H[ri]*(w>8?1+0.2*(w-8):1):1);e.atk=d.atk*BA[t]/BA[d.tier]*atkMult(w)*bossEase(w);}
   e.spd*=(S.asc>=4?1.12:1)*(modOn('haste')?1.2:1)*(d.boss?1:(LAW().spd||1));
   if(opts&&opts.elite){e.elite=true;e.hp*=5;e.maxHp*=5;e.atk*=1.5;e.r*=1.3;e.affix=w>=3?['swift','armored','explosive','vampiric'][Math.floor(Math.random()*4)]:'swift';if(e.affix==='swift')e.spd*=1.6;if(opts.guaranteed)e.guaranteed=true;}
   if(d.boss){WV.bossEnt=e;AU.boss();banner(d.name,BOSS_LINE[key]||'has entered the arena','#ff5fa2');shake(10);}
@@ -2481,7 +2496,7 @@ function spawnEnemy(key,x,y,opts){
 }
 function spawnTick(h){
   const w=S.wave, prog=WV.boss?0.5:WV.t/WV.dur;
-  let rate=(1.0+0.33*w+prog*0.27*w+Math.max(0,EARLY_A-EARLY_B*w))*MAPS[S.map].spawn*(modOn('swarm')?1.4:1)*ease(w);if(WV.boss)rate*=0.45;if(WV.nestKill)rate*=Math.pow(0.8,WV.nestKill);
+  let rate=(1.0+0.33*w+prog*0.27*w+Math.max(0,EARLY_A-EARLY_B*w))*MAPS[S.map].spawn*(modOn('swarm')?1.4:1)*(modeIs('horde')?1.35:1)*ease(w);if(WV.boss)rate*=0.45;if(WV.nestKill)rate*=Math.pow(0.8,WV.nestKill);
   WV.acc+=h*rate;
   const alive=F.enemies.length;
   if(alive>=150){WV.acc=Math.min(WV.acc,2);return;}
@@ -3462,11 +3477,12 @@ function mergeAll(){
     }}
   }
 }
-function canRecruit(t){return S.army.length<ARMY_HARD||(!UNIT[t].hero&&S.army.filter(u=>u.type===t&&u.star===1).length>=2);}
+function canRecruit(t){if(modeIs('solo'))return false;return S.army.length<ARMY_HARD||(!UNIT[t].hero&&S.army.filter(u=>u.type===t&&u.star===1).length>=2);}
 /* shop help for new players: one offer is marked as a good buy, and a line says what to do next */
 function shopRec(){const O=S.offers||[];let best=-1,bs=-1;O.forEach((o,i)=>{if(!o||o.sold)return;const c=unitCost(o.t);if(S.gold<c||!canRecruit(o.t))return;const own=S.army.filter(u=>u.type===o.t&&u.star===1).length;const sc=(own>=2?100:own===1?60:0)+(UNIT[o.t].hero?45:0)+(S.army.length<5?30:0)+20-c*0.2;if(sc>bs){bs=sc;best=i;}});return best;}
 function shopCoach(){if(TOUCH)return '';const n=S.army.length,g=S.gold,r=shopRec();let t;if(S.core.hp<S.core.max*0.45)t='Your Gate is badly hurt. Buy <b>Gate Health</b> in step 2, or more soldiers to keep enemies away.';else if(r>=0&&n<6)t='Buy the soldier marked <b>★ GOOD BUY</b>. A bigger army keeps enemies off the Gate.';else if(r>=0)t='Three of the same soldier merge into a stronger one. The <b>★ GOOD BUY</b> gets you closer.';else if(g<12)t='Not enough gold for a soldier. Start the next wave and earn more.';else t='Nothing to add to the army right now. Spend on <b>Power Up</b> or a <b>Guard</b>.';return `<div class="coach">💡 ${t}</div>`;}
 function rollOffers(){
+  if(modeIs('solo'))return [];
   const pool={knight:10,archer:10,rogue:9,mage:9,cleric:8,paladin:6,sniper:6,berserker:6,frostmage:6,warpriest:6,dragon:S.wave>=6?3:0};
   for(const u of S.army)if(pool[u.type]&&u.star<3)pool[u.type]=Math.max(pool[u.type],22);
   const out=[],cnt={};for(let i=0;i<5;i++){let k=null;for(let t=0;t<14;t++){k=wpick(pool);const n=cnt[k]||0;if(n===0||(n<2&&S.army.some(u=>u.type===k)))break;}cnt[k]=(cnt[k]||0)+1;out.push({t:k,sold:false});}
@@ -3480,7 +3496,7 @@ function buyOffer(i){
   if(U.hero&&S.army.some(u=>u.type===o.t)){toast(`${U.name} already fights for you`,'bad');AU.err();return;}
   const c=unitCost(o.t);
   if(S.gold<c){toast('Not enough gold','bad');AU.err();return;}
-  if(!canRecruit(o.t)){toast('Army full — sell a unit, or buy a 3rd copy to merge','bad');AU.err();return;}
+  if(!canRecruit(o.t)){toast(modeIs('solo')?'Lone Hero mode: no soldiers':'Army full — sell a unit, or buy a 3rd copy to merge','bad');AU.err();return;}
   S.gold-=c;o.sold=true;S.stats.recruits++;summon(o.t,1,c);if(U.hero&&S.army.filter(u=>UNIT[u.type].hero).length>=3)unlockAch('hire3');if(U.hero&&!P.tips.swap){P.tips.swap=1;saveP();setTimeout(()=>toast('Press TAB in battle to play as your hired hero','good'),700);}
   syncField(S.phase==='shop');AU.buy();renderShop();
 }
@@ -3638,12 +3654,12 @@ function runShards(won){
   return Math.round(v*MAPS[S.map].shard*(1+0.2*S.asc)*(S.daily?1.25:1)*(diffK()?DIFFS[diffK()].sh:1));
 }
 function finishRun(won){
-  if(won&&!S.won){S.won=true;P.stats.wins++;addGems(10,'for the victory');}
+  if(won&&!S.won){S.won=true;P.stats.wins++;if(!S.mode)addGems(10,'for the victory');}
   const total=runShards(!!S.won), sh=Math.max(0,total-(S.awarded||0));S.awarded=total;
   P.shards+=sh;S.shardsEarned=sh;
   if(!S.counted){S.counted=true;P.stats.runs++;}
   P.stats.kills+=S.stats.kills-(S.killsCounted||0);S.killsCounted=S.stats.kills;
-  P.best[S.map]=Math.max(P.best[S.map]||0,S.wave-(won?0:1));
+  if(S.mode){P.mbest=P.mbest||{};P.mbest[S.mode]=Math.max(P.mbest[S.mode]||0,S.wave-(won?0:1));}else P.best[S.map]=Math.max(P.best[S.map]||0,S.wave-(won?0:1));
   P.rec.combo=Math.max(P.rec.combo,S.stats.maxCombo);P.rec.kills=Math.max(P.rec.kills,S.stats.kills);P.rec.level=Math.max(P.rec.level,S.level);
   {const rt=Math.round(S.wave*22+S.stats.kills*0.25+S.stats.bosses*50+(S.won?250:0)),rg=rt-(S.rxpAwarded||0);if(rg>0){S.rxpAwarded=rt;const r=addRankXp(rg);passXp(rg);S.rxpGain=(S.rxpGain||0)+rg;if(r.up){S.rankUp=r.up;S.rankSh=(S.rankSh||0)+r.sh;addGems(5,'rank up');}}}
   accScore();
@@ -3652,7 +3668,7 @@ function finishRun(won){
   if(gx>0){P.hxp[S.hero]=(P.hxp[S.hero]||0)+gx;S.mxpAwarded=(S.mxpAwarded||0)+gx;}
   S.mxpGain=gx;S.mLvUp=mLevel(S.hero)>before?mLevel(S.hero):0;if(mLevel(S.hero)>=5)unlockAch('master5');
   // ascension unlock
-  if(won&&!S.daily){const nx=Math.min(10,S.asc+1);if((P.asc[S.map]||0)<nx){P.asc[S.map]=nx;S.ascUnlocked=nx;}if(S.asc>=1)unlockAch('asc1');}
+  if(won&&!S.daily&&!S.mode){const nx=Math.min(10,S.asc+1);if((P.asc[S.map]||0)<nx){P.asc[S.map]=nx;S.ascUnlocked=nx;}if(S.asc>=1)unlockAch('asc1');}
   // daily
   if(S.daily){const di=dailyInfo();if(P.daily.key!==di.key){P.daily={key:di.key,best:0,claimed:''};}P.daily.best=Math.max(P.daily.best,S.wave);
     if(S.wave>=10&&P.daily.claimed!==di.key){P.daily.claimed=di.key;P.shards+=100;S.dailyReward=100;unlockAch('daily');}}
@@ -3711,7 +3727,7 @@ function checkWaveAch(){
   if(w>=10&&S.map==='frost')unlockAch('frost');
   if(w>=10&&S.map==='hell')unlockAch('hell');
   if(w>=3&&S.stats.hurtWave===0)unlockAch('nohit');
-  P.best[S.map]=Math.max(P.best[S.map]||0,w);saveP();
+  if(!S.mode)P.best[S.map]=Math.max(P.best[S.map]||0,w);saveP();
 }
 function saveRun(){
   try{const r=JSON.parse(JSON.stringify(S));r.phase='shop';r.modal=null;r.paused=false;P.run=r;saveP();}catch(e){}
@@ -3836,6 +3852,7 @@ function pickEvent(i){if(S.modal!=='event')return;const ev=EVENTS.find(e=>e.id==
 function afterCollect(){
   if(S.phase!=='collect')return;
   if(S.pending>0){openLevelUp();return;}
+  if(S.mode&&S.wave===MODE_W[S.mode]&&!S.endless){S.phase='victory';const sh=finishRun(true);F.endFx={k:'win',t:0};F.barks=[];barkLater(0.7,()=>barkHero('win'));AU.evo();syncMusic();setTimeout(()=>{if(S.phase==='victory')showModeWin(sh);},TEST.turbo?20:3600);return;}
   if(S.wave===20&&!S.endless){S.phase='victory';finishRun(true);F.endFx={k:'win',t:0};F.barks=[];barkLater(0.7,()=>barkHero('win'));AU.evo();syncMusic();setTimeout(()=>{if(S.phase==='victory')showVictory();},TEST.turbo?20:3600);return;}
   if(GP_WAVES.includes(S.wave)&&!S.daily&&S.gpWave!==S.wave&&Object.keys(GATE_POW).some(k=>!gpHas(k))){openGatePower();return;}
   if(S.wave%5===0&&S.wave<20&&!S.daily&&S.pactWave!==S.wave){openPact();return;}
@@ -3909,17 +3926,19 @@ function gameOver(){
   const sh=finishRun(false);syncMusic();
   setTimeout(()=>{overlay(`<div class="modal endLose"><div class="endIcon">💔</div><h1 style="color:#ff9cc2">THE GATE HAS FALLEN</h1><p>${HEROES[S.hero].name} held ${MAPS[S.map].name} until wave ${S.wave}.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn primary" data-act="again">TRY AGAIN</button><button class="btn mbtn ghost" data-act="sanctum">UPGRADES</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);},TEST.fast||TEST.turbo?20:3000);
 }
+function showModeWin(sh){const M=MODES[S.mode];overlay(`<div class="modal endWin"><div class="endIcon">${M.icon}</div><h1 style="color:var(--teal)">${M.name.toUpperCase()} CLEARED!</h1><p>You beat this mode with ${HEROES[S.hero].name}. Keep going, or try another mode from the menu.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">KEEP GOING ▶</button><button class="btn mbtn primary" data-act="again">PLAY AGAIN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
+function showModes(){MENU='modes';const cur=MODES[P.last.mode]?P.last.mode:'classic';overlay(`<div class="modal" style="width:1140px"><h2>CHOOSE A MODE</h2><p>Every mode plays differently. Pick one to start.</p><div class="modeRow">${Object.keys(MODES).map((k,i)=>{const M=MODES[k],b=k==='classic'?(P.best[MSEL]||0):((P.mbest||{})[k]||0);return `<div class="modeCard${k===cur?' on':''}" style="--rc:${M.col}" data-act="mode" data-arg="${k}"><span class="ck">${i+1}</span><div class="mi">${M.icon}</div><div class="mt">${M.tag}</div><div class="mn">${M.name}</div><div class="md">${M.d}</div><div class="mb">${b?'BEST: WAVE '+b:'NOT PLAYED YET'}</div><div class="mgo">PLAY ▶</div></div>`;}).join('')}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="play">BACK</button></div></div>`);}
 function showVictory(){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">THE GATE STANDS</h1><p>All 20 waves cleared on ${MAPS[S.map].name}. The Demon Lord is slain.</p>${statsHTML()}${endHTML(S.shardsEarned||0)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">ENDLESS MODE</button><button class="btn mbtn primary" data-act="again">NEW RUN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
 function shardHTML(sh){return `<div class="shardLine">${ICON_SHARD} +${sh} SOUL SHARDS · total ${P.shards}</div>${dblHTML(sh)}<p style="font-size:13px;margin-top:8px">Spend Soul Shards on permanent upgrades (UPGRADES) and new heroes (HERO SHOP).</p>`;}
 function statsHTML(){const s=S.stats;return `<div class="statsRow">${[['WAVE',S.wave],['LEVEL',S.level],['KILLS',s.kills],['BEST COMBO',s.maxCombo],['ELITES',s.elites],['BOSSES',s.bosses]].map(([k,v])=>`<div class="sbox"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('')}</div><p style="margin-top:12px;font-size:13px">Best on ${MAPS[S.map].name}: wave ${P.best[S.map]||0}</p>`;}
 function newRun(hero,map,opt){
   opt=opt||{};hideOverlay();const sp=S.speed;hero=hero||P.last.hero;map=map||P.last.map;
-  if(!opt.daily){if(!P.heroes[hero])hero='captain';if(!P.maps[map])map='ruins';P.last={hero,map};}
+  if(!opt.daily){if(!P.heroes[hero])hero='captain';if(!P.maps[map])map='ruins';P.last={hero,map,mode:MODE_W[opt.mode]?opt.mode:'classic'};}
   P.run=null;saveP();
   S=newState(hero,map);S.prevBest=P.best[map]||0;S.speed=sp;HSC=null;resetField();buildBG(map);
-  S.asc=opt.daily?2:Math.min(P.ascSel[map]||0,P.asc[map]||0);S.daily=!!opt.daily;S.mods=opt.mods||[];S.diff=DIFFS[P.settings.diff]?P.settings.diff:'normal';
+  S.asc=opt.daily?2:Math.min(P.ascSel[map]||0,P.asc[map]||0);S.daily=!!opt.daily;S.mods=opt.mods||[];S.mode=(!opt.daily&&MODE_W[opt.mode])?opt.mode:'';if(S.mode==='horde')S.mods=S.mods.concat(['swarm','chain']);if(S.mode==='rush')S.rushB=rushList(map);if(S.mode&&!TEST.turbo)setTimeout(()=>toast(`${MODES[S.mode].icon} ${MODES[S.mode].name}: ${MODES[S.mode].d}`,'good'),1200);S.diff=DIFFS[P.settings.diff]?P.settings.diff:'normal';
   F.hero=makeHero();S.pending=1;F.shrineUsed=0;F.endFx=null;F.tut=(P.tips.tut||opt.daily)?null:{};
-  S.gold=30+15*P.perm.purse;S.army=[];summon('knight',1);summon('archer',1);if(P.settings.diff!=='hard'){summon('cleric',1);S.gold+=20;}S.lastNew=0;freeGuards();
+  S.gold=30+15*P.perm.purse;S.army=[];if(S.mode!=='solo'){summon('knight',1);summon('archer',1);}if(P.settings.diff!=='hard'){if(S.mode!=='solo')summon('cleric',1);S.gold+=20;}if(S.mode==='rush')S.gold+=60;S.lastNew=0;freeGuards();
   S.cardReroll=1+P.perm.reroll+(mLevel(hero)>=5?1:0);
   if(mLevel(hero)>=8){const r=RELICS[Math.floor(Math.random()*RELICS.length)];S.relics.push(r.id);if(r.id==='banner')S.armyMax++;setTimeout(()=>toast(`Mastery relic: ${r.icon} ${r.name}`,'good'),600);}
   S.core.max=coreMax();S.core.hp=S.core.max;
@@ -3959,7 +3978,7 @@ function shareRun(){const url='https://gatewarden.fun',txt=L(`I held the Gate un
   try{const ta=document.createElement('textarea');ta.value=full;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}catch(e){}}
 const GW_LOGO='';
 /* ---------- ranking (website accounts): best wave, then kills, this week or all time ---------- */
-function accScore(){if(!ACC||!ACC_API||TEST.auto||TEST.turbo||TEST.fast||S.daily)return;accCall('POST','/score',{wave:S.wave,kills:S.stats.kills,hero:S.hero,won:!!S.won}).catch(()=>{});}
+function accScore(){if(!ACC||!ACC_API||TEST.auto||TEST.turbo||TEST.fast||S.daily||S.mode)return;accCall('POST','/score',{wave:S.wave,kills:S.stats.kills,hero:S.hero,won:!!S.won}).catch(()=>{});}
 let BOARD=null,BOARDTAB='week';
 function boardLoad(){if(!ACC_API)return;BOARD=null;const h={};if(ACC)h.Authorization='Bearer '+ACC.token;fetch(ACC_API+'/board?range='+BOARDTAB,{headers:h}).then(r=>r.ok?r.json():null).then(j=>{BOARD=j||{err:1};if(MENU==='board')showBoard(true);}).catch(()=>{BOARD={err:1};if(MENU==='board')showBoard(true);});}
 function showBoard(keep){MENU='board';if(!keep)boardLoad();const tab=(k,l)=>`<button class="btn mbtn small ${BOARDTAB===k?'primary':'ghost'}" data-act="boardTab" data-arg="${k}">${l}</button>`;
@@ -4185,7 +4204,7 @@ function renderHUD(){
   if(hr){$('#hpTxt').textContent=hr.alive?`${Math.ceil(hr.hp)} / ${Math.ceil(hr.maxHp)}`:`RESPAWN ${Math.max(1,Math.ceil(F.heroRespawn))}s`;$('#hpFill').style.width=(hr.alive?clamp(hr.hp/hr.maxHp,0,1)*100:0)+'%';
     $('#lowHp').style.opacity=hr.alive&&hr.hp<hr.maxHp*0.3&&S.phase==='battle'?0.6+Math.sin(F.t*8)*0.3:0;}
   $('#lvTxt').textContent=`LV ${S.level}`;$('#xpTxt').textContent=`${Math.floor(S.xp)} / ${xpNeed(S.level)} XP`;$('#xpFill').style.width=clamp(S.xp/xpNeed(S.level),0,1)*100+'%';
-  $('#waveLbl').textContent=`WAVE ${Math.max(1,S.wave)}`+(S.endless?' · ENDLESS':' / 20');
+  $('#waveLbl').textContent=`WAVE ${Math.max(1,S.wave)}`+(S.endless?' · ENDLESS':' / '+(S.mode?MODE_W[S.mode]:20));
   const tf=$('#timerFill');
   if(WV&&WV.boss&&WV.bossEnt&&S.phase==='battle'){tf.classList.add('boss');tf.style.width=clamp(WV.bossEnt.hp/WV.bossEnt.maxHp,0,1)*100+'%';$('#timerTxt').textContent='DEFEAT THE BOSS';}
   else if(WV&&S.phase==='battle'){tf.classList.remove('boss');tf.style.width=clamp(1-WV.t/WV.dur,0,1)*100+'%';$('#timerTxt').textContent=`${Math.ceil(WV.dur-WV.t)}s LEFT · ${F.enemies.length} ENEMIES`;}
@@ -4230,8 +4249,9 @@ function doAct(a,arg){
   AU.click();
   if(a==='play'){if(!P.intro)showIntro();else showSelect();}
   else if(a==='introOk'){P.intro=true;saveP();showSelect();}
-  else if(a==='start')newRun(HSEL,MSEL);
-  else if(a==='again')newRun(S.hero,S.map);
+  else if(a==='start')showModes();
+  else if(a==='mode'){if(MODES[arg])newRun(HSEL,MSEL,{mode:arg});}
+  else if(a==='again')newRun(S.hero,S.map,{mode:S.mode});
   else if(a==='continue')continueRun();
   else if(a==='selHero'){HSEL=arg;showSelect();}
   else if(a==='unlockHero')unlockHero(arg);
@@ -4337,6 +4357,7 @@ document.addEventListener('keydown',e=>{
   if(S.modal==='gatepow'){if(/^Digit[1-3]$/.test(e.code))pickGatePower(+e.code.slice(5)-1);return;}
   if(S.modal==='fshop'){if(/^Digit[1-5]$/.test(e.code))buyOffer(+e.code.slice(5)-1);else if(e.code==='KeyB'||e.code==='Escape'||e.code==='Enter')toggleFieldShop();return;}
   if(S.phase==='shop'&&!S.paused){if(/^Digit[1-5]$/.test(e.code))buyOffer(+e.code.slice(5)-1);else if(e.code==='Enter')startWave();else if(e.code==='KeyG')toggleFormation();else if(e.code==='Escape')togglePause();return;}
+  if(S.phase==='title'&&MENU==='modes'){if(/^Digit[1-4]$/.test(e.code))doAct('mode',Object.keys(MODES)[+e.code.slice(5)-1]);else if(e.code==='Enter')doAct('mode',MODES[P.last.mode]?P.last.mode:'classic');else if(e.code==='Escape')showSelect();return;}
   if(S.phase==='title'){if(e.code==='Escape'&&MENU!=='main')showTitle();return;}
   if(e.code==='F11'&&!NATIVE){e.preventDefault();toggleFS();return;}
   const ec=keyCanon(e.code);const k=KMAP[ec]||(ec==='Unbound'?null:KMAP[e.code]&&e.code.startsWith('Arrow')?KMAP[e.code]:null);
