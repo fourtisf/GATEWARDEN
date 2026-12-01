@@ -1121,7 +1121,7 @@ const HERO_SRC=new Set(['hero','blade','wolf','bolt','wave','meteor','shock','fi
 
 /* ================= persistent save ================= */
 const SAVE_KEY='gatewarden.save.v1';
-function defaultP(){return {mbest:{},beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
+function defaultP(){return {ts:0,acc:'',mbest:{},beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
   gems:0,own:{},pass:{season:'',xp:0,free:{},prem:{},premium:false},title:'',settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
 function readRaw(){if(NATIVE){try{return NATIVE.loadSave()||null;}catch(e){return null;}}try{return localStorage.getItem(SAVE_KEY);}catch(e){return null;}}
 function loadP(){const d=defaultP();try{const s=JSON.parse(readRaw()||'null');if(s){for(const k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&s[k]&&typeof s[k]==='object')d[k]=Object.assign(d[k],s[k]);else d[k]=s[k];}}}catch(e){}return d;}
@@ -1236,10 +1236,15 @@ async function accSetName(){const e=document.getElementById('accName');if(!e)ret
 function accLogout(){const had=ACC;ACC_MSG='';ACC_STEP=0;ACC_EMAIL='';ACC_MODE='login';if(had)accCall('POST','/logout').catch(()=>{});ACC=null;accStore();toast('Logged out','');showAccount();}
 /* cloud save: after login the copy with more account XP wins; afterwards local saves are uploaded at most every 20 s */
 async function accSync(fromLogin){if(!ACC)return;try{const j=await accCall('GET','/save');let remote=null;try{remote=j.save?JSON.parse(j.save):null;}catch(e){}
-    if(remote&&(remote.rxp||0)>(P.rxp||0)&&S.phase==='title'){try{localStorage.setItem(SAVE_KEY,j.save);}catch(e){}P=loadP();toast('Progress loaded from your account','good');if(MENU==='main')showTitle();}
+    const lt=P.ts||0,rt=(remote&&remote.ts)||0,fresh=!(P.rxp>0)&&!(P.stats&&P.stats.runs>0),other=!!(P.acc&&P.acc!==ACC.user.id);
+    /* the newer save wins (P.ts); a brand-new browser or another account's local save never overwrites the account; saves from before P.ts fall back to account XP */
+    if(remote&&S.phase==='title'&&(fresh||other||(lt&&rt?rt>lt:(remote.rxp||0)>(P.rxp||0)))){try{localStorage.setItem(SAVE_KEY,j.save);}catch(e){}P=loadP();toast('Progress loaded from your account','good');if(MENU==='main')showTitle();}
     else accUpload(true);}catch(e){}if(PAYWAIT>0&&S.phase==='title')toast('Checking your payment…','');accGrants();}
 function accUpload(now){if(!ACC||!ACC_API)return;const t=Date.now();if(!now&&t-ACC_UP<20000){if(!accUpload.q){accUpload.q=setTimeout(()=>{accUpload.q=0;accUpload(true);},20000-(t-ACC_UP));}return;}ACC_UP=t;accCall('PUT','/save',{save:JSON.stringify(P)}).catch(()=>{});}
-function saveP(){const j=JSON.stringify(P);if(NATIVE){try{NATIVE.writeSave(j);}catch(e){}return;}try{localStorage.setItem(SAVE_KEY,j);}catch(e){}if(ACC)accUpload(false);}
+function saveP(){P.ts=Date.now();if(ACC)P.acc=ACC.user.id;const j=JSON.stringify(P);if(NATIVE){try{NATIVE.writeSave(j);}catch(e){}return;}try{localStorage.setItem(SAVE_KEY,j);}catch(e){}if(ACC)accUpload(S.phase==='title'&&Date.now()-ACC_UP>1500);}
+/* leaving or refreshing the page: send the latest save at once, so a purchase made seconds ago is never lost */
+function accFlush(){if(!ACC||!ACC_API)return;try{fetch(ACC_API+'/save',{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+ACC.token},body:JSON.stringify({save:JSON.stringify(P)})}).catch(()=>{});}catch(e){}}
+addEventListener('pagehide',accFlush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')accFlush();});
 const permCost = k => Math.round(PERM[k].base*Math.pow(PERM[k].g,P.perm[k]));
 
 /* ================= run state ================= */
