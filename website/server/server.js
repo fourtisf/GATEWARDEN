@@ -17,6 +17,8 @@
      POST /api/otp      {email, password, mode}  -> {ok}    mode "register" or "reset"; sends the code
      POST /api/verify   {email, code}    -> {token, user, isNew}   creates the account / sets the new password
      POST /api/login    {email, password} -> {token, user}
+     POST /api/score    {wave, kills, hero, won}   best run for the ranking (reported by the game, so not cheat-proof)
+     GET  /api/board?range=week|all      -> {top, me, players}
      GET  /api/shop                      -> {pay, sale, products}     price / was in US dollars, idr = Rupiah charged
      POST /api/buy      {product}        -> {order, url}              opens a Midtrans payment page
      POST /api/pay/midtrans              (Midtrans calls this; checked by signature)
@@ -164,6 +166,8 @@ function persist() {
 }
 
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+// the ranking week starts on Monday 00:00 Jakarta time
+function weekKey(t) { const d = new Date((t || Date.now()) + 7 * 36e5), day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); }
 const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 const pwOk = p => typeof p === 'string' && p.length >= 8 && p.length <= 100;
 function newId() { for (;;) { const id = 'GW-' + String(crypto.randomInt(100000, 1000000)); if (!DB.ids[id]) return id; } }
@@ -220,10 +224,18 @@ function readBody(req) {
 
 const server = http.createServer(async (req, res) => {
   const ip = (req.headers['x-real-ip'] || req.socket.remoteAddress || '').toString();
-  const url = (req.url || '').split('?')[0].replace(/\/+$/, '');
+  const url = (req.url || '').split('?')[0].replace(/\/+$/, ''), query = (req.url || '').split('?')[1] || '';
   try {
     if (limited(ip, 'all', 240, 6e4)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
     if (req.method === 'GET' && url === '/api/health') return send(res, 200, { ok: true, mail: MAIL_ON, pay: PAY_ON });
+    if (req.method === 'GET' && url === '/api/board') {                    // ranking: best wave, then most kills; this week or all time
+      const wk = /(^|&)range=all(&|$)/.test(query) ? null : weekKey(), me = auth(req), rows = [];
+      for (const k in DB.users) { const u = DB.users[k], b = u.best && (wk ? (u.best.wk && u.best.wk.key === wk ? u.best.wk : null) : u.best.all); if (b) rows.push({ name: u.name, id: u.id, wave: b.wave, kills: b.kills, hero: b.hero, won: !!b.won }); }
+      rows.sort((a, b) => b.wave - a.wave || b.kills - a.kills);
+      rows.forEach((r, i) => { r.rank = i + 1; });
+      const mine = me ? rows.find(r => r.id === me.u.id) || null : null;
+      return send(res, 200, { range: wk ? 'week' : 'all', players: rows.length, top: rows.slice(0, 50), me: mine });
+    }
     if (req.method === 'GET' && url === '/api/shop') return send(res, 200, {
       pay: PAY_ON, sale: saleOn() ? { pct: Math.max(...PRODUCTS.map(p => p.sale ? Math.round((1 - p.sale / p.usd) * 100) : 0)), until: SALE.until } : null,
       products: PRODUCTS.map(p => ({ id: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, tag: p.tag || '', price: priceOf(p), was: p.usd, idr: idrOf(priceOf(p)) }))
@@ -320,6 +332,16 @@ const server = http.createServer(async (req, res) => {
       try { link = await snapCreate(o, u, p); } catch (e) { console.error('buy failed:', e.message); return send(res, 502, { error: 'Could not start the payment. Try again in a moment.' }); }
       DB.orders[o.id] = o; persist();
       return send(res, 200, { order: o.id, url: link, amount: o.amount });
+    }
+    if (req.method === 'POST' && url === '/api/score') {                  // sent by the game at the end of a run; kept only if it beats the stored best
+      if (limited(u.email, 'score', 120, 36e5)) return send(res, 429, { error: 'Too many scores' });
+      const b = await readBody(req), sc = { wave: Math.max(1, Math.min(500, Math.round(+b.wave) || 1)), kills: Math.max(0, Math.min(200000, Math.round(+b.kills) || 0)), hero: String(b.hero || '').replace(/[^a-z]/g, '').slice(0, 12), won: !!b.won, at: Date.now() };
+      const better = (o) => !o || sc.wave > o.wave || (sc.wave === o.wave && sc.kills > o.kills), wk = weekKey();
+      u.best = u.best || {};
+      if (better(u.best.all)) u.best.all = sc;
+      if (!u.best.wk || u.best.wk.key !== wk || better(u.best.wk)) u.best.wk = Object.assign({ key: wk }, sc);
+      persist();
+      return send(res, 200, { ok: true });
     }
     if (req.method === 'GET' && url === '/api/grants') return send(res, 200, { grants: (u.grants || []).filter(g => !g.claimed) });
     if (req.method === 'POST' && url === '/api/claim') {

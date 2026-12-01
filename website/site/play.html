@@ -648,6 +648,24 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .touch .bundRow{grid-template-columns:repeat(4,minmax(0,1fr))}.touch .bWorth,.touch .bMore,.touch .bNote{display:none}
 .bSk{padding:3px 9px!important}.bSk img{width:32px!important;height:32px!important}.bSkins{gap:5px!important}.bWorth{margin-top:8px!important;padding:5px 10px!important}.bBuy{height:46px!important;margin-top:8px!important;font-size:16px!important}.saleBar{margin-top:8px!important;padding:6px 18px!important}.modal .saleBar+.achHint{margin:8px 0 14px}
 .bIdr{margin-top:5px;font:600 12px 'Outfit',sans-serif;color:#9aa2d4}.bBuy{font-size:19px!important}
+.gwLogo{height:170px!important}.touch .gwLogo{height:104px!important}
+.passBtn{height:42px!important;font-size:12.5px!important;display:flex!important;align-items:center;justify-content:center;gap:10px;border-color:rgba(255,95,162,.5)!important}.passBtn span{opacity:.8}
+.tmRow .mbtn{padding:0 4px!important;font-size:11px!important}
+.lbList{display:grid;gap:5px;max-height:440px;overflow-y:auto;pointer-events:auto;padding-right:6px;margin-top:12px;scrollbar-width:thin;scrollbar-color:rgba(62,242,208,.5) transparent}
+.lbRow{display:grid;grid-template-columns:44px 40px 1fr 90px 100px;align-items:center;gap:10px;padding:6px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:left;font-family:'Outfit',system-ui,sans-serif}
+.lbRow img,.lbRow i{width:38px;height:38px}.lbN{font-weight:800;font-size:17px;text-align:center;color:#cfd4ff}.lbName b{display:block;font-size:16px;font-weight:800;color:#fff}.lbRow small{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;color:#8f97c9}
+.lbW,.lbK{text-align:right}.lbW b,.lbK b{display:block;font-size:19px;font-weight:800;color:#fff;line-height:1.1}.lbW b{color:var(--teal)}
+.lbRow.me{border-color:var(--teal);background:rgba(62,242,208,.1)}.lbRow.top1{border-color:rgba(255,95,162,.6)}.lbMine{margin-top:10px}
+.touch .lbList{max-height:none;overflow:visible}
+.psLegend{display:flex;gap:10px;justify-content:center;margin:10px 0 8px}.psLegend span{padding:3px 14px;border-radius:999px;font:800 12px 'Outfit',sans-serif;letter-spacing:.8px}
+.psGrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
+.psC{display:grid;gap:4px;padding:6px 5px 7px;border-radius:12px;background:rgba(255,255,255,.04);border:1.5px solid var(--line);font-family:'Outfit',system-ui,sans-serif;text-align:center;opacity:.62}
+.psC.got{opacity:1;border-color:rgba(62,242,208,.45)}.psC.next{opacity:1;border-style:dashed;border-color:rgba(255,255,255,.4)}.psC>b{font-size:13px;font-weight:800;color:#cfd4ff}
+.psF,.psP{display:block;padding:5px 2px;border-radius:8px;font:800 12.5px 'Outfit',sans-serif;white-space:nowrap;overflow:hidden}
+.psF{background:rgba(62,242,208,.12);color:#c9fff3}.psP{background:rgba(255,95,162,.16);color:#ffd3e6}.psP.lock{background:rgba(255,255,255,.05);color:#7f87b8}
+.psF.rdy,.psP.rdy{box-shadow:0 0 0 2px #fff inset;color:#fff}.psF.done,.psP.done{background:rgba(125,255,176,.1);color:#7dffb0}
+.passM .mbtn.cant{filter:grayscale(.7) brightness(.8)}
+.touch .psGrid{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.touch .psF,.touch .psP{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -1070,7 +1088,7 @@ const HERO_SRC=new Set(['hero','blade','wolf','bolt','wave','meteor','shock','fi
 /* ================= persistent save ================= */
 const SAVE_KEY='gatewarden.save.v1';
 function defaultP(){return {beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
-  gems:0,own:{},settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
+  gems:0,own:{},pass:{season:'',xp:0,free:{},prem:{},premium:false},title:'',settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
 function readRaw(){if(NATIVE){try{return NATIVE.loadSave()||null;}catch(e){return null;}}try{return localStorage.getItem(SAVE_KEY);}catch(e){return null;}}
 function loadP(){const d=defaultP();try{const s=JSON.parse(readRaw()||'null');if(s){for(const k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&s[k]&&typeof s[k]==='object')d[k]=Object.assign(d[k],s[k]);else d[k]=s[k];}}}catch(e){}return d;}
 let P=loadP();
@@ -1914,7 +1932,7 @@ function drawRespawn(c){const hr=F.hero;if(!hr||hr.alive||S.phase!=='battle'||F.
   c.lineWidth=9;c.strokeStyle='rgba(255,255,255,.1)';c.beginPath();c.arc(x,y+4,46,0,Math.PI*2);c.stroke();c.strokeStyle=col;c.lineCap='round';c.beginPath();c.arc(x,y+4,46,-Math.PI/2,-Math.PI/2+Math.PI*2*fr);c.stroke();
   c.font=`700 ${Math.round(46*pop)}px Outfit, system-ui, sans-serif`;c.fillStyle='#ffffff';c.fillText(String(n),x+2,y+6);
   c.font='600 15px Outfit, sans-serif';c.fillStyle='#cfd4ff';c.fillText(`Reviving at the Gate in ${n}s — your army fights on`,x,y+80);c.restore();}
-function drawHeroBar(c){const e=F.hero;if(!e||!e.alive||(S.phase!=='battle'&&S.phase!=='collect'))return;c.save();c.strokeStyle='rgba(255,95,162,.3)';c.lineWidth=2.2;c.setLineDash([6,14]);c.lineDashOffset=F.t*10;ell(c,e.x,e.y,RALLY_R,RALLY_R/1.3);c.stroke();c.restore();const w=58,x=e.x,y=e.y-e.h*e.sc-14,p=clamp(e.hp/e.maxHp,0,1);{const nm=playerName();if(nm){c.save();c.font='800 14px Outfit, system-ui, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='rgba(5,8,26,.92)';c.strokeText(nm,x,y-8);c.fillStyle='#b8fff0';c.fillText(nm,x,y-8);c.restore();}}c.save();
+function drawHeroBar(c){const e=F.hero;if(!e||!e.alive||(S.phase!=='battle'&&S.phase!=='collect'))return;c.save();c.strokeStyle='rgba(255,95,162,.3)';c.lineWidth=2.2;c.setLineDash([6,14]);c.lineDashOffset=F.t*10;ell(c,e.x,e.y,RALLY_R,RALLY_R/1.3);c.stroke();c.restore();const w=58,x=e.x,y=e.y-e.h*e.sc-14,p=clamp(e.hp/e.maxHp,0,1);{const nm=playerName();if(nm){c.save();c.font='800 14px Outfit, system-ui, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='rgba(5,8,26,.92)';c.strokeText(nm,x,y-8);c.fillStyle='#b8fff0';c.fillText(nm,x,y-8);if(P.title){c.font='800 10.5px Outfit, system-ui, sans-serif';c.lineWidth=3;c.strokeText(P.title.toUpperCase(),x,y-24);c.fillStyle='#ff9cc2';c.fillText(P.title.toUpperCase(),x,y-24);}c.restore();}}c.save();
   c.fillStyle='rgba(5,8,26,.85)';rr(c,x-w/2-2,y-2,w+4,10,4);c.fill();c.fillStyle=e.flash>0?'#ffffff':p>0.5?'#ff5fa2':p>0.25?'#ffd166':'#ff3b5c';if(p>0){rr(c,x-w/2,y,Math.max(3,w*p),6,2.5);c.fill();}
   c.restore();}
 function drawCoreBar(c){if(S.phase!=='battle'&&S.phase!=='collect')return;{c.save();c.strokeStyle=`rgba(125,255,176,${F.atBase?0.85+Math.sin(F.t*5)*0.12:0.5})`;c.lineWidth=F.atBase?5:3.5;c.setLineDash([14,10]);c.lineDashOffset=-F.t*14;ell(c,CORE.x,CORE.y,BASE_R,BASE_R/1.3);c.stroke();c.setLineDash([]);for(const t of S.towers||[]){if(!t.guard||t.dead||!F.hero)continue;const gd=Math.hypot(F.hero.x-t.x,(F.hero.y-t.y)*1.3);if(gd>WALL_R*2.1)continue;const on=F.atWall&&gd<WALL_R;c.strokeStyle=`rgba(125,255,176,${on?0.85+Math.sin(F.t*5)*0.12:0.3})`;c.lineWidth=on?4.5:2.5;c.setLineDash([12,9]);c.lineDashOffset=-F.t*12;ell(c,t.x,t.y,WALL_R,WALL_R/1.3);c.stroke();}c.setLineDash([]);if((F.atBase||F.atWall)&&F.hero.hp<F.hero.maxHp){c.font='700 11px Outfit, system-ui, sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(5,8,26,.9)';c.strokeText('HEALING',F.hero.x,F.hero.y+26);c.fillStyle='#7dffb0';c.fillText('HEALING',F.hero.x,F.hero.y+26);}c.restore();}const w=120,x=CORE.x,y=CORE.y-148,p=clamp(S.core.hp/S.core.max,0,1);c.save();
@@ -3599,7 +3617,8 @@ function finishRun(won){
   P.stats.kills+=S.stats.kills-(S.killsCounted||0);S.killsCounted=S.stats.kills;
   P.best[S.map]=Math.max(P.best[S.map]||0,S.wave-(won?0:1));
   P.rec.combo=Math.max(P.rec.combo,S.stats.maxCombo);P.rec.kills=Math.max(P.rec.kills,S.stats.kills);P.rec.level=Math.max(P.rec.level,S.level);
-  {const rt=Math.round(S.wave*22+S.stats.kills*0.25+S.stats.bosses*50+(S.won?250:0)),rg=rt-(S.rxpAwarded||0);if(rg>0){S.rxpAwarded=rt;const r=addRankXp(rg);S.rxpGain=(S.rxpGain||0)+rg;if(r.up){S.rankUp=r.up;S.rankSh=(S.rankSh||0)+r.sh;addGems(5,'rank up');}}}
+  {const rt=Math.round(S.wave*22+S.stats.kills*0.25+S.stats.bosses*50+(S.won?250:0)),rg=rt-(S.rxpAwarded||0);if(rg>0){S.rxpAwarded=rt;const r=addRankXp(rg);passXp(rg);S.rxpGain=(S.rxpGain||0)+rg;if(r.up){S.rankUp=r.up;S.rankSh=(S.rankSh||0)+r.sh;addGems(5,'rank up');}}}
+  accScore();
   // hero mastery
   const before=mLevel(S.hero), gx=Math.round(S.stats.kills*0.5+S.wave*25+S.stats.bosses*60)-(S.mxpAwarded||0);
   if(gx>0){P.hxp[S.hero]=(P.hxp[S.hero]||0)+gx;S.mxpAwarded=(S.mxpAwarded||0)+gx;}
@@ -3905,6 +3924,36 @@ function shareRun(){const url='https://gatewarden.fun',txt=L(`I held the Gate un
   const full=txt+' '+url;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(full).then(done,()=>{});return;}}catch(e){}
   try{const ta=document.createElement('textarea');ta.value=full;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}catch(e){}}
 const GW_LOGO='assets/logo.webp';
+/* ---------- ranking (website accounts): best wave, then kills, this week or all time ---------- */
+function accScore(){if(!ACC||!ACC_API||TEST.auto||TEST.turbo||TEST.fast||S.daily)return;accCall('POST','/score',{wave:S.wave,kills:S.stats.kills,hero:S.hero,won:!!S.won}).catch(()=>{});}
+let BOARD=null,BOARDTAB='week';
+function boardLoad(){if(!ACC_API)return;BOARD=null;const h={};if(ACC)h.Authorization='Bearer '+ACC.token;fetch(ACC_API+'/board?range='+BOARDTAB,{headers:h}).then(r=>r.ok?r.json():null).then(j=>{BOARD=j||{err:1};if(MENU==='board')showBoard(true);}).catch(()=>{BOARD={err:1};if(MENU==='board')showBoard(true);});}
+function showBoard(keep){MENU='board';if(!keep)boardLoad();const tab=(k,l)=>`<button class="btn mbtn small ${BOARDTAB===k?'primary':'ghost'}" data-act="boardTab" data-arg="${k}">${l}</button>`;
+  const row=(r,me)=>`<div class="lbRow ${me?'me':''} ${r.rank<=3?'top'+r.rank:''}"><span class="lbN">${r.rank<=3?['🥇','🥈','🥉'][r.rank-1]:r.rank}</span>${IMG[r.hero]?`<img src="${IMG[r.hero]}" alt="">`:'<i></i>'}<span class="lbName"><b>${esc(r.name)}</b><small>${esc(r.id)}</small></span><span class="lbW"><b>${r.wave}</b><small>WAVE</small></span><span class="lbK"><b>${r.kills}</b><small>KILLS</small></span></div>`;
+  let body;if(!ACC_API)body='<p class="achHint">The ranking is on the website version of the game.</p>';else if(!BOARD)body='<p class="achHint">Loading…</p>';else if(BOARD.err)body='<p class="achHint">The ranking cannot be reached right now.</p>';
+  else if(!BOARD.top.length)body='<p class="achHint">Nobody is on the list yet. Finish a run and be the first.</p>';
+  else body=`<div class="lbList">${BOARD.top.map(r=>row(r,BOARD.me&&r.id===BOARD.me.id)).join('')}</div>${BOARD.me?(BOARD.me.rank>50?`<div class="lbMine">${row(BOARD.me,true)}</div>`:`<p class="achHint">You are #${BOARD.me.rank} of ${BOARD.players} players.</p>`):`<p class="achHint">${ACC?'Finish a run to get on the list.':'Log in to get on the list.'}</p>`}`;
+  overlay(`<div class="modal" style="width:820px"><h2>RANKING</h2><p>Who held the Gate longest. Best wave first, then most kills.</p><div class="howTabs">${tab('week','THIS WEEK')}${tab('all','ALL TIME')}</div>${body}<div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
+/* ---------- Season Pass: one season per calendar month, 30 levels from playing. The free row is for everyone; the premium row
+   is unlocked with Diamonds. Rewards are fixed and listed; unclaimed rewards are lost when the month ends (the screen says so). ---------- */
+const PASS_XP=400,PASS_MAX=30,PASS_GEM=500;
+const passNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
+function passGet(){if(!P.pass||P.pass.season!==passNow())P.pass={season:passNow(),xp:0,free:{},prem:{},premium:false};return P.pass;}
+const passLv=()=>Math.min(PASS_MAX,Math.floor(passGet().xp/PASS_XP));
+function passXp(n){if(TEST.auto||TEST.turbo)return;const a=passLv();passGet().xp+=n;if(passLv()>a)setTimeout(()=>toast(`Season Pass level ${passLv()}! Rewards are waiting`,'good'),900);}
+const passFree=l=>l%5===0?{gems:5}:{shards:20+l},passPrem=l=>l===30?{gems:60,title:'Gate Legend'}:l%5===0?{gems:30}:{shards:40+2*l};
+const passTxt=r=>(r.gems?`${GEM} ${r.gems}`:`${ICON_SHARD} ${r.shards}`)+(r.title?' + TITLE':'');
+function passReady(){const p=passGet(),lv=passLv();let n=0;for(let l=1;l<=lv;l++){if(!p.free[l])n++;if(p.premium&&!p.prem[l])n++;}return n;}
+function passClaim(){const p=passGet(),lv=passLv();let g=0,sh=0,ti='';const take=r=>{g+=r.gems||0;sh+=r.shards||0;if(r.title)ti=r.title;};for(let l=1;l<=lv;l++){if(!p.free[l]){p.free[l]=1;take(passFree(l));}if(p.premium&&!p.prem[l]){p.prem[l]=1;take(passPrem(l));}}
+  if(!g&&!sh&&!ti)return;P.gems=(P.gems||0)+g;P.shards+=sh;if(ti)P.title=ti;saveP();AU.chest();toast(`Claimed: ${sh?`+${sh} Soul Shards `:''}${g?`+${g} ${GEM}`:''}${ti?` · title "${ti}"`:''}`,'good');showPass();}
+function passBuy(){const p=passGet();if(p.premium)return;if((P.gems||0)<PASS_GEM){toast('Not enough Diamonds','bad');AU.err();return;}P.gems-=PASS_GEM;p.premium=true;saveP();AU.evo();toast('Premium rewards unlocked for this season','good');showPass();}
+function showPass(){MENU='pass';const p=passGet(),lv=passLv(),d=new Date(),end=new Date(d.getFullYear(),d.getMonth()+1,1),days=Math.max(1,Math.ceil((end-d)/864e5)),into=lv>=PASS_MAX?PASS_XP:p.xp-lv*PASS_XP,rdy=passReady();
+  const cell=l=>{const got=l<=lv,f=passFree(l),q=passPrem(l);return `<div class="psC ${got?'got':''} ${l===lv+1?'next':''}"><b>${l}</b><span class="psF ${p.free[l]?'done':got?'rdy':''}">${p.free[l]?'✓':passTxt(f)}</span><span class="psP ${p.premium?(p.prem[l]?'done':got?'rdy':''):'lock'}">${p.prem[l]?'✓':passTxt(q)}</span></div>`;};
+  overlay(`<div class="modal passM" style="width:1180px"><h2>SEASON PASS</h2><p>${d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})} · ends in ${days} day${days>1?'s':''}. Play to level up. Rewards you have not claimed are lost when the season ends.</p>
+  <div class="achProg"><b>LEVEL ${lv} / ${PASS_MAX}</b><span class="apBar"><em style="width:${Math.round(into/PASS_XP*100)}%"></em></span><i>${lv>=PASS_MAX?'MAX':`${into} / ${PASS_XP} XP`}</i></div>
+  <div class="psLegend"><span class="psF">FREE</span><span class="psP ${p.premium?'':'lock'}">PREMIUM ${p.premium?'✓':'🔒'}</span></div>
+  <div class="psGrid">${Array.from({length:PASS_MAX},(_,i)=>cell(i+1)).join('')}</div>
+  <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button>${p.premium?'':`<button class="btn mbtn pink ${(P.gems||0)>=PASS_GEM?'':'cant'}" data-act="passBuy">UNLOCK PREMIUM · ${GEM} ${PASS_GEM}</button>`}<button class="btn mbtn primary ${rdy?'':'cant'}" data-act="passClaim">${rdy?`CLAIM ${rdy} REWARD${rdy>1?'S':''}`:'NOTHING TO CLAIM'}</button></div></div>`);}
 function showTitle(){
   accCheck();if(accGate()){showAccount();return;}
   MENU='main';RESETARM=false;
@@ -3921,11 +3970,13 @@ function showTitle(){
     <button class="btn mbtn ghost" data-act="missions">MISSIONS</button>
     <button class="btn mbtn ghost" data-act="achievements">AWARDS <span style="opacity:.6">${Object.keys(P.ach).length}/${ACH.length}</span></button>
     <button class="btn mbtn ghost" data-act="beast">BESTIARY <span style="opacity:.6">${Object.keys(P.tame||{}).length}/${MONS.length}</span></button>
-    <button class="btn mbtn ghost" data-act="how">HOW TO PLAY</button>
+    <button class="btn mbtn ghost" data-act="board">🏆 RANKING</button>
    </div>
+   <button class="btn mbtn ghost passBtn" data-act="pass">SEASON PASS <span>LV ${passLv()}</span>${passReady()?'<span style="color:#ff5fa2">● CLAIM</span>':''}</button>
    ${loginInfo().ready?'<div class="tmGrid">':''}<button class="btn mbtn ghost gemBtn" data-act="gems">${GEM} DIAMOND SHOP <span style="opacity:.7">${P.gems||0}</span></button>${loginInfo().ready?`<button class="btn mbtn ghost loginBtn" data-act="login">🎁 DAILY BONUS +${loginInfo().reward}</button></div>`:''}
    <div class="tmRow">
     <button class="btn mbtn ghost" data-act="settings">SETTINGS</button>
+    <button class="btn mbtn ghost" data-act="how">HELP</button>
     <button class="btn mbtn ghost" data-act="music">♪ MUSIC ${P.settings.musicOn===false?'OFF':'ON'}</button>
     ${NATIVE?'<button class="btn mbtn ghost" data-act="quit">QUIT</button>':''}${HOME_URL?'<button class="btn mbtn ghost" data-act="home">⌂ HOME</button>':''}
    </div>
@@ -4158,6 +4209,11 @@ function doAct(a,arg){
   else if(a==='settingsP')showSettings('pause');
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();
+  else if(a==='board')showBoard();
+  else if(a==='boardTab'){BOARDTAB=arg==='all'?'all':'week';showBoard();}
+  else if(a==='pass')showPass();
+  else if(a==='passClaim')passClaim();
+  else if(a==='passBuy')passBuy();
   else if(a==='reviveYes')reviveYes();
   else if(a==='reviveNo')reviveNo();
   else if(a==='dblShards')dblShards();
