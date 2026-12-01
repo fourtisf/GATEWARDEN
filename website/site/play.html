@@ -676,6 +676,7 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .landBox{margin-top:6px;padding:6px 12px}
 .coach{margin:2px 0 10px;padding:8px 14px;border-radius:11px;background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.4);font:600 14.5px/1.35 'Outfit',system-ui,sans-serif;color:#dffff8;text-align:left}.coach b{color:#fff}
 .rcard.srecC{box-shadow:0 0 0 2px var(--teal),0 0 22px -6px var(--teal)}.rcard.srecC::before{content:'★ GOOD BUY';position:absolute;left:50%;top:-10px;transform:translateX(-50%);padding:2px 10px;border-radius:999px;background:var(--teal);color:#04161c;font:800 10.5px 'Outfit',sans-serif;letter-spacing:.6px;white-space:nowrap;z-index:2}
+html:not(.touch) .modal.endWin,html:not(.touch) .modal.endLose{max-height:850px;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -3864,7 +3865,7 @@ function pickEvent(i){if(S.modal!=='event')return;const ev=EVENTS.find(e=>e.id==
 function afterCollect(){
   if(S.phase!=='collect')return;
   if(S.pending>0){openLevelUp();return;}
-  if(DEMO&&S.wave>=DEMO_WAVES){S.phase='victory';const sh=finishRun(false);P.best[S.map]=Math.max(P.best[S.map]||0,S.wave);saveP();F.endFx={k:'win',t:0};F.barks=[];barkLater(0.7,()=>barkHero('win'));AU.evo();syncMusic();setTimeout(()=>{if(S.phase==='victory')showDemoEnd(sh);},TEST.turbo?20:3600);return;}
+  if(DEMO&&S.wave===DEMO_WAVES&&!S.endless){S.phase='victory';const sh=finishRun(false);P.best[S.map]=Math.max(P.best[S.map]||0,S.wave);saveP();F.endFx={k:'win',t:0};F.barks=[];barkLater(0.7,()=>barkHero('win'));AU.evo();syncMusic();setTimeout(()=>{if(S.phase==='victory')showDemoEnd(sh);},TEST.turbo?20:3600);return;}
   if(S.wave===20&&!S.endless){S.phase='victory';finishRun(true);F.endFx={k:'win',t:0};F.barks=[];barkLater(0.7,()=>barkHero('win'));AU.evo();syncMusic();setTimeout(()=>{if(S.phase==='victory')showVictory();},TEST.turbo?20:3600);return;}
   if(GP_WAVES.includes(S.wave)&&!S.daily&&S.gpWave!==S.wave&&Object.keys(GATE_POW).some(k=>!gpHas(k))){openGatePower();return;}
   if(S.wave%5===0&&S.wave<20&&!S.daily&&S.pactWave!==S.wave){openPact();return;}
@@ -3940,7 +3941,8 @@ function gameOver(){
 }
 function showVictory(){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">THE GATE STANDS</h1><p>All 20 waves cleared on ${MAPS[S.map].name}. The Demon Lord is slain.</p>${statsHTML()}${endHTML(S.shardsEarned||0)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">ENDLESS MODE</button><button class="btn mbtn primary" data-act="again">NEW RUN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
 function wishBtn(cls){return `<button class="btn mbtn ${cls||'pink'}" data-act="wishlist">${STEAM_URL?'★ WISHLIST ON STEAM':'COMING SOON TO STEAM'}</button>`;}
-function showDemoEnd(sh){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">DEMO COMPLETE!</h1><p>You held the Gate for ${S.wave} waves. The full game goes on to <b>20 waves, the Demon Lord himself, Ascension 1–10</b> and endless mode.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns">${wishBtn('pink')}<button class="btn mbtn primary" data-act="again">PLAY AGAIN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
+function nextLand(){return MAP_ORDER[(MAP_ORDER.indexOf(S.map)+1)%MAP_ORDER.length];}
+function showDemoEnd(sh){const nl=nextLand();overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">YOU HELD THE GATE!</h1><p>You held the Gate for ${S.wave} waves. Keep going with this army and see how far you get, or take your hero to a harder land.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">KEEP GOING ▶<span class="contInfo">Endless mode: wave ${S.wave+1} and beyond</span></button><button class="btn mbtn primary" data-act="nextland">NEXT LAND ▶<span class="contInfo">${MAPS[nl].name} ${'★'.repeat(MAPS[nl].stars||1)}</span></button><button class="btn mbtn ghost" data-act="again">PLAY AGAIN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
 function shardHTML(sh){return `<div class="shardLine">${ICON_SHARD} +${sh} SOUL SHARDS · total ${P.shards}</div>${dblHTML(sh)}<p style="font-size:13px;margin-top:8px">Spend Soul Shards on permanent upgrades (UPGRADES) and new heroes (HERO SHOP).</p>`;}
 function statsHTML(){const s=S.stats;return `<div class="statsRow">${[['WAVE',S.wave],['LEVEL',S.level],['KILLS',s.kills],['BEST COMBO',s.maxCombo],['ELITES',s.elites],['BOSSES',s.bosses]].map(([k,v])=>`<div class="sbox"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('')}</div><p style="margin-top:12px;font-size:13px">Best on ${MAPS[S.map].name}: wave ${P.best[S.map]||0}</p>`;}
 function newRun(hero,map,opt){
@@ -4332,6 +4334,7 @@ function doAct(a,arg){
   else if(a==='gsell')sellGuard(arg);
   else if(a==='next')startWave(+arg||0);
   else if(a==='endless'){S.endless=true;hideOverlay();openShop();}
+  else if(a==='nextland')newRun(S.hero,nextLand());
   else if(a==='daily')startDaily();
   else if(a==='music'){toggleMusic();if(MENU==='main')showTitle();}
   else if(a==='wishlist'){if(STEAM_URL){try{window.open(STEAM_URL,'_blank','noopener');}catch(e){}}else toast('Steam page coming soon — follow us for the launch!','good');}
