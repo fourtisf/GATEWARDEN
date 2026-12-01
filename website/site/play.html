@@ -684,6 +684,11 @@ html:not(.touch) .modal.endWin,html:not(.touch) .modal.endLose{max-height:850px;
 .modeCard .mn{margin-top:9px;font:800 22px 'Outfit',sans-serif;color:#fff}.modeCard .md{margin-top:7px;font:500 14.5px/1.4 'Outfit',sans-serif;color:#c9cef0;flex:1}
 .modeCard .mb{margin-top:10px;font:700 12.5px 'Outfit',sans-serif;color:#8f98c9;letter-spacing:.6px}.modeCard .mgo{margin-top:10px;align-self:stretch;padding:10px;border-radius:12px;background:var(--rc);color:#0b1030;font:800 15px 'Outfit',sans-serif;letter-spacing:1px}
 .touch .modeRow{gap:8px;margin-top:10px}.touch .modeCard{padding:10px 8px 8px}.touch .modeCard .mi{font-size:26px}.touch .modeCard .mn{font-size:16px}.touch .modeCard .md{font-size:12px}.touch .modeCard .mgo{padding:7px}
+.modeCard{padding:0 0 14px;overflow:hidden}.modeCard>.mt,.modeCard>.mn,.modeCard>.md,.modeCard>.mb,.modeCard>.mp{margin-left:14px;margin-right:14px}.modeCard>.mgo{margin-left:14px;margin-right:14px}
+.modeCard .mpic{position:relative;align-self:stretch;height:150px;background-size:cover;background-position:center;border-bottom:2px solid var(--rc)}
+.modeCard .mpic img{position:absolute;bottom:6px;transform:translateX(-50%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));pointer-events:none}
+.modeCard .ck{position:absolute;top:8px;left:10px;z-index:2}.modeCard .mt{margin-top:12px}.modeCard .mp{margin-top:5px;font:700 13.5px 'Outfit',sans-serif;color:var(--rc)}
+.touch .modeCard .mpic{height:74px}.touch .modeCard .mpic img{max-height:62px}.touch .modeCard{padding-bottom:8px}
 </style>
 </head>
 <body>
@@ -955,6 +960,13 @@ const MAPS={
   storm:{name:'Stormpeak',stars:4,law:{t:'Enemies are 15% faster.',spd:1.15},bosses:['stormlord','frostwitch','crystalcol'],roster:{bat:[1,7],wolf:[1,6],charger:[2,3.4],shield:[4,2.4],shaman:[5,2],stormhawk:[1,5],thunderer:[4,2]},d:'Charged water shocks enemies · Enemies +45% HP · Shards ×1.75',hp:1.6,shard:1.75,spawn:1.15,pal:['#3e4a68','#273048','#0b0e1a'],grass:'170,200,255',deco:'#39425e',glow:'255,224,102',mus:[2,1.08],gate:'#ffe066',amb:'snow',unlock:null,bias:{bat:1.6,charger:1.5},extra:{stormhawk:[2,4],thunderer:[5,1.8]},
     kit:{pool:['255,221,102','rgba(10,12,26,.7)'],items:[['pine',36,'#2a4466'],['crystal',14,'#ffe066'],['spike',20,'#2a2f48']]}},
   hell:{name:'Hellforge',stars:5,law:{t:'Enemies hit 15% harder.'},bosses:['witch','sandking','stormlord'],roster:{skel:[1,6],bomber:[1,6],brute:[2,3.4],charger:[3,3],shaman:[5,2],imp:[1,6],magma:[3,2.4]},d:'Boomshrooms & Tuskers · Enemies +55% HP · Shards ×2',hp:1.55,shard:2,spawn:1.15,pal:['#5e2440','#391634','#16081a'],grass:'255,150,90',deco:'#4c1f3c',glow:'255,122,89',amb:'embers',unlock:null,bias:{bomber:1.8,charger:1.6,brute:1.3},extra:{imp:[1,5],magma:[4,2]},mus:[-7,1.1]},
+  /* mode arenas: scenery only (S.scene); enemies, bosses and rules still come from the chosen land S.map. Not in MAP_ORDER. */
+  arena:{name:'The Colosseum',hp:1,shard:1,spawn:1,pal:['#6a2f4e','#3a1a38','#14081a'],grass:'255,170,200',deco:'#5d4a6e',glow:'255,95,162',gate:'#ff5fa2',amb:'embers',mus:[1,1.08],
+    kit:{pool:['255,95,162','rgba(22,6,20,.7)'],items:[['arch',30],['tomb',12,'#6a5a86'],['spike',22,'#3d2a4c'],['bones',18]]}},
+  fields:{name:'The Dead Fields',hp:1,shard:1,spawn:1,pal:['#5c5a2a','#35381f','#11140c'],grass:'230,220,120',deco:'#4a4a30',glow:'255,209,102',gate:'#ffd166',amb:'fireflies',mus:[-3,1.04],
+    kit:{pool:['200,220,90','rgba(18,20,8,.7)'],items:[['dead',44,'#2a2414'],['bones',34],['mound',26,'rgba(220,210,120,.2)'],['mushroom',18,'#ffd166']]}},
+  summit:{name:'The Lonely Summit',hp:1,shard:1,spawn:1,pal:['#4a3f8a','#2a2458','#0d0b22'],grass:'200,190,255',deco:'#40397a',glow:'180,140,255',gate:'#b48cff',amb:'snow',mus:[4,.94],
+    kit:{pool:['180,140,255','rgba(10,8,30,.7)'],items:[['pine',30,'#3a2f70'],['crystal',24,'#b48cff'],['spike',18,'#2c2852'],['crystal',10,'#9be8ff']]}},
 };
 const MAP_ORDER=['ruins','cave','frost','dunes','marsh','grave','storm','hell'];
 const PERM={
@@ -1251,7 +1263,7 @@ const MODES={classic:{icon:'🏰',col:'#3ef2d0',name:'Hold the Gate',tag:'CLASSI
  rush:{icon:'👑',col:'#ff5fa2',name:'Boss Rush',tag:'8 BOSSES',d:'A boss in every wave. Eight fights, each one bigger than the last.'},
  horde:{icon:'🐜',col:'#ffd166',name:'Horde Night',tag:'10 WAVES',d:'Twice as many enemies, and they explode when they die.'},
  solo:{icon:'🗡️',col:'#b48cff',name:'Lone Hero',tag:'10 WAVES',d:'No soldiers. Your hero is far stronger and skills recharge much faster.'}};
-const MODE_W={rush:8,horde:10,solo:10},RUSH_T=[0,0,0,1,1,2,2,3],RUSH_H=[0.35,0.5,0.65,0.7,0.8,0.75,0.85,0.55];
+const MODE_SCENE={rush:'arena',horde:'fields',solo:'summit'},MODE_W={rush:8,horde:10,solo:10},RUSH_T=[0,0,0,1,1,2,2,3],RUSH_H=[0.35,0.5,0.65,0.7,0.8,0.75,0.85,0.55];
 const modeIs = k => !!(S&&S.mode===k);
 function rushList(map){const L=(MAPS[map].bosses||[]).slice(0,3),o=shuffle(Object.keys(ED).filter(k=>ED[k].boss&&ED[k].tier!==undefined&&k!=='demon'&&!L.includes(k)));return L.concat(o).slice(0,7).concat('demon');}
 const skillOf = k => k==='q'?HEROES[S.hero].skills.q:k==='e'?HEROES[S.hero].skills.e:k==='f'?S.fskill:null;
@@ -2501,8 +2513,8 @@ function coreDist(e){return Math.hypot(e.x-CORE.x,(e.y-CORE.y)*1.5)-CORE.r;}
 /* ================= spawning ================= */
 const THEMES={bat:'Bat swarm — they dive straight at you!',wolf:'Wolf packs are hunting you!',slime:'Slime tide — they split when slain.',skel:'Bone archers — close the distance!',bomber:'Boomshrooms — pop them away from the Gate!',brute:'Orc warband — heavy hitters incoming.',charger:'Tusker stampede — sidestep the charge!',shield:'Shield wall — strike them from behind.',shaman:'Hex coven — kill the healers first!'};
 function basePool(w){return {goblin:10,bat:w>=2?5:3,slime:w>=2?3:0,wolf:w>=3?4.5:w>=2?2.5:0,skel:w>=3?4:0,bomber:w>=3?2.6:0,brute:w>=4?2+w*0.1:0,charger:w>=5?1.8:0,shield:w>=6?2.2:0,shaman:w>=7?1.4:0};}
-function spawnPool(w){const R=MAPS[scn()].roster;if(R){const q={};for(const k in R)if(w>=R[k][0])q[k]=R[k][1]*(k==='brute'?1+w*0.04:1);if(WV&&WV.theme&&q[WV.theme])q[WV.theme]=q[WV.theme]*3+4;return q;}
-  const p=basePool(w),b=MAPS[scn()].bias;if(b)for(const k in b)if(p[k])p[k]*=b[k];const ex=MAPS[scn()].extra;if(ex)for(const k in ex)if(w>=ex[k][0])p[k]=ex[k][1];if(WV&&WV.theme&&p[WV.theme])p[WV.theme]=p[WV.theme]*3+4;return p;}
+function spawnPool(w){const R=MAPS[S.map].roster;if(R){const q={};for(const k in R)if(w>=R[k][0])q[k]=R[k][1]*(k==='brute'?1+w*0.04:1);if(WV&&WV.theme&&q[WV.theme])q[WV.theme]=q[WV.theme]*3+4;return q;}
+  const p=basePool(w),b=MAPS[S.map].bias;if(b)for(const k in b)if(p[k])p[k]*=b[k];const ex=MAPS[S.map].extra;if(ex)for(const k in ex)if(w>=ex[k][0])p[k]=ex[k][1];if(WV&&WV.theme&&p[WV.theme])p[WV.theme]=p[WV.theme]*3+4;return p;}
 function pickTheme(w){if(w<3||bossFor(w))return null;const p=basePool(w),ks=Object.keys(THEMES).filter(k=>p[k]>0&&k!==S.lastTheme);const k=ks[Math.floor(Math.random()*ks.length)]||null;S.lastTheme=k;return k;}
 function edgePoint(side){
   const r=side!==undefined?side:Math.random();
@@ -2916,7 +2928,7 @@ function worldTick(h){
   for(const u of F.units)if(u.alive)pushOut(u,10);
   const hp=hr&&hr.alive?inPool(hr.x,hr.y):null;F.onIce=scn()==='frost'&&!!hp;F.inWell=scn()==='grave'&&!!hp;
   if(!P.tips.shrine&&!F.tut&&WV&&WV.t>7&&F.shrines.length&&!TEST.turbo){P.tips.shrine=1;saveP();banner('SHRINES','Follow the diamonds on the minimap — step on a shrine for a power boost','#b48cff');}
-  if(hp&&!P.tips['pool'+scn()]&&!TEST.turbo){P.tips['pool'+scn()]=1;saveP();toast(({ruins:'Healing spring — stand in it to recover HP',frost:'Ice — you move 30% faster on it',marsh:'Toxic bog! It slows and poisons you',cave:'Mana pool — your skills recharge twice as fast here',dunes:'Quicksand slows everyone — fight enemies stuck in it',grave:'Spirit well — +30% damage while you stand in it',storm:'Charged water shocks enemies — lure them through it',hell:'Lava burns! Knock enemies into it'})[scn()],scn()==='hell'||scn()==='marsh'?'bad':'good');}
+  if(hp&&MAP_ORDER.includes(scn())&&!P.tips['pool'+scn()]&&!TEST.turbo){P.tips['pool'+scn()]=1;saveP();toast(({ruins:'Healing spring — stand in it to recover HP',frost:'Ice — you move 30% faster on it',marsh:'Toxic bog! It slows and poisons you',cave:'Mana pool — your skills recharge twice as fast here',dunes:'Quicksand slows everyone — fight enemies stuck in it',grave:'Spirit well — +30% damage while you stand in it',storm:'Charged water shocks enemies — lure them through it',hell:'Lava burns! Knock enemies into it'})[scn()],scn()==='hell'||scn()==='marsh'?'bad':'good');}
   towerTick(h);
   if(!P.tips.tower&&S.wave>=2&&WV&&WV.t>3&&!TEST.turbo){P.tips.tower=1;saveP();banner('BUILD DEFENSES','Press 1 · 2 · 3 to build a tower, pylon or trap where you stand','#3ef2d0');}
   if(TOUCH&&hr&&hr.alive&&!TEST.auto)touchAuto(hr);
@@ -3767,7 +3779,7 @@ function startWave(pick){
   if(S.phase==='shop'&&S.wave>=1){S.resume={pick:pick||0};saveRun();delete S.resume;}
   {const back=freeGuards();renderTowerBar();}
   if(S.routeOpts&&!P.tips.route){P.tips.route=1;saveP();}
-  const ro=(S.routeOpts||[])[pick||0];S.wave++;S.scene=S.map;S.danger=!!(ro&&ro.danger);S.routeOpts=null;buildBG(S.scene);S.phase='battle';S.modal=null;S.phoenixUsed=false;S.cardReroll=Math.max(S.cardReroll,1+P.perm.reroll+(mLevel(S.hero)>=5?1:0));S.stats.hurtWave=0;
+  const ro=(S.routeOpts||[])[pick||0];S.wave++;S.scene=MODE_SCENE[S.mode]||S.map;S.danger=!!(ro&&ro.danger);S.routeOpts=null;buildBG(S.scene);S.phase='battle';S.modal=null;S.phoenixUsed=false;S.cardReroll=Math.max(S.cardReroll,1+P.perm.reroll+(mLevel(S.hero)>=5?1:0));S.stats.hurtWave=0;
   F.barks=[];F.barkQ=[];F.chat=null;F.lowBark=6;F.tshots=[];
   WV={t:0,dur:waveDur(S.wave),acc:S.wave<=4?7:2,boss:!!bossFor(S.wave),bossEnt:null,elites:0,event:0,theme:pickTheme(S.wave)};
   F.enemies=[];F.proj=[];F.meteors=[];F.fires=[];F.gems=[];F.chests=[];F.tele=[];F.bullets=[];F.storms=[];F.holes=[];
@@ -3957,7 +3969,10 @@ function gameOver(){
   setTimeout(()=>{overlay(`<div class="modal endLose"><div class="endIcon">💔</div><h1 style="color:#ff9cc2">THE GATE HAS FALLEN</h1><p>${HEROES[S.hero].name} held ${MAPS[S.map].name} until wave ${S.wave}.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn primary" data-act="again">TRY AGAIN</button><button class="btn mbtn ghost" data-act="sanctum">UPGRADES</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);},TEST.fast||TEST.turbo?20:3000);
 }
 function showModeWin(sh){const M=MODES[S.mode];overlay(`<div class="modal endWin"><div class="endIcon">${M.icon}</div><h1 style="color:var(--teal)">${M.name.toUpperCase()} CLEARED!</h1><p>You beat this mode with ${HEROES[S.hero].name}. Keep going, or try another mode from the menu.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">KEEP GOING ▶</button><button class="btn mbtn primary" data-act="again">PLAY AGAIN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
-function showModes(){MENU='modes';const cur=MODES[P.last.mode]?P.last.mode:'classic';overlay(`<div class="modal" style="width:1140px"><h2>CHOOSE A MODE</h2><p>Every mode plays differently. Pick one to start.</p><div class="modeRow">${Object.keys(MODES).map((k,i)=>{const M=MODES[k],b=k==='classic'?(P.best[MSEL]||0):((P.mbest||{})[k]||0);return `<div class="modeCard${k===cur?' on':''}" style="--rc:${M.col}" data-act="mode" data-arg="${k}"><span class="ck">${i+1}</span><div class="mi">${M.icon}</div><div class="mt">${M.tag}</div><div class="mn">${M.name}</div><div class="md">${M.d}</div><div class="mb">${b?'BEST: WAVE '+b:'NOT PLAYED YET'}</div><div class="mgo">PLAY ▶</div></div>`;}).join('')}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="play">BACK</button></div></div>`);}
+function modePic(k){const im=(src,h,x,fl)=>src?`<img src="${src}" style="height:${h}px;left:${x}%${fl?';transform:translateX(-50%) scaleX(-1)':''}">`:'',bs=(MAPS[MSEL].bosses||[]);
+  const art=k==='rush'?im(EIMG[bs[0]]||EIMG.king,78,26)+im(EIMG.demon,104,52)+im(EIMG[bs[1]]||EIMG.witch,78,78):k==='horde'?['goblin','slime','skel','bat','wolf','goblin'].map((e,i)=>im(EIMG[e],i%2?50:62,12+i*15)).join(''):k==='solo'?im(IMG[HSEL],96,50,1):im(IMG.archer,60,24,1)+im(IMG[HSEL],88,50,1)+im(IMG.knight,60,76);
+  return `<div class="mpic" style="background-image:linear-gradient(180deg,rgba(10,14,40,.05),rgba(10,14,40,.6)),url(${MAPIMG[MODE_SCENE[k]||MSEL]||''})">${art}</div>`;}
+function showModes(){MENU='modes';const cur=MODES[P.last.mode]?P.last.mode:'classic';overlay(`<div class="modal" style="width:1180px"><h2>CHOOSE A MODE</h2><p>Every mode plays differently and has its own battlefield. Pick one to start.</p><div class="modeRow">${Object.keys(MODES).map((k,i)=>{const M=MODES[k],b=k==='classic'?(P.best[MSEL]||0):((P.mbest||{})[k]||0);return `<div class="modeCard${k===cur?' on':''}" style="--rc:${M.col}" data-act="mode" data-arg="${k}">${modePic(k)}<span class="ck">${i+1}</span><div class="mt">${M.tag}</div><div class="mn">${M.name}</div><div class="mp">📍 ${MAPS[MODE_SCENE[k]||MSEL].name}</div><div class="md">${M.d}</div><div class="mb">${b?'BEST: WAVE '+b:'NOT PLAYED YET'}</div><div class="mgo">PLAY ▶</div></div>`;}).join('')}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="play">BACK</button></div></div>`);}
 function showVictory(){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">THE GATE STANDS</h1><p>All 20 waves cleared on ${MAPS[S.map].name}. The Demon Lord is slain.</p>${statsHTML()}${endHTML(S.shardsEarned||0)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">ENDLESS MODE</button><button class="btn mbtn primary" data-act="again">NEW RUN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
 function wishBtn(cls){return `<button class="btn mbtn ${cls||'pink'}" data-act="wishlist">${STEAM_URL?'★ WISHLIST ON STEAM':'COMING SOON TO STEAM'}</button>`;}
 function nextLand(){return MAP_ORDER[(MAP_ORDER.indexOf(S.map)+1)%MAP_ORDER.length];}
@@ -3969,7 +3984,7 @@ function newRun(hero,map,opt){
   if(!opt.daily){if(!P.heroes[hero]||fullOnly(hero))hero='captain';if(!P.maps[map]||fullOnly(map))map='ruins';P.last={hero,map,mode:MODE_W[opt.mode]?opt.mode:'classic'};}
   P.run=null;saveP();
   S=newState(hero,map);S.prevBest=P.best[map]||0;S.speed=sp;HSC=null;resetField();buildBG(map);
-  S.asc=opt.daily?2:Math.min(P.ascSel[map]||0,P.asc[map]||0);S.daily=!!opt.daily;S.mods=opt.mods||[];S.mode=(!opt.daily&&MODE_W[opt.mode])?opt.mode:'';if(S.mode==='horde')S.mods=S.mods.concat(['swarm','chain']);if(S.mode==='rush')S.rushB=rushList(map);if(S.mode&&!TEST.turbo)setTimeout(()=>toast(`${MODES[S.mode].icon} ${MODES[S.mode].name}: ${MODES[S.mode].d}`,'good'),1200);S.diff=DIFFS[P.settings.diff]?P.settings.diff:'normal';
+  S.asc=opt.daily?2:Math.min(P.ascSel[map]||0,P.asc[map]||0);S.daily=!!opt.daily;S.mods=opt.mods||[];S.mode=(!opt.daily&&MODE_W[opt.mode])?opt.mode:'';if(S.mode==='horde')S.mods=S.mods.concat(['swarm','chain']);if(S.mode==='rush')S.rushB=rushList(map);if(S.mode){S.scene=MODE_SCENE[S.mode];buildBG(S.scene);}if(S.mode&&!TEST.turbo)setTimeout(()=>toast(`${MODES[S.mode].icon} ${MODES[S.mode].name}: ${MODES[S.mode].d}`,'good'),1200);S.diff=DIFFS[P.settings.diff]?P.settings.diff:'normal';
   F.hero=makeHero();S.pending=1;F.shrineUsed=0;F.endFx=null;F.tut=(P.tips.tut||opt.daily)?null:{};
   S.gold=30+15*P.perm.purse;S.army=[];if(S.mode!=='solo'){summon('knight',1);summon('archer',1);}if(P.settings.diff!=='hard'){if(S.mode!=='solo')summon('cleric',1);S.gold+=20;}if(S.mode==='rush')S.gold+=60;S.lastNew=0;freeGuards();
   S.cardReroll=1+P.perm.reroll+(mLevel(hero)>=5?1:0);
@@ -4512,7 +4527,7 @@ function frameBody(now){
 }
 window.__gwFullscreenChanged=v=>{P.settings.fullscreen=!!v;saveP();if(MENU==='settings')showSettings();};
 const MAPIMG={};
-function buildMapThumbs(last){const order=MAP_ORDER.filter(k=>k!==last).concat([last]);for(const k of order){buildBG(k);const cv=document.createElement('canvas'),w=480,h=200,sc=w/1150;cv.width=w;cv.height=h;const c=cv.getContext('2d'),x0=CORE.x-640,y0=CORE.y-400;
+function buildMapThumbs(last){const order=MAP_ORDER.concat(Object.values(MODE_SCENE)).filter(k=>k!==last).concat([last]);for(const k of order){buildBG(k);const cv=document.createElement('canvas'),w=480,h=200,sc=w/1150;cv.width=w;cv.height=h;const c=cv.getContext('2d'),x0=CORE.x-640,y0=CORE.y-400;
     c.scale(sc,sc);c.translate(-x0,-y0);c.drawImage(BG,0,0);for(const o of SCN.filter(o=>o.x>x0-100&&o.x<x0+1250&&o.y>y0-20&&o.y<y0+h/sc+160).sort((a,b)=>a.y-b.y))c.drawImage(o.img,o.x-o.ox,o.y-o.oy);try{drawCore(c);}catch(e){}
     MAPIMG[k]=cv.toDataURL('image/jpeg',0.82);}}
 function boot(){ensureQuests();fit();initTouch();if(!P.gift){P.gift=1;P.shards+=200;saveP();}if(NATIVE){try{for(const id in P.ach)NATIVE.achieve(id);}catch(e){}AU.init();}buildImages();buildMapThumbs(P.last.map||'ruins');buildSkillBar();$('#heroPortrait').src=IMG.captain;setupTitleScene();renderAll();showTitle();requestAnimationFrame(t=>{last=t;frame(t);});}
