@@ -668,6 +668,12 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .touch .psGrid{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.touch .psF,.touch .psP{font-size:10.5px}
 .gsR img{display:none}.gsCol{padding:8px!important}.gsHead img{width:46px!important;height:46px!important}.gsHead b{font-size:17px!important}.gsUnlock{padding:5px 7px!important;font-size:10.5px!important}
 .touch .tmGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}.touch .menuBtns.tm{width:520px!important;gap:7px}.touch .tmGrid .mbtn,.touch .passBtn,.touch .tmRow .mbtn{height:36px!important}.touch .gwLogo{height:88px!important}.touch .titleWrap .rankBar{width:520px!important}
+.landBox{display:grid;grid-template-columns:auto 1.25fr auto 1.2fr auto;gap:6px 18px;align-items:center;margin-top:8px;padding:9px 14px;border-radius:13px;background:rgba(5,8,26,.4);border:1px solid var(--line2);text-align:left;font:600 13.5px/1.3 'Outfit',system-ui,sans-serif;color:#dfe3ff}
+.landBox b{display:block;font-size:10.5px;font-weight:800;letter-spacing:1px;color:#8f97c9;margin-bottom:2px}.lbStars{font-size:17px;color:#ff5fa2;white-space:nowrap}.lbStars i{font-style:normal;color:rgba(255,255,255,.16)}
+.lbFoes span{display:flex;gap:1px}.lbFoes img{width:30px;height:30px;pointer-events:auto}.lbRew{white-space:nowrap}
+.touch .landBox{grid-template-columns:auto 1fr auto;font-size:12px;padding:6px 10px}.touch .lbBoss,.touch .lbRew{display:none}
+.hcard:not(.shopH) .hd{display:none}.hcard:not(.shopH) .sbar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}.hcard:not(.shopH) .ht{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hcard:not(.shopH) img{width:64px;height:64px}
+.landBox{margin-top:6px;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -927,18 +933,18 @@ const SYN=[
   {k:'cleric',name:'Cleric',t:['Heals +40%','Heals +80%, team regen']},
 ];
 const MAPS={
-  ruins:{name:'Moonlit Ruins',d:'Where every Gatewarden begins.',hp:1,shard:1,spawn:1,pal:['#21506a','#173852','#0a1528'],grass:'80,215,175',deco:'#2a3266',glow:'62,242,208',amb:'fireflies',unlock:null,extra:{wisp:[2,3.5],sentinel:[5,2]}},
-  frost:{name:'Frozen Pass',d:'Wolf packs & shield walls · Enemies +35% HP · Shards ×1.5',hp:1.35,shard:1.5,spawn:1.1,pal:['#4a7ca6','#29507a','#0e1c38'],grass:'210,240,255',deco:'#3d5488',glow:'155,232,255',amb:'snow',unlock:null,bias:{wolf:1.8,shield:1.6},extra:{frostwolf:[2,4],icegiant:[5,1.8]},mus:[-2,.92]},
-  marsh:{name:'Witchmarsh',d:'Toxic pools & leeches · Enemies +20% HP · Shards ×1.3',hp:1.2,shard:1.3,spawn:1.05,pal:['#2f5a4a','#1d3b3a','#0b1622'],grass:'150,230,140',deco:'#3a3560',glow:'180,140,255',amb:'fireflies',unlock:null,bias:{slime:1.8,shaman:1.6},extra:{leech:[2,4],toad:[4,2]},mus:[-4,.9]},
-  cave:{name:'Crystal Caverns',d:'Mana pools recharge your skills · Enemies +10% HP · Shards ×1.15',hp:1.1,shard:1.15,spawn:1.02,pal:['#3d3275','#261e4e','#0c0a20'],grass:'190,150,255',deco:'#3b3470',glow:'200,130,255',mus:[3,.95],gate:'#c77dff',amb:'fireflies',unlock:null,bias:{bat:1.8,skel:1.4},extra:{shardbat:[2,4],geode:[5,2]},
+  ruins:{name:'Moonlit Ruins',stars:1,law:{t:'No special rule. A fair fight to learn the Gate.'},bosses:['king','colossus','witch'],roster:{goblin:[1,10],bat:[1,4],slime:[2,3.5],bomber:[3,2.6],brute:[4,2.6],wisp:[2,3.5],sentinel:[5,2]},d:'Where every Gatewarden begins.',hp:1,shard:1,spawn:1,pal:['#21506a','#173852','#0a1528'],grass:'80,215,175',deco:'#2a3266',glow:'62,242,208',amb:'fireflies',unlock:null,extra:{wisp:[2,3.5],sentinel:[5,2]}},
+  frost:{name:'Frozen Pass',stars:3,law:{t:'Enemies are 12% slower, but much tougher.',spd:0.88},bosses:['frostwitch','colossus','stormlord'],roster:{wolf:[1,8],goblin:[1,5],skel:[2,4],shield:[3,3],brute:[4,2.8],frostwolf:[1,5],icegiant:[5,2]},d:'Wolf packs & shield walls · Enemies +35% HP · Shards ×1.5',hp:1.35,shard:1.5,spawn:1.1,pal:['#4a7ca6','#29507a','#0e1c38'],grass:'210,240,255',deco:'#3d5488',glow:'155,232,255',amb:'snow',unlock:null,bias:{wolf:1.8,shield:1.6},extra:{frostwolf:[2,4],icegiant:[5,1.8]},mus:[-2,.92]},
+  marsh:{name:'Witchmarsh',stars:3,law:{t:'Enemies slowly heal themselves.',regen:0.012},bosses:['plaguewitch','witch','sandking'],roster:{slime:[1,9],goblin:[1,5],bomber:[2,3],shaman:[3,2.4],brute:[4,2.6],leech:[1,5],toad:[3,2.4]},d:'Toxic pools & leeches · Enemies +20% HP · Shards ×1.3',hp:1.2,shard:1.3,spawn:1.05,pal:['#2f5a4a','#1d3b3a','#0b1622'],grass:'150,230,140',deco:'#3a3560',glow:'180,140,255',amb:'fireflies',unlock:null,bias:{slime:1.8,shaman:1.6},extra:{leech:[2,4],toad:[4,2]},mus:[-4,.9]},
+  cave:{name:'Crystal Caverns',stars:2,law:{t:'Twice as many elite enemies, and 15% more gold.',elite:2,gold:1.15},bosses:['crystalcol','king','colossus'],roster:{bat:[1,9],skel:[1,6],slime:[2,3],shield:[4,2.4],shaman:[6,1.6],shardbat:[1,5],geode:[4,2.2]},d:'Mana pools recharge your skills · Enemies +10% HP · Shards ×1.15',hp:1.1,shard:1.15,spawn:1.02,pal:['#3d3275','#261e4e','#0c0a20'],grass:'190,150,255',deco:'#3b3470',glow:'200,130,255',mus:[3,.95],gate:'#c77dff',amb:'fireflies',unlock:null,bias:{bat:1.8,skel:1.4},extra:{shardbat:[2,4],geode:[5,2]},
     kit:{pool:['190,120,255','rgba(10,8,30,.7)'],items:[['crystal',26,'#c77dff'],['crystal',18,'#5ce1e6'],['mushroom',18,'#5ce1e6']]}},
-  dunes:{name:'Sunscar Dunes',d:'Quicksand slows everyone · Enemies +25% HP · Shards ×1.35',hp:1.25,shard:1.35,spawn:1.06,pal:['#6b4a2e','#432b20','#170e10'],grass:'230,190,120',deco:'#5a3d2a',glow:'255,190,110',mus:[5,1.05],gate:'#ffb86b',amb:'embers',unlock:null,bias:{charger:1.8,wolf:1.4},extra:{scarab:[1,5],sandbrute:[5,2]},
+  dunes:{name:'Sunscar Dunes',stars:2,law:{t:'Huge swarms of weaker enemies.'},bosses:['sandking','king','plaguewitch'],roster:{goblin:[1,10],bat:[1,5],charger:[2,3.2],wolf:[2,4],bomber:[3,3],scarab:[1,7],sandbrute:[4,2.2]},d:'Quicksand slows everyone · Enemies +25% HP · Shards ×1.35',hp:0.85,shard:1.35,spawn:1.45,pal:['#6b4a2e','#432b20','#170e10'],grass:'230,190,120',deco:'#5a3d2a',glow:'255,190,110',mus:[5,1.05],gate:'#ffb86b',amb:'embers',unlock:null,bias:{charger:1.8,wolf:1.4},extra:{scarab:[1,5],sandbrute:[5,2]},
     kit:{pool:['214,170,96','rgba(40,24,12,.6)'],items:[['mound',22,'rgba(230,190,120,.2)'],['bones',20],['cactus',30,'#3f7a4a'],['dead',16,'#3a2416']]}},
-  grave:{name:'Bloodmoon Graveyard',d:'Spirit wells empower you · Enemies +40% HP · Shards ×1.6',hp:1.4,shard:1.6,spawn:1.1,pal:['#4d2a4c','#2e1932','#100814'],grass:'200,140,190',deco:'#463a5e',glow:'255,95,162',mus:[-5,.97],gate:'#ff5fa2',amb:'fireflies',unlock:null,bias:{skel:2,shaman:1.5},extra:{ghoul:[2,4],boneknight:[4,2.4]},
+  grave:{name:'Bloodmoon Graveyard',stars:4,law:{t:'One in six fallen enemies rises again as a skeleton.',rise:0.16},bosses:['colossus','plaguewitch','witch'],roster:{skel:[1,9],bat:[1,5],shield:[3,2.6],shaman:[4,2.2],charger:[5,2],ghoul:[1,5],boneknight:[3,2.6]},d:'Spirit wells empower you · Enemies +40% HP · Shards ×1.6',hp:1.4,shard:1.6,spawn:1.1,pal:['#4d2a4c','#2e1932','#100814'],grass:'200,140,190',deco:'#463a5e',glow:'255,95,162',mus:[-5,.97],gate:'#ff5fa2',amb:'fireflies',unlock:null,bias:{skel:2,shaman:1.5},extra:{ghoul:[2,4],boneknight:[4,2.4]},
     kit:{pool:['255,95,162','rgba(16,6,18,.7)'],items:[['bones',14],['tomb',40,'#5a4e78'],['dead',20,'#1c1024'],['arch',10]]}},
-  storm:{name:'Stormpeak',d:'Charged water shocks enemies · Enemies +45% HP · Shards ×1.75',hp:1.45,shard:1.75,spawn:1.12,pal:['#3e4a68','#273048','#0b0e1a'],grass:'170,200,255',deco:'#39425e',glow:'255,224,102',mus:[2,1.08],gate:'#ffe066',amb:'snow',unlock:null,bias:{bat:1.6,charger:1.5},extra:{stormhawk:[2,4],thunderer:[5,1.8]},
+  storm:{name:'Stormpeak',stars:4,law:{t:'Enemies are 15% faster.',spd:1.15},bosses:['stormlord','frostwitch','crystalcol'],roster:{bat:[1,7],wolf:[1,6],charger:[2,3.4],shield:[4,2.4],shaman:[5,2],stormhawk:[1,5],thunderer:[4,2]},d:'Charged water shocks enemies · Enemies +45% HP · Shards ×1.75',hp:1.45,shard:1.75,spawn:1.12,pal:['#3e4a68','#273048','#0b0e1a'],grass:'170,200,255',deco:'#39425e',glow:'255,224,102',mus:[2,1.08],gate:'#ffe066',amb:'snow',unlock:null,bias:{bat:1.6,charger:1.5},extra:{stormhawk:[2,4],thunderer:[5,1.8]},
     kit:{pool:['255,221,102','rgba(10,12,26,.7)'],items:[['pine',36,'#2a4466'],['crystal',14,'#ffe066'],['spike',20,'#2a2f48']]}},
-  hell:{name:'Hellforge',d:'Boomshrooms & Tuskers · Enemies +55% HP · Shards ×2',hp:1.55,shard:2,spawn:1.15,pal:['#5e2440','#391634','#16081a'],grass:'255,150,90',deco:'#4c1f3c',glow:'255,122,89',amb:'embers',unlock:null,bias:{bomber:1.8,charger:1.6,brute:1.3},extra:{imp:[1,5],magma:[4,2]},mus:[-7,1.1]},
+  hell:{name:'Hellforge',stars:5,law:{t:'Enemies hit 15% harder.'},bosses:['witch','sandking','stormlord'],roster:{skel:[1,6],bomber:[1,6],brute:[2,3.4],charger:[3,3],shaman:[5,2],imp:[1,6],magma:[3,2.4]},d:'Boomshrooms & Tuskers · Enemies +55% HP · Shards ×2',hp:1.55,shard:2,spawn:1.15,pal:['#5e2440','#391634','#16081a'],grass:'255,150,90',deco:'#4c1f3c',glow:'255,122,89',amb:'embers',unlock:null,bias:{bomber:1.8,charger:1.6,brute:1.3},extra:{imp:[1,5],magma:[4,2]},mus:[-7,1.1]},
 };
 const MAP_ORDER=['ruins','cave','frost','dunes','marsh','grave','storm','hell'];
 const PERM={
@@ -1237,7 +1243,8 @@ const skP = k => SK_POW*(1+0.4*cl(k+'m'));
 const interestCap = () => 5 + (has('piggy')?5:0);
 const LAND_BOSS={ruins:'king',cave:'crystalcol',frost:'frostwitch',dunes:'sandking',marsh:'plaguewitch',grave:'colossus',storm:'stormlord',hell:'witch'};
 const sceneAt = w => MAP_ORDER[(MAP_ORDER.indexOf(S.map)+w-1)%MAP_ORDER.length];
-const bossFor = w => (w===5||w===10||w===15) ? LAND_BOSS[w===S.wave?scn():sceneAt(w)] : BOSS_BY_WAVE[w] || (w>20 && w%5===0 ? BOSS_CYCLE[((w/5)-1)%4] : null);
+const LAW = () => (MAPS[S.map]&&MAPS[S.map].law)||{};
+const bossFor = w => (w===5||w===10||w===15) ? (MAPS[S.map].bosses||[])[w/5-1]||LAND_BOSS[S.map] : BOSS_BY_WAVE[w] || (w>20 && w%5===0 ? BOSS_CYCLE[((w/5)-1)%4] : null);
 const synCount = k => S.army.filter(u=>ucls(u.type)===k).length;
 const coreMax = () => Math.round((350*(1+0.25*cl('fort'))+(has('gate')?150:0)+40*S.train.gate+30*P.perm.fortress)*(S.asc>=3?0.8:1));
 const TRAIN={atk:{icon:'🗡️',name:'Hero Damage',d:'+8% hero damage',base:25,g:1.35},hp:{icon:'💪',name:'Hero Health',d:'+15 hero health',base:20,g:1.33},gate:{icon:'🧱',name:'Gate Health',d:'+40 Gate health',base:30,g:1.38}};
@@ -1253,7 +1260,7 @@ const DIFFS={easy:{name:'EASY',col:'#3ef2d0',d:'Fewer and weaker enemies · the 
 const diffK = () => (S.asc>0||S.daily)?null:(DIFFS[S.diff]?S.diff:'normal');
 const ease = w => {const k=diffK();return !k||k==='hard'?1:k==='easy'?clamp(0.4+0.04*w,0.4,0.8):clamp(0.5+0.05*w,0.5,1);};
 const waveDur = w => Math.min(60,30+2*(w-1));
-const goldMult = () => (1+0.2*cl('greed'))*(has('chestr')?1.3:1)*(1+0.08*P.perm.fortune)*(modOn('golden')?2:1)*(modOn('elites')?1.5:1)*(F.goldRushT>0?2:1)*(S.danger?1.4:1);
+const goldMult = () => (1+0.2*cl('greed'))*(has('chestr')?1.3:1)*(1+0.08*P.perm.fortune)*(modOn('golden')?2:1)*(modOn('elites')?1.5:1)*(F.goldRushT>0?2:1)*(S.danger?1.4:1)*(LAW().gold||1);
 const xpMult = () => (1+0.2*cl('wisdom'))*(1+0.08*P.perm.insight)*(modOn('giants')?1.6:1);
 function abilCd(k){
   if(k==='dash')return 1.8*Math.pow(0.8,cl('dashcd'))*(has('swift')?0.6:1);
@@ -2403,6 +2410,7 @@ function hitEnemy(e,dmg,src,o){
 }
 function comboMult(){return 1+Math.min(F.combo,100)/200;}
 function killEnemy(e,src,silent){
+  {const rz=LAW().rise;if(rz&&!silent&&!e.boss&&!e.risen&&!ED[e.type].treasure&&e.type!=='nest'&&S.phase==='battle'&&Math.random()<rz){const n=spawnEnemy('skel',e.x+rand(-14,14),e.y+rand(-8,8));if(n){n.risen=1;n.hp=n.maxHp=n.maxHp*0.6;ring(e.x,e.y-10,'#ff5fa2',46,.4);}}}
   e.alive=false;beastKill(e.type);
   const d=ED[e.type], m=e.elite?6:1;
   const sp=SPR[e.type];addPart({type:'corpse',key:e.type,x:e.x,y:e.y,face:e.face,es:e.elite?1.35:1,vx:0,vy:0,life:.32,max:.32});
@@ -2471,7 +2479,8 @@ function coreDist(e){return Math.hypot(e.x-CORE.x,(e.y-CORE.y)*1.5)-CORE.r;}
 /* ================= spawning ================= */
 const THEMES={bat:'Bat swarm — they dive straight at you!',wolf:'Wolf packs are hunting you!',slime:'Slime tide — they split when slain.',skel:'Bone archers — close the distance!',bomber:'Boomshrooms — pop them away from the Gate!',brute:'Orc warband — heavy hitters incoming.',charger:'Tusker stampede — sidestep the charge!',shield:'Shield wall — strike them from behind.',shaman:'Hex coven — kill the healers first!'};
 function basePool(w){return {goblin:10,bat:w>=2?5:3,slime:w>=2?3:0,wolf:w>=3?4.5:w>=2?2.5:0,skel:w>=3?4:0,bomber:w>=3?2.6:0,brute:w>=4?2+w*0.1:0,charger:w>=5?1.8:0,shield:w>=6?2.2:0,shaman:w>=7?1.4:0};}
-function spawnPool(w){const p=basePool(w),b=MAPS[scn()].bias;if(b)for(const k in b)if(p[k])p[k]*=b[k];const ex=MAPS[scn()].extra;if(ex)for(const k in ex)if(w>=ex[k][0])p[k]=ex[k][1];if(WV&&WV.theme&&p[WV.theme])p[WV.theme]=p[WV.theme]*3+4;return p;}
+function spawnPool(w){const R=MAPS[scn()].roster;if(R){const q={};for(const k in R)if(w>=R[k][0])q[k]=R[k][1]*(k==='brute'?1+w*0.04:1);if(WV&&WV.theme&&q[WV.theme])q[WV.theme]=q[WV.theme]*3+4;return q;}
+  const p=basePool(w),b=MAPS[scn()].bias;if(b)for(const k in b)if(p[k])p[k]*=b[k];const ex=MAPS[scn()].extra;if(ex)for(const k in ex)if(w>=ex[k][0])p[k]=ex[k][1];if(WV&&WV.theme&&p[WV.theme])p[WV.theme]=p[WV.theme]*3+4;return p;}
 function pickTheme(w){if(w<3||bossFor(w))return null;const p=basePool(w),ks=Object.keys(THEMES).filter(k=>p[k]>0&&k!==S.lastTheme);const k=ks[Math.floor(Math.random()*ks.length)]||null;S.lastTheme=k;return k;}
 function edgePoint(side){
   const r=side!==undefined?side:Math.random();
@@ -2487,7 +2496,7 @@ function spawnEnemy(key,x,y,opts){
     cdT:rand(0,.6),range:d.range,spd:d.spd*rand(.9,1.1),alive:true,flash:0,atkAnim:0,anim:rand(0,6),face:x<CORE.x?1:-1,boss:!!d.boss,moving:true,frozen:0,stun:0,elite:false,oc:0,
     patT:2.5,patI:0,busy:0,chT:rand(1,2.5),state:null,slowT:0,taunt:0,wander:rand(0,Math.PI*2),life:d.treasure?14:0};
   if(d.boss&&w<=20&&d.tier!==undefined){const t=clamp(Math.round(w/5)-1,0,3),BH=[900,2300,3300,7400],BA=[1,1.3,1.6,2];e.hp=e.maxHp=BH[t]*hm;e.atk=d.atk*BA[t]/BA[d.tier]*atkMult(w);}
-  e.spd*=(S.asc>=4?1.12:1)*(modOn('haste')?1.2:1);
+  e.spd*=(S.asc>=4?1.12:1)*(modOn('haste')?1.2:1)*(d.boss?1:(LAW().spd||1));
   if(opts&&opts.elite){e.elite=true;e.hp*=5;e.maxHp*=5;e.atk*=1.5;e.r*=1.3;e.affix=w>=3?['swift','armored','explosive','vampiric'][Math.floor(Math.random()*4)]:'swift';if(e.affix==='swift')e.spd*=1.6;if(opts.guaranteed)e.guaranteed=true;}
   if(d.boss){WV.bossEnt=e;AU.boss();banner(d.name,BOSS_LINE[key]||'has entered the arena','#ff5fa2');shake(10);}
   F.enemies.push(e);return e;
@@ -2502,7 +2511,7 @@ function spawnTick(h){
     const n=Math.min(Math.floor(WV.acc),1+Math.floor(Math.random()*(2+w/4)));
     const p=spawnPoint(), pool=spawnPool(w);
     for(let i=0;i<n;i++){
-      const k=wpick(pool);const elite=k!=='bat'&&k!=='slimelet'&&w>=2&&WV.elites<(1+Math.floor(w/6))*(modOn('elites')?3:1)&&Math.random()<0.02*(S.asc>=2?2:1)*(modOn('elites')?3:1);if(elite)WV.elites++;
+      const k=wpick(pool);const elite=k!=='bat'&&k!=='slimelet'&&w>=2&&WV.elites<(1+Math.floor(w/6))*(modOn('elites')?3:1)*(LAW().elite||1)&&Math.random()<0.02*(S.asc>=2?2:1)*(modOn('elites')?3:1)*(LAW().elite||1);if(elite)WV.elites++;
       spawnEnemy(k,p.x+rand(-30,30),clamp(p.y+rand(-40,40),AR.y0-40,AR.y1+60),{elite});
     }
     WV.acc-=n;
@@ -2697,6 +2706,7 @@ function updateBattle(h){
     if(!e.alive)continue;
     if(e.frozen>0){e.frozen-=h;e.moving=false;continue;}
     if(e.stun>0){e.stun-=h;e.moving=false;continue;}
+    {const lr=LAW().regen;if(lr&&!e.boss&&e.hp<e.maxHp)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*lr*h);}
     const sm=(e.slowT>0?0.55:1)*(F.warpT>0?0.4:1);if(e.slowT>0)e.slowT-=h;if(e.taunt>0)e.taunt-=h;
     e.cdT-=h*(F.warpT>0?0.5:1);const d=ED[e.type];
     if(d.treasure){treasureAI(e,h,sm);continue;}
@@ -3725,7 +3735,7 @@ function startWave(pick){
   if(S.phase==='shop'&&S.wave>=1){S.resume={pick:pick||0};saveRun();delete S.resume;}
   {const back=freeGuards();renderTowerBar();}
   if(S.routeOpts&&!P.tips.route){P.tips.route=1;saveP();}
-  const ro=(S.routeOpts||[])[pick||0];S.wave++;S.scene=ro?ro.k:MAP_ORDER[(MAP_ORDER.indexOf(S.map)+S.wave-1)%MAP_ORDER.length];S.danger=!!(ro&&ro.danger);S.routeOpts=null;buildBG(S.scene);S.phase='battle';S.modal=null;S.phoenixUsed=false;S.cardReroll=Math.max(S.cardReroll,1+P.perm.reroll+(mLevel(S.hero)>=5?1:0));S.stats.hurtWave=0;
+  const ro=(S.routeOpts||[])[pick||0];S.wave++;S.scene=S.map;S.danger=!!(ro&&ro.danger);S.routeOpts=null;buildBG(S.scene);S.phase='battle';S.modal=null;S.phoenixUsed=false;S.cardReroll=Math.max(S.cardReroll,1+P.perm.reroll+(mLevel(S.hero)>=5?1:0));S.stats.hurtWave=0;
   F.barks=[];F.barkQ=[];F.chat=null;F.lowBark=6;F.tshots=[];
   WV={t:0,dur:waveDur(S.wave),acc:S.wave<=4?7:2,boss:!!bossFor(S.wave),bossEnt:null,elites:0,event:0,theme:pickTheme(S.wave)};
   F.enemies=[];F.proj=[];F.meteors=[];F.fires=[];F.gems=[];F.chests=[];F.tele=[];F.bullets=[];F.storms=[];F.holes=[];
@@ -3857,7 +3867,7 @@ function openShop(){
   S.phase='shop';
   const bonus=10+3*S.wave, intr=Math.min(interestCap(),Math.floor(S.gold/10));S.gold+=bonus+intr;S.lastBonus=[bonus,intr];
   S.offers=rollOffers();S.reroll=2;
-  if(S.wave>=2){const o=shuffle(MAP_ORDER.filter(k=>k!==scn()));S.routeOpts=[{k:o[0],danger:false},{k:o[1],danger:true}];}else S.routeOpts=null;
+  if(S.wave>=2)S.routeOpts=[{k:S.map,danger:false},{k:S.map,danger:true}];else S.routeOpts=null;
   if(S.gold>=500)unlockAch('rich');
   saveRun();renderShop();renderAll();syncMusic();
 }
@@ -3888,7 +3898,7 @@ function renderShop(){
   <div class="sec" style="margin-top:14px"><i>2</i>POWER UP <span>Makes your hero and Gate stronger for this whole run</span></div><div class="trainRow">${Object.entries(TRAIN).map(([k,t])=>`<button class="tbtn" data-act="train" data-arg="${k}" ${S.gold>=trainCost(k)?'':'disabled'}><span class="ti">${t.icon}</span><span class="tt"><b>${t.name}</b> <i>LV ${S.train[k]}</i><br><small>${t.d}</small></span><span class="tc">${ICON_COIN}${trainCost(k)}</span></button>`).join('')}</div>
   <div class="sec" style="margin-top:12px"><i>3</i>GUARD THE GATE <span>Guards fight for you and heal allies near them · ${(S.towers||[]).filter(t=>t.guard).length} of ${GUARD_SLOTS} placed</span></div><div class="guardRow">${GUARD_KEYS.map(k=>{const g=guardInfo(k),T=TOWERS[k];return `<button class="gcard" data-act="guard" data-arg="${k}" data-tip="${esc(T.d+'\nRange '+guardRange(k,g&&g.up?g.up.lv+1:1)+(g&&g.up?'\nAll posts are taken: this upgrades one to level '+(g.up.lv+1)+'.':'\nIts range ring shows for a few seconds after you buy it.'))}" ${g&&S.gold>=g.c?'':'disabled'}><img src="${timg(k)}"><span class="gn">${GUARD_NAME[k]}<i>${g?(g.up?'UPGRADE':'NEW'):'MAX'}</i></span><span class="tc">${g?ICON_COIN+g.c:'—'}</span></button>`;}).join('')}</div>${(S.towers||[]).some(t=>t.guard)?`<div class="gList"><span>POSTED · CLICK TO SELL${(S.fallen||[]).length?` · ${S.fallen.length} FALLEN, BACK NEXT WAVE`:''}</span>${S.towers.filter(t=>t.guard).sort((a,b)=>a.slot-b.slot).map(t=>`<button class="gchip" data-act="gsell" data-arg="${t.slot}" data-tip="${esc(GUARD_NAME[t.k]+' · level '+t.lv+' · '+Math.round(100*(t.hp===undefined?1:t.hp/t.maxHp))+'% health\n'+(guardRefund(t)?'Click to sell for '+guardRefund(t)+' gold (the price you paid) and free the post.':'A free guard. Click to dismiss it for now.')+('\nIf it falls it is rebuilt at the start of the next wave.'))}"><img src="${timg(t.k)}"><b>${t.lv}</b><i>×</i></button>`).join('')}</div>`:''}</div>
   <div><div class="sec">YOUR ARMY <span>${AN} soldier${AN===1?'':'s'} · click one to sell it${AN>=ARMY_FREE?` · the next one costs +${Math.round((armyTax()-1)*100)}%`:''}</span></div><div class="armyMini ${acls}">${army}</div>${sellBar}<div class="sec" style="margin-top:${su?10:18}px">TEAM BONUS <span>Own 2 or 4 of the same class to switch it on</span></div><div class="syns">${syn}</div><div class="sec" style="margin-top:18px">THIS RUN</div><div class="statLine" style="margin-top:0"><span class="chip">GATE <b>${Math.ceil(S.core.hp)}/${S.core.max}</b></span><span class="chip">${H.name.toUpperCase()} DMG <b>${Math.round(hs().atk)}</b></span><span class="chip">HP <b>${Math.round(hs().maxHp)}</b></span><span class="chip">CARDS <b>${Object.values(S.cards).reduce((a,b)=>a+b,0)}</b></span><span class="chip">RELICS <b>${S.relics.length}</b></span>${(S.gatePow||[]).length?`<span class="chip" data-tip="${esc(S.gatePow.map(k=>GATE_POW[k].name+": "+GATE_POW[k].d).join("\n"))}">GATE <b>${S.gatePow.map(k=>GATE_POW[k].icon).join(" ")}</b></span>`:""}${ev}</div></div></div>
-  ${FS?'<div class="mbtns"><button class="btn mbtn primary" data-act="fshop">BACK TO BATTLE ▶<span class="contInfo">B · ESC</span></button></div>':`${S.routeOpts&&!P.tips.route?'<p style="text-align:center;margin-top:16px;color:#b8fff0;font-size:14px"><b>NEW — choose your road.</b> Take the safe land, or a dangerous one for more gold and a chance at a chest.</p>':''}<div class="mbtns"${S.routeOpts&&!P.tips.route?' style="margin-top:8px;padding-top:10px"':''}><button class="btn mbtn ghost" data-act="pauseMenu">MENU</button>${(S.routeOpts||[{k:sceneAt(next)}]).map((o,i)=>{const bz=(next===5||next===10||next===15)?LAND_BOSS[o.k]:nb;return `<button class="btn mbtn ${o.danger?'pink':'primary'} routeBtn" data-act="next" data-arg="${i}">${bz?'BOSS: '+ED[bz].name.toUpperCase():'WAVE '+next} · ${MAPS[o.k].name.toUpperCase()} ▶<span class="contInfo">${o.danger?'DANGEROUS ROAD — enemies +35% HP, +15% damage · +40% gold · 50% bonus chest':S.routeOpts?'SAFE ROAD':''}</span></button>`;}).join('')}</div>`}</div>`);
+  ${FS?'<div class="mbtns"><button class="btn mbtn primary" data-act="fshop">BACK TO BATTLE ▶<span class="contInfo">B · ESC</span></button></div>':`${S.routeOpts&&!P.tips.route?'<p style="text-align:center;margin-top:16px;color:#b8fff0;font-size:14px"><b>NEW — choose your road.</b> Take the safe road, or the dangerous one for more gold and a chance at a chest.</p>':''}<div class="mbtns"${S.routeOpts&&!P.tips.route?' style="margin-top:8px;padding-top:10px"':''}><button class="btn mbtn ghost" data-act="pauseMenu">MENU</button>${(S.routeOpts||[{k:S.map}]).map((o,i)=>{const bz=bossFor(next);return `<button class="btn mbtn ${o.danger?'pink':'primary'} routeBtn" data-act="next" data-arg="${i}">${bz?'BOSS: '+ED[bz].name.toUpperCase():'WAVE '+next}${S.routeOpts?(o.danger?' · DANGEROUS ROAD':' · SAFE ROAD'):''} ▶<span class="contInfo">${o.danger?'Enemies +35% HP, +15% damage · +40% gold · 50% bonus chest':S.routeOpts?'Normal enemies, normal rewards':''}</span></button>`;}).join('')}</div>`}</div>`);
 }
 /* ---- Diamond uses inside a run (owner: give players reasons to spend Diamonds). Both are plain offers: real prices, no
    timers, nothing random. REVIVE: once per run, when the Gate would fall, rebuild it to 50% and blast the enemies around it.
@@ -3993,6 +4003,8 @@ function showPass(){MENU='pass';const p=passGet(),lv=passLv(),d=new Date(),end=n
   <div class="psLegend"><span class="psF">FREE</span><span class="psP ${p.premium?'':'lock'}">PREMIUM ${p.premium?'✓':'🔒'}</span></div>
   <div class="psGrid">${Array.from({length:PASS_MAX},(_,i)=>cell(i+1)).join('')}</div>
   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button>${p.premium?'':`<button class="btn mbtn pink ${(P.gems||0)>=PASS_GEM?'':'cant'}" data-act="passBuy">UNLOCK PREMIUM · ${GEM} ${PASS_GEM}</button>`}<button class="btn mbtn primary ${rdy?'':'cant'}" data-act="passClaim">${rdy?`CLAIM ${rdy} REWARD${rdy>1?'S':''}`:'NOTHING TO CLAIM'}</button></div></div>`);}
+/* what makes a land its own: difficulty, its rule, the enemies that live there and its three bosses (hero select) */
+function landHTML(k){const M=MAPS[k],R=Object.keys(M.roster||{});return `<div class="landBox"><span class="lbStars" title="Difficulty">${'★'.repeat(M.stars||1)}<i>${'★'.repeat(5-(M.stars||1))}</i></span><span class="lbLaw"><b>LAND RULE</b>${M.law?M.law.t:''}</span><span class="lbFoes"><b>ENEMIES</b><span>${R.map(t=>EIMG[t]?`<img src="${EIMG[t]}" alt="" data-tip="${esc(ED[t].name)}">`:'').join('')}</span></span><span class="lbBoss"><b>BOSSES</b>${(M.bosses||[]).map(b=>ED[b].name).join(' · ')}</span><span class="lbRew"><b>REWARD</b>Shards ×${M.shard}</span></div>`;}
 function showTitle(){
   accCheck();if(accGate()){showAccount();return;}
   MENU='main';RESETARM=false;
@@ -4044,7 +4056,7 @@ function showSelect(){
   const maps=MAP_ORDER.map(k=>{const M=MAPS[k],fo=fullOnly(k),own=P.maps[k]&&!fo;
     return `<div class="mcard ${MSEL===k?'sel':''} ${own?'':'locked'}" style="background:linear-gradient(90deg,rgba(10,14,40,1) 0%,rgba(10,14,40,.94) 40%,rgba(10,14,40,0) 62%),url(${MAPIMG[k]||''}) right center/auto 100% no-repeat,rgb(10,14,40)" data-act="${own?'selMap':'lockedMap'}" data-arg="${k}"><div class="mn">${own?'':'🔒 '}${M.name}</div><div class="md">${own?M.d:fo?'Available in the full game on Steam':'Unlock: '+M.unlock}</div><div class="mb">${own?`BEST: WAVE ${P.best[k]||0}`:fo?'FULL GAME':'LOCKED'}</div></div>`;}).join('');
   const H=HEROES[HSEL], hfo=fullOnly(HSEL), own=P.heroes[HSEL]&&!hfo, can=P.shards>=H.cost&&!hfo;
-  const info=hfo?`⭐ <b style="color:${H.col}">${H.name}</b> is part of the <b>full game on Steam</b> — 5 heroes, 8 lands, 20 waves, Ascension 1–10 and more.`:own?`<b style="color:${H.col}">${H.name}</b> starts in <b>${MAPS[MSEL].name}</b> <span style="color:var(--muted)">— ${MAPS[MSEL].d}</span><div class="hq" style="color:${H.col}">“${H.quote}”</div>`:`🔒 <b style="color:${H.col}">${H.name}</b> is locked — costs <b style="color:#e1d4ff">${H.cost} Soul Shards</b>, you have <b style="color:#e1d4ff">${P.shards}</b>. ${can?'Click UNLOCK to get this hero.':'Every run you play earns Soul Shards — even if you lose.'}`;
+  const info=hfo?`⭐ <b style="color:${H.col}">${H.name}</b> is part of the <b>full game on Steam</b> — 5 heroes, 8 lands, 20 waves, Ascension 1–10 and more.`:own?`<b style="color:${H.col}">${H.name}</b> starts in <b>${MAPS[MSEL].name}</b>${landHTML(MSEL)}`:`🔒 <b style="color:${H.col}">${H.name}</b> is locked — costs <b style="color:#e1d4ff">${H.cost} Soul Shards</b>, you have <b style="color:#e1d4ff">${P.shards}</b>. ${can?'Click UNLOCK to get this hero.':'Every run you play earns Soul Shards — even if you lose.'}`;
   const startBtn=hfo?`<button class="btn mbtn pink" data-act="wishlist">${STEAM_URL?'★ WISHLIST ON STEAM':'COMING SOON TO STEAM'}</button>`:own?`<button class="btn mbtn primary" data-act="start">START RUN ▶</button>`:can?`<button class="btn mbtn pink" data-act="unlockHero" data-arg="${HSEL}">UNLOCK ${H.name.toUpperCase()} · ${ICON_SHARD} ${H.cost}</button>`:`<button class="btn mbtn primary" disabled>🔒 NEED ${H.cost} SHARDS</button>`;
   const ml=mLevel(HSEL),hx=P.hxp[HSEL]||0,cur=MASTERY_XP[ml-1]||0,nx=MASTERY_XP[ml]||cur,pc=ml>=10?100:Math.round((hx-cur)/Math.max(1,nx-cur)*100);
   const skins=Object.entries(SKINS).filter(([k,sk])=>!sk.gem||hskin(HSEL,k)).map(([k,sk])=>{const okS=skinOk(k,HSEL),sel=(P.skin[HSEL]||'default')===k,ht=sk.gem&&hskin(HSEL,k);return `<div class="skinBtn ${sel?'sel':''} ${okS?'':'lock'}" style="background:${sk.col}" data-act="skin" data-arg="${k}" data-tip="${esc((ht?ht.name+' — '+hskText(ht):sk.name)+(okS?'':sk.gem?' — Diamond Shop':' — unlocks at Mastery '+sk.lv))}"></div>`;}).join('');
@@ -4053,7 +4065,7 @@ function showSelect(){
   const dk=DIFFS[P.settings.diff]?P.settings.diff:'normal',DD=DIFFS[dk],di=DIFF_KEYS.indexOf(dk),diffCtl=`<button class="ascBtn" data-act="diffDown" ${di<=0?'disabled':''}>◀</button><div class="an" style="color:${DD.col};min-width:74px;text-align:center">${DD.name}</div><button class="ascBtn" data-act="diffUp" ${di>=2?'disabled':''}>▶</button>`;
   const ascBox=amax>0?`<div class="ascBox"><button class="ascBtn" data-act="ascDown" ${asel<=0?'disabled':''}>◀</button><div class="an">ASCENSION ${asel}</div><button class="ascBtn" data-act="ascUp" ${asel>=amax?'disabled':''}>▶</button>${asel>0?`<div class="ad">${ASC.slice(1,asel+1).map((t,i)=>`${i+1}. ${t}`).slice(-3).join(' · ')+` · Shards ×${(1+0.2*asel).toFixed(1)}`}</div>`:`<span style="opacity:.4">·</span>${diffCtl}<div class="ad">${DD.d}</div>`}</div>`:`<div class="ascBox" style="background:rgba(139,108,255,.08);border-color:rgba(139,108,255,.4)"><div class="an" style="color:#b8c0f0">DIFFICULTY</div>${diffCtl}<div class="ad">${DD.d}<span style="color:var(--muted)"> · Clear wave 20 here to unlock Ascension.</span></div></div>`;
   overlay(`<div class="modal" style="width:1080px"><h2>CHOOSE YOUR HERO</h2><p>Each hero plays differently. Unlock more with Soul Shards. <span style="color:#e1d4ff">${ICON_SHARD} ${P.shards}</span></p>
-  <div class="heroGrid">${heroes}</div><div class="selInfo ${own?'':'lockedInfo'}">${info}</div>${mast}<div class="secT">STARTING LAND <span>This is only where you begin — the land changes every wave</span></div><div class="mapGrid">${maps}</div>${ascBox}
+  <div class="heroGrid">${heroes}</div><div class="selInfo ${own?'':'lockedInfo'}">${info}</div>${mast}<div class="secT">CHOOSE YOUR LAND <span>Every land has its own enemies, bosses and rule</span></div><div class="mapGrid">${maps}</div>${ascBox}
   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button>${startBtn}</div></div>`);
 }
 function showBeast(){MENU='beast';const keys=MONS.map(m=>UNIT[m].mon),n=keys.filter(k=>P.tame[k]).length;
