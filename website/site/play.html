@@ -674,6 +674,8 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .touch .landBox{grid-template-columns:auto 1fr auto;font-size:12px;padding:6px 10px}.touch .lbBoss,.touch .lbRew{display:none}
 .hcard:not(.shopH) .hd{display:none}.hcard:not(.shopH) .sbar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}.hcard:not(.shopH) .ht{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hcard:not(.shopH) img{width:64px;height:64px}
 .landBox{margin-top:6px;padding:6px 12px}
+.coach{margin:2px 0 10px;padding:8px 14px;border-radius:11px;background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.4);font:600 14.5px/1.35 'Outfit',system-ui,sans-serif;color:#dffff8;text-align:left}.coach b{color:#fff}
+.rcard.srecC{box-shadow:0 0 0 2px var(--teal),0 0 22px -6px var(--teal)}.rcard.srecC::before{content:'★ GOOD BUY';position:absolute;left:50%;top:-10px;transform:translateX(-50%);padding:2px 10px;border-radius:999px;background:var(--teal);color:#04161c;font:800 10.5px 'Outfit',sans-serif;letter-spacing:.6px;white-space:nowrap;z-index:2}
 </style>
 </head>
 <body>
@@ -1091,7 +1093,7 @@ const QUEST_T=[
   {t:'treasure',n:[1,3],r:[30,60],d:n=>`Catch ${n} Treasure Goblin${n>1?'s':''}`},
 ];
 const COMBO_TIERS=[[300,'GODLIKE','#ff7a59'],[200,'LEGENDARY','#ff7a59'],[100,'UNSTOPPABLE','#ff5fa2'],[50,'RAMPAGE','#a98bff'],[25,'KILLING SPREE','#5cc8ff'],[10,'COMBO','#3ef2d0']];
-const xpNeed = L => Math.floor(8+6*L+0.9*L*L);
+const xpNeed = L => Math.floor((8+6*L+0.9*L*L)*(L<=7?0.72:1));
 const hpMult = w => (1 + 0.22*(w-1) + 0.009*(w-1)*(w-1))*MAPS[S.map].hp*ascHp()*hordeMul()*(diffK()?DIFFS[diffK()].hp:1)*(modOn('swarm')?0.75:1)*(modOn('giants')?1.5:1)*(S.danger?1.35:1);
 const ascHp = () => (S.asc>=1?1.15:1)*(S.asc>=10?1.25:1);
 const atkMult = w => (1 + 0.09*(w-1))*(S.map==='hell'?1.15:1)*(S.asc>=7?1.2:1)*(S.danger?1.15:1);
@@ -1238,7 +1240,7 @@ const scn = () => S.scene||S.map;
 const modOn = id => !!(S&&S.mods&&S.mods.includes(id));
 const skillOf = k => k==='q'?HEROES[S.hero].skills.q:k==='e'?HEROES[S.hero].skills.e:k==='f'?S.fskill:null;
 const skName = k => {const id=skillOf(k);return id?SKILLS[id].name:'Skill';};
-const SK_POW=1.25,SK_CD=0.8;
+const SK_POW=1.3,SK_CD=0.66;
 const skP = k => SK_POW*(1+0.4*cl(k+'m'));
 const interestCap = () => 5 + (has('piggy')?5:0);
 const LAND_BOSS={ruins:'king',cave:'crystalcol',frost:'frostwitch',dunes:'sandking',marsh:'plaguewitch',grave:'colossus',storm:'stormlord',hell:'witch'};
@@ -1258,7 +1260,10 @@ const repairCost = () => 12+3*S.wave;
 const EARLY_A=1.5,EARLY_B=0.3;
 const DIFFS={easy:{name:'EASY',col:'#3ef2d0',d:'Fewer and weaker enemies · the Gate survives two killing blows · Shards ×0.8',hp:0.85,sh:0.8,ls:2},normal:{name:'NORMAL',col:'#cfd4ff',d:'Gentle first waves · the Gate survives one killing blow',hp:1,sh:1,ls:1},hard:{name:'HARD',col:'#ff5fa2',d:'Full hordes from wave 1 · tougher enemies · no second chance · Shards ×1.25',hp:1.1,sh:1.25,ls:0}},DIFF_KEYS=['easy','normal','hard'];
 const diffK = () => (S.asc>0||S.daily)?null:(DIFFS[S.diff]?S.diff:'normal');
-const ease = w => {const k=diffK();return !k||k==='hard'?1:k==='easy'?clamp(0.4+0.04*w,0.4,0.8):clamp(0.5+0.05*w,0.5,1);};
+const ease = w => {const k=diffK();return !k||k==='hard'?1:k==='easy'?clamp(0.32+0.04*w,0.32,0.75):clamp(0.38+0.05*w,0.38,1);};
+/* the hero takes less damage in the early waves on Easy and Normal, and bosses are softer until wave 10 */
+const heroEase = () => {const k=diffK(),w=S.wave;return !k||k==='hard'?1:k==='easy'?clamp(0.45+0.035*w,0.45,0.8):clamp(0.55+0.045*w,0.55,1);};
+const bossEase = w => 0.45+0.55*ease(w);
 const waveDur = w => Math.min(60,30+2*(w-1));
 const goldMult = () => (1+0.2*cl('greed'))*(has('chestr')?1.3:1)*(1+0.08*P.perm.fortune)*(modOn('golden')?2:1)*(modOn('elites')?1.5:1)*(F.goldRushT>0?2:1)*(S.danger?1.4:1)*(LAW().gold||1);
 const xpMult = () => (1+0.2*cl('wisdom'))*(1+0.08*P.perm.insight)*(modOn('giants')?1.6:1);
@@ -2410,6 +2415,7 @@ function hitEnemy(e,dmg,src,o){
 }
 function comboMult(){return 1+Math.min(F.combo,100)/200;}
 function killEnemy(e,src,silent){
+  if(!silent&&!ED[e.type].treasure&&e.type!=='nest')dropOrb(e.x,e.y,!!e.elite||!!e.boss);
   {const rz=LAW().rise;if(rz&&!silent&&!e.boss&&!e.risen&&!ED[e.type].treasure&&e.type!=='nest'&&S.phase==='battle'&&Math.random()<rz){const n=spawnEnemy('skel',e.x+rand(-14,14),e.y+rand(-8,8));if(n){n.risen=1;n.hp=n.maxHp=n.maxHp*0.6;ring(e.x,e.y-10,'#ff5fa2',46,.4);}}}
   e.alive=false;beastKill(e.type);
   const d=ED[e.type], m=e.elite?6:1;
@@ -2450,7 +2456,7 @@ function gainXp(v){
 }
 function damageAlly(t,amt,src){
   if(!t.alive)return;
-  if(t.isHero){if(t.inv>0||t.dashT>0||t.sdash)return;amt*=hs().taken;if(src&&src.type&&ED[src.type]&&ED[src.type].chill)F.heroSlow=Math.max(F.heroSlow||0,ED[src.type].chill);if(t.shield>0){const ab=Math.min(t.shield,amt);t.shield-=ab;amt-=ab;if(amt<=0){floatText(t.x,t.y-t.h*t.sc-4,'BLOCK','#9be8ff',12,.4);return;}}floatText(t.x+rand(-6,6),t.y-t.h*t.sc-4,Math.round(amt),'#ff8a8a',13,.6);AU.hurt();if(S.phase==='battle')S.stats.hurtWave+=amt;shake(3);}
+  if(t.isHero){if(t.inv>0||t.dashT>0||t.sdash)return;amt*=hs().taken*heroEase();t.hitT=0;if(src&&src.type&&ED[src.type]&&ED[src.type].chill)F.heroSlow=Math.max(F.heroSlow||0,ED[src.type].chill);if(t.shield>0){const ab=Math.min(t.shield,amt);t.shield-=ab;amt-=ab;if(amt<=0){floatText(t.x,t.y-t.h*t.sc-4,'BLOCK','#9be8ff',12,.4);return;}}floatText(t.x+rand(-6,6),t.y-t.h*t.sc-4,Math.round(amt),'#ff8a8a',13,.6);AU.hurt();if(S.phase==='battle')S.stats.hurtWave+=amt;shake(3);}
   else{if(t.armor)amt*=1-t.armor;if(t.thorn&&src&&src.alive&&src.side==='e')hitEnemy(src,amt*t.thorn+2,'unit',{});}
   if(src&&src.alive&&(src.affix==='vampiric'||(ED[src.type]||{}).leech))src.hp=Math.min(src.maxHp,src.hp+amt*0.5);
   t.hp-=amt;t.flash=1;
@@ -2495,7 +2501,7 @@ function spawnEnemy(key,x,y,opts){
   const e={side:'e',id:F.eid++,type:key,x,y,r:d.r*(d.boss?1.1:1.25)*(d.sc||1),sc:sprScale(key),h:d.h,hp:d.hp*hm,maxHp:d.hp*hm,atk:d.atk*atkMult(w),
     cdT:rand(0,.6),range:d.range,spd:d.spd*rand(.9,1.1),alive:true,flash:0,atkAnim:0,anim:rand(0,6),face:x<CORE.x?1:-1,boss:!!d.boss,moving:true,frozen:0,stun:0,elite:false,oc:0,
     patT:2.5,patI:0,busy:0,chT:rand(1,2.5),state:null,slowT:0,taunt:0,wander:rand(0,Math.PI*2),life:d.treasure?14:0};
-  if(d.boss&&w<=20&&d.tier!==undefined){const t=clamp(Math.round(w/5)-1,0,3),BH=[900,2300,3300,7400],BA=[1,1.3,1.6,2];e.hp=e.maxHp=BH[t]*hm;e.atk=d.atk*BA[t]/BA[d.tier]*atkMult(w);}
+  if(d.boss&&w<=20&&d.tier!==undefined){const t=clamp(Math.round(w/5)-1,0,3),BH=[900,2300,3300,7400],BA=[1,1.3,1.6,2];e.hp=e.maxHp=BH[t]*hm*bossEase(w);e.atk=d.atk*BA[t]/BA[d.tier]*atkMult(w)*bossEase(w);}
   e.spd*=(S.asc>=4?1.12:1)*(modOn('haste')?1.2:1)*(d.boss?1:(LAW().spd||1));
   if(opts&&opts.elite){e.elite=true;e.hp*=5;e.maxHp*=5;e.atk*=1.5;e.r*=1.3;e.affix=w>=3?['swift','armored','explosive','vampiric'][Math.floor(Math.random()*4)]:'swift';if(e.affix==='swift')e.spd*=1.6;if(opts.guaranteed)e.guaranteed=true;}
   if(d.boss){WV.bossEnt=e;AU.boss();banner(d.name,BOSS_LINE[key]||'has entered the arena','#ff5fa2');shake(10);}
@@ -2760,7 +2766,7 @@ function enemyAttack(e,tgt){
   const d=ED[e.type];
   if(d.proj){F.proj.push({x:e.x+e.face*10,y:e.y-26*e.sc,tgt,tx:tgt.x,ty:tgt.y-20,spd:d.proj==='hex'?400:560,kind:d.proj,dmg:e.atk,side:'e',splash:d.proj==='hex'?60:0,src:e});return;}
   if(tgt===COREE){coreDamage(e.atk,e);burst(e.x+e.face*14,e.y-20,'#7ff3e1',3,80);return;}
-  damageAlly(tgt,e.atk*(tgt.isHero?1.2:1),e);
+  damageAlly(tgt,e.atk,e);
 }
 function updateProj(h,foes){
   for(const p of F.proj){
@@ -2838,7 +2844,7 @@ function freeSpot(dMin,dMax){for(let i=0;i<40;i++){const a=rand(0,Math.PI*2),d=r
 const SHRINES={fury:{icon:'⚔️',name:'SHRINE OF FURY',d:'+60% damage for 25 seconds',col:'#ff5fa2'},haste:{icon:'💨',name:'SHRINE OF HASTE',d:'+35% move and attack speed for 25 seconds',col:'#5cc8ff'},mend:{icon:'💚',name:'SHRINE OF MENDING',d:'Hero fully healed · Gate repaired 15%',col:'#7ff3e1'},fortune:{icon:'💰',name:'SHRINE OF FORTUNE',d:'A pile of gold!',col:'#ffd166'}};
 const BOSS_LINE={king:'"Your Gate will make a fine throne."',colossus:'"Bones remember. Bones return."',witch:'"I have seen your Gate fall in every future."',demon:'"I was sealed behind that Gate. Open it."',crystalcol:'"The deep stone remembers you."',frostwitch:'"Winter does not bargain."',sandking:'"The dunes swallow every wall."',plaguewitch:'"Breathe deep, little warden."',stormlord:'"I am the thunder before the fall."'};
 function spawnWorld(){
-  const w=S.wave;F.shrines=[];F.buff={};F.onIce=false;F.poolT=0;F.turT=1;
+  const w=S.wave;F.orbs=[];F.orbTip=0;F.shrines=[];F.buff={};F.onIce=false;F.poolT=0;F.turT=1;
   const ks=shuffle(Object.keys(SHRINES));for(let i=0;i<2;i++){const p=freeSpot(520,1250);F.shrines.push({x:p.x,y:p.y,k:ks[i],t:rand(0,6)});}
   if(bossFor(w))return;
   if(w>=3){const n=w>=9?2:1;for(let i=0;i<n;i++){const p=freeSpot(700,1000);spawnEnemy('nest',p.x,p.y);}setTimeout(()=>{if(S.phase==='battle'&&S.wave===w)toast('An enemy nest appeared — destroy it to thin the horde','bad');},2600);}
@@ -2882,6 +2888,8 @@ function worldTick(h){
   F.coreHitT=(F.coreHitT||0)+h;F.coreRegen=S.phase==='battle'&&F.coreHitT>REGEN_WAIT&&S.core.hp>0&&S.core.hp<S.core.max;if(F.coreRegen)S.core.hp=Math.min(S.core.max,S.core.hp+S.core.max*0.003*h);
   const hr=F.hero,b=F.buff||(F.buff={});
   if(b.fury>0)b.fury-=h;if(b.haste>0)b.haste-=h;if(F.heroSlow>0)F.heroSlow-=h;
+  if(hr&&hr.alive){hr.hitT=(hr.hitT||0)+h;if(hr.hitT>3&&hr.hp<hr.maxHp)hr.hp=Math.min(hr.maxHp,hr.hp+hr.maxHp*0.035*h*(S.asc>=9?0.5:1));}
+  if(F.orbs&&F.orbs.length){for(const o of F.orbs){o.life-=h;if(hr&&hr.alive&&Math.hypot(o.x-hr.x,(o.y-hr.y)*1.3)<52){o.life=0;const O=ORBS[o.k];if(o.k==='fury')b.fury=Math.max(b.fury||0,8);else if(o.k==='haste')b.haste=Math.max(b.haste||0,8);else if(o.k==='mend')hr.hp=Math.min(hr.maxHp,hr.hp+hr.maxHp*0.3);else{const g=6+2*S.wave;S.gold+=g;S.stats.goldEarned+=g;}HSC=null;castFX(hr.x,hr.y,O.col,false);floatText(hr.x,hr.y-92,O.txt,O.col,19,1.1);AU.chest();if(!P.tips.orb){P.tips.orb=1;saveP();}}}F.orbs=F.orbs.filter(o=>o.life>0);}
   if(hr&&hr.alive){pushOut(hr,12);
     for(const s of F.shrines){if(Math.hypot(s.x-hr.x,(s.y-hr.y)*1.3)>54)continue;s.done=true;const D=SHRINES[s.k];
       if(s.k==='fury')b.fury=25;else if(s.k==='haste')b.haste=25;else if(s.k==='mend'){hr.hp=hr.maxHp;S.core.hp=Math.min(S.core.max,S.core.hp+S.core.max*0.15);}
@@ -2910,7 +2918,11 @@ function worldTick(h){
   const tl=cl('turret');if(tl){F.turT-=h;if(F.turT<=0){let best=null,bd=560;for(const e of F.enemies){if(!e.alive)continue;const d=Math.hypot(e.x-CORE.x,e.y-CORE.y);if(d<bd){bd=d;best=e;}}
     if(best){F.turT=1.3-0.2*tl;F.bolts.push({x1:CORE.x,y1:CORE.y-78,x2:best.x,y2:best.y-best.h*best.sc*0.5,life:.2,max:.2});hitEnemy(best,hs().atk*(0.9+0.6*(tl-1)),'bolt',{});}else F.turT=0.25;}}
 }
-function drawShrines(c){for(const s of F.shrines||[]){const D=SHRINES[s.k],bob=Math.sin(F.t*3+s.t)*5;
+/* power orbs: dropped by some kills, picked up by walking over them. They give the player a reason to move, not only to hit. */
+const ORBS={fury:{icon:'⚔️',col:'#ff5fa2',txt:'FURY! +60% DAMAGE'},haste:{icon:'💨',col:'#5cc8ff',txt:'HASTE! FASTER'},mend:{icon:'💚',col:'#7dffb0',txt:'+30% HEALTH'},coin:{icon:'💰',col:'#ffd166',txt:'GOLD!'}};
+function dropOrb(x,y,sure){if(TEST.turbo||S.phase!=='battle')return;F.orbs=F.orbs||[];if(F.orbs.length>=4||(!sure&&Math.random()>0.045))return;const K=Object.keys(ORBS);F.orbs.push({x,y,k:K[Math.floor(Math.random()*K.length)],life:14,t:Math.random()*6});if(!P.tips.orb&&!F.orbTip){F.orbTip=1;toast('A power orb dropped. Walk over it to grab it!','good');}}
+function drawOrbs(c){for(const o of F.orbs||[]){const O=ORBS[o.k],bob=Math.sin(F.t*4+o.t)*5,a=o.life<3?0.35+0.65*Math.abs(Math.sin(F.t*9)):1;c.save();c.globalAlpha=a*0.35;c.fillStyle=O.col;c.beginPath();c.arc(o.x,o.y-24+bob,22+Math.sin(F.t*5+o.t)*3,0,7);c.fill();c.globalAlpha=a;c.strokeStyle=O.col;c.lineWidth=3;c.beginPath();c.arc(o.x,o.y-24+bob,15,0,7);c.stroke();c.fillStyle='rgba(8,10,34,.85)';c.fill();c.font='17px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(O.icon,o.x,o.y-23+bob);c.globalAlpha=a*0.5;c.strokeStyle=O.col;c.lineWidth=2;c.beginPath();c.ellipse(o.x,o.y+2,16,6,0,0,7);c.stroke();c.restore();}}
+function drawShrines(c){drawOrbs(c);for(const s of F.shrines||[]){const D=SHRINES[s.k],bob=Math.sin(F.t*3+s.t)*5;
   const g=glowSpr(D.col,34);c.globalAlpha=0.5+0.2*Math.sin(F.t*4+s.t);c.drawImage(g,s.x-g.width/2,s.y-g.height*0.25-6,g.width,g.height*0.5);c.globalAlpha=1;
   c.fillStyle='rgba(4,8,24,.45)';ell(c,s.x,s.y+3,34,11);c.fill();rr(c,s.x-22,s.y-16,44,18,5);fs(c,'#2a3266',2.5);rr(c,s.x-14,s.y-34,28,20,4);fs(c,'#343d7a',2.5);
   c.strokeStyle=hexA(D.col,.9);c.lineWidth=2.5;ell(c,s.x,s.y+2,46,16);c.stroke();
@@ -3479,6 +3491,9 @@ function mergeAll(){
   }
 }
 function canRecruit(t){return S.army.length<ARMY_HARD||(!UNIT[t].hero&&S.army.filter(u=>u.type===t&&u.star===1).length>=2);}
+/* shop help for new players: one offer is marked as a good buy, and a line says what to do next */
+function shopRec(){const O=S.offers||[];let best=-1,bs=-1;O.forEach((o,i)=>{if(!o||o.sold)return;const c=unitCost(o.t);if(S.gold<c||!canRecruit(o.t))return;const own=S.army.filter(u=>u.type===o.t&&u.star===1).length;const sc=(own>=2?100:own===1?60:0)+(UNIT[o.t].hero?45:0)+(S.army.length<5?30:0)+20-c*0.2;if(sc>bs){bs=sc;best=i;}});return best;}
+function shopCoach(){if(TOUCH)return '';const n=S.army.length,g=S.gold,r=shopRec();let t;if(S.core.hp<S.core.max*0.45)t='Your Gate is badly hurt. Buy <b>Gate Health</b> in step 2, or more soldiers to keep enemies away.';else if(r>=0&&n<6)t='Buy the soldier marked <b>★ GOOD BUY</b>. A bigger army keeps enemies off the Gate.';else if(r>=0)t='Three of the same soldier merge into a stronger one. The <b>★ GOOD BUY</b> gets you closer.';else if(g<12)t='Not enough gold for a soldier. Start the next wave and earn more.';else t='Nothing to add to the army right now. Spend on <b>Power Up</b> or a <b>Guard</b>.';return `<div class="coach">💡 ${t}</div>`;}
 function rollOffers(){
   const pool={knight:10,archer:10,rogue:9,mage:9,cleric:8,paladin:6,sniper:6,berserker:6,frostmage:6,warpriest:6,dragon:S.wave>=6?3:0};
   for(const u of S.army)if(pool[u.type]&&u.star<3)pool[u.type]=Math.max(pool[u.type],22);
@@ -3884,7 +3899,7 @@ function renderShop(){
   const offers=S.offers.map((o,i)=>{const U=UNIT[o.t],d=UDEF[o.t],c=unitCost(o.t),own1=S.army.filter(u=>u.type===o.t&&u.star===1).length,full=!canRecruit(o.t);
     const nOwn=S.army.filter(u=>u.type===o.t).length,ro=(own1===2?'<b style="color:#ffd166">Buy → merges into ★★!</b><br>':nOwn?`<b style="color:#dfe3ff">You own ${nOwn}</b> · `:'')+U.desc;
     const I=UINFO[o.t]||(U.mon?[ED[U.mon].boss?'TAMED BOSS':'TAMED MONSTER','🐾',ED[U.mon].boss?'Enormous health, crushing blows':ED[U.mon].heal?'Heals your army':ED[U.mon].fly?'Swift flier, now on your side':'Fights for the Gate now']:[U.role,'',U.desc]),own=own1===2?'<div class="rown mg2">BUY → MERGES INTO ★★</div>':nOwn?`<div class="rown">YOU OWN ${nOwn}</div>`:'<div class="rown">&nbsp;</div>';
-    return `<div class="rcard rc2 ${U.hero?'hire':''} ${o.sold?'sold':''} ${S.gold<c?'cant':''} ${full?'full':''}" style="--hc:${U.col}" data-act="buy" data-arg="${i}" data-tip="${esc(U.name+' — '+U.desc)}"><span class="kb">${i+1}</span><span class="role" style="color:${U.col}">${U.role}</span><img src="${IMG[o.t]}"><div class="rn">${U.name}</div><div class="rt">${I[0]}</div>${unitBars(d)}<div class="rk"><span>${I[1]}</span>${I[2]}</div>${own}<div class="rbuy">${o.sold?'BOUGHT ✓':full?'ARMY FULL':ICON_COIN+c}</div></div>`;}).join('');
+    return `<div class="rcard rc2 ${U.hero?'hire':''} ${o.sold?'sold':''} ${S.gold<c?'cant':''} ${full?'full':''} ${i===shopRec()?'srecC':''}" style="--hc:${U.col}" data-act="buy" data-arg="${i}" data-tip="${esc(U.name+' — '+U.desc)}"><span class="kb">${i+1}</span><span class="role" style="color:${U.col}">${U.role}</span><img src="${IMG[o.t]}"><div class="rn">${U.name}</div><div class="rt">${I[0]}</div>${unitBars(d)}<div class="rk"><span>${I[1]}</span>${I[2]}</div>${own}<div class="rbuy">${o.sold?'BOUGHT ✓':full?'ARMY FULL':ICON_COIN+c}</div></div>`;}).join('');
   const AN=S.army.length,acls=AN<=10?'':AN<=24?'am8':'am10';
   let army='';for(let i=0;i<Math.max(AN,10);i++){const u=S.army[i];
     if(!u){army+='<div class="ucard empty"></div>';continue;}
@@ -3893,7 +3908,7 @@ function renderShop(){
   const syn=SYN.map(s=>{const c=synCount(s.k),tier=c>=4?2:c>=2?1:0;return `<div class="syn ${tier?'on':''}" style="${tier?`color:${UNIT[s.k].col}`:''}"><b>${s.name.toUpperCase()}</b>${c}/${tier>=1?4:2} · ${tier?s.t[tier-1]:s.t[0]}</div>`;}).join('');
   const ev=evoReady().length?'<span class="chip" style="color:#ff7a59;border-color:rgba(255,122,89,.6)">EVOLUTION READY — next level-up!</span>':'';
   overlay(`<div class="modal shop"><div class="shopHead"><div>${FS?'<h2>FIELD SHOP</h2><p>The battle is paused. Buy what you need, then go back to the fight.</p>':`<h2>WAVE ${S.wave} CLEARED</h2><p>You earned <b>+${bonus} gold</b> for the wave and <b>+${intr}</b> interest. Gold you do not spend earns interest every wave. Progress saved.</p>`}</div><div class="stat">${ICON_COIN}${S.gold}</div></div>
-  <div class="shopGrid"><div><div class="sec"><i>1</i>BUY SOLDIERS <span>Buy 3 of the same and they merge into one stronger soldier</span></div><div class="offers">${offers}</div>
+  <div class="shopGrid"><div>${shopCoach()}<div class="sec"><i>1</i>BUY SOLDIERS <span>Buy 3 of the same and they merge into one stronger soldier</span></div><div class="offers">${offers}</div>
   
   <div class="sec" style="margin-top:14px"><i>2</i>POWER UP <span>Makes your hero and Gate stronger for this whole run</span></div><div class="trainRow">${Object.entries(TRAIN).map(([k,t])=>`<button class="tbtn" data-act="train" data-arg="${k}" ${S.gold>=trainCost(k)?'':'disabled'}><span class="ti">${t.icon}</span><span class="tt"><b>${t.name}</b> <i>LV ${S.train[k]}</i><br><small>${t.d}</small></span><span class="tc">${ICON_COIN}${trainCost(k)}</span></button>`).join('')}</div>
   <div class="sec" style="margin-top:12px"><i>3</i>GUARD THE GATE <span>Guards fight for you and heal allies near them · ${(S.towers||[]).filter(t=>t.guard).length} of ${GUARD_SLOTS} placed</span></div><div class="guardRow">${GUARD_KEYS.map(k=>{const g=guardInfo(k),T=TOWERS[k];return `<button class="gcard" data-act="guard" data-arg="${k}" data-tip="${esc(T.d+'\nRange '+guardRange(k,g&&g.up?g.up.lv+1:1)+(g&&g.up?'\nAll posts are taken: this upgrades one to level '+(g.up.lv+1)+'.':'\nIts range ring shows for a few seconds after you buy it.'))}" ${g&&S.gold>=g.c?'':'disabled'}><img src="${timg(k)}"><span class="gn">${GUARD_NAME[k]}<i>${g?(g.up?'UPGRADE':'NEW'):'MAX'}</i></span><span class="tc">${g?ICON_COIN+g.c:'—'}</span></button>`;}).join('')}</div>${(S.towers||[]).some(t=>t.guard)?`<div class="gList"><span>POSTED · CLICK TO SELL${(S.fallen||[]).length?` · ${S.fallen.length} FALLEN, BACK NEXT WAVE`:''}</span>${S.towers.filter(t=>t.guard).sort((a,b)=>a.slot-b.slot).map(t=>`<button class="gchip" data-act="gsell" data-arg="${t.slot}" data-tip="${esc(GUARD_NAME[t.k]+' · level '+t.lv+' · '+Math.round(100*(t.hp===undefined?1:t.hp/t.maxHp))+'% health\n'+(guardRefund(t)?'Click to sell for '+guardRefund(t)+' gold (the price you paid) and free the post.':'A free guard. Click to dismiss it for now.')+('\nIf it falls it is rebuilt at the start of the next wave.'))}"><img src="${timg(t.k)}"><b>${t.lv}</b><i>×</i></button>`).join('')}</div>`:''}</div>
@@ -3935,7 +3950,7 @@ function newRun(hero,map,opt){
   S=newState(hero,map);S.prevBest=P.best[map]||0;S.speed=sp;HSC=null;resetField();buildBG(map);
   S.asc=opt.daily?2:Math.min(P.ascSel[map]||0,P.asc[map]||0);S.daily=!!opt.daily;S.mods=opt.mods||[];S.diff=DIFFS[P.settings.diff]?P.settings.diff:'normal';
   F.hero=makeHero();S.pending=1;F.shrineUsed=0;F.endFx=null;F.tut=(P.tips.tut||opt.daily)?null:{};
-  S.gold=30+15*P.perm.purse;S.army=[];summon('knight',1);summon('archer',1);S.lastNew=0;freeGuards();
+  S.gold=30+15*P.perm.purse;S.army=[];summon('knight',1);summon('archer',1);if(P.settings.diff!=='hard'){summon('cleric',1);S.gold+=20;}S.lastNew=0;freeGuards();
   S.cardReroll=1+P.perm.reroll+(mLevel(hero)>=5?1:0);
   if(mLevel(hero)>=8){const r=RELICS[Math.floor(Math.random()*RELICS.length)];S.relics.push(r.id);if(r.id==='banner')S.armyMax++;setTimeout(()=>toast(`Mastery relic: ${r.icon} ${r.name}`,'good'),600);}
   S.core.max=coreMax();S.core.hp=S.core.max;
