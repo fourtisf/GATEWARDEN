@@ -94,6 +94,31 @@ async function ppCapture(o) {                 // true only when PayPal confirms 
   if (!ok) console.error('paypal capture not completed:', o.id, JSON.stringify(j).slice(0, 300));
   return ok;
 }
+async function ppSettle(o) {                 // asks PayPal about an order whose buyer never came back; captures it if it was approved
+  if (!PP_ON || !o || o.via !== 'paypal' || !o.pp || o.status !== 'pending' || o.busy) return false;
+  o.busy = true; o.chk = Date.now();
+  try {
+    const r = await fetch(PP_BASE + '/v2/checkout/orders/' + encodeURIComponent(o.pp), { headers: { Authorization: 'Bearer ' + await ppToken() } });
+    const j = await r.json().catch(() => ({}));
+    if (j.status === 'APPROVED') { if (await ppCapture(o)) grantOrder(o); }
+    else if (j.status === 'COMPLETED') {
+      const cap = (((j.purchase_units || [])[0] || {}).payments || {}).captures || [];
+      if (cap.some(c => c.status === 'COMPLETED' && c.amount && c.amount.currency_code === 'USD' && Math.abs(parseFloat(c.amount.value) - o.usd) < 0.005)) grantOrder(o);
+    }
+  } catch (e) { console.error('paypal check failed:', o.id, e.message); }
+  delete o.busy;
+  if (o.status === 'paid') { persist(); return true; }
+  return false;
+}
+/* Every minute: orders from the last 6 hours that are still unpaid are checked with PayPal (each at most once per 50 s,
+   then once per 10 minutes after the first half hour), so a buyer who paid and closed the tab still gets the purchase. */
+function ppSweep() {
+  if (!PP_ON) return; const now = Date.now(); let n = 0;
+  for (const k in DB.orders) { const o = DB.orders[k];
+    if (o.via !== 'paypal' || o.status !== 'pending' || !o.pp || now - o.at > 6 * 36e5 || now - o.at < 45e3) continue;
+    if (now - (o.chk || 0) < (now - o.at < 18e5 ? 5e4 : 6e5)) continue;
+    if (++n > 8) break; ppSettle(o); }
+}
 const PAY_ON = !!PAY.key || PP_ON;
 // The launch sale runs until GW_SALE_UNTIL (default 2026-12-31, Jakarta time; "off" = no sale). Each product has its normal
 // price (usd) and its sale price (sale); the sale price is what is charged while the sale runs.
@@ -131,7 +156,44 @@ function grantOrder(o) {                      // runs once per order, however of
   if (o.status === 'paid') return;
   const u = DB.users[o.user], p = PRODUCTS.find(x => x.id === o.product);
   o.status = 'paid'; o.paidAt = Date.now();
-  if (u && p) { u.grants = u.grants || []; u.grants.push({ id: o.id, product: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, vip: p.vip || 0, claimed: false }); }
+  if (u && p) { u.grants = u.grants || []; u.grants.push({ id: o.id, product: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, vip: p.vip || 0, claimed: false });
+    if (MAIL_ON) { const m = receiptMail(u, o, p); sendMail(u.email, m.subject, m.text).catch(e => console.error('receipt mail failed:', e.message)); } }
+}
+function receiptMail(u, o, p) {
+  const what = [p.gems ? p.gems + ' Diamonds' : '', p.heroes && p.heroes.length ? p.heroes.length + ' hero skins' : '', p.vip ? p.vip + ' days of Gate Membership' : ''].filter(Boolean).join(', ');
+  return { subject: 'Your Gatewarden purchase: ' + p.name, text: ['Thank you for your purchase!', '', 'Item:     ' + p.name + ' (' + what + ')', 'Price:    US$' + (o.usd || 0).toFixed(2) + (o.amount ? '  (charged as Rp ' + o.amount.toLocaleString('en-US') + ')' : ''), 'Order:    ' + o.id, 'Account:  ' + u.name + ' (' + u.id + ')', 'Date:     ' + new Date(o.paidAt).toISOString().slice(0, 16).replace('T', ' ') + ' UTC', '', 'Your items are added the next time you open the game at ' + PAY.site + '/play', 'Questions or a refund request: reply to this email. Refund policy: ' + PAY.site + '/refund', '', 'Gatewarden'].join('\n') };
+}
+/* Diamond audit. The save is written by the browser, so the server checks every uploaded save: the Diamonds a save holds plus
+   the Diamond price of what it owns may not exceed what the account could have (its total when the audit began, everything
+   bought or gifted since, and a generous allowance for Diamonds earned by playing). Anything above that is taken off the
+   Diamond balance. Membership days are checked the same way against what was bought. */
+const HERO_GEM = { shade: 80, arcanist: 100, valk: 120, deadeye: 130, pyra: 130, warden: 140, reaver: 140, oath: 150, seraph: 150, glacia: 160 };
+const SKIN_KEYS = { valk: ['glacier', 'ember', 'prism'], captain: ['ember', 'glacier', 'prism'], ranger: ['neon', 'ember', 'phantom'], shade: ['royal', 'phantom', 'prism'], arcanist: ['glacier', 'neon', 'prism'], warden: ['ember', 'royal', 'phantom'], oath: ['ember', 'glacier', 'prism'], deadeye: ['neon', 'royal', 'prism'], reaver: ['ember', 'royal', 'prism'], glacia: ['glacier', 'royal', 'prism'], seraph: ['ember', 'neon', 'phantom'], pyra: ['ember', 'royal', 'prism'] };
+const SKIN_GEM = [60, 110, 170], PASS_GEM = 500, FREE_START = 300, FREE_DAY = 150;
+function worth(s) {
+  let v = Math.max(0, Math.floor(+s.gems || 0));
+  for (const h in HERO_GEM) if (s.heroes && s.heroes[h]) v += HERO_GEM[h];
+  for (const k in (s.own || {})) { const a = k.split(':'), i = (SKIN_KEYS[a[0]] || []).indexOf(a[1]); if (i >= 0 && s.own[k]) v += SKIN_GEM[i] * 0.8; }   // 80%: a full set is sold 20% cheaper
+  if (s.pass && s.pass.premium) v += PASS_GEM;
+  return v;
+}
+const grantWorth = g => (g.gems || 0) + (g.heroes || []).length * (SKIN_GEM[g.tier] || 0);
+function wallet(u) {
+  if (!u.w) {
+    let s = null; try { s = u.save ? JSON.parse(u.save) : null; } catch (e) {}
+    const old = u.created < DB.walletAt;                                   // accounts from before the audit keep what they have
+    u.w = { base: old && s ? worth(s) : 0, t0: Date.now(), credit: 0, vip: old && s && s.vip ? +s.vip.until || 0 : 0 };
+    for (const g of (u.grants || [])) if (g.claimed) g.w = true;           // already inside the save
+  }
+  for (const g of (u.grants || [])) if (!g.w) { g.w = true; u.w.credit += grantWorth(g); }
+  return u.w;
+}
+function audit(u, s) {                         // returns what had to be corrected (and corrects s), or null
+  const w = wallet(u), now = Date.now(), fix = {};
+  const allowed = w.base + w.credit + FREE_START + FREE_DAY * Math.ceil((now - w.t0) / 864e5), have = worth(s);
+  if (have > allowed + 0.5) { fix.gems = Math.max(0, Math.floor(+s.gems || 0) - Math.ceil(have - allowed)); console.error('audit: ' + u.id + ' had ' + Math.round(have) + ' Diamonds worth, allowed ' + Math.round(allowed) + '; balance set to ' + fix.gems); s.gems = fix.gems; w.flags = (w.flags || 0) + 1; }
+  if (s.vip && +s.vip.until > Math.max(w.vip || 0, 0) + 36e5 && +s.vip.until > now) { fix.vip = w.vip || 0; console.error('audit: ' + u.id + ' membership end corrected'); s.vip.until = fix.vip; }
+  return fix.gems != null || fix.vip != null ? fix : null;
 }
 
 const DOMAINS = (process.env.GW_EMAIL_DOMAINS || 'gmail.com,googlemail.com').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
@@ -193,6 +255,8 @@ if (process.argv[2] === '--test-mail') {
 fs.mkdirSync(DIR, { recursive: true });
 let DB = { users: {}, ids: {}, tokens: {}, orders: {} };
 try { DB = Object.assign(DB, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) { /* first start */ }
+if (!DB.walletAt) DB.walletAt = Date.now();
+DB.stats = DB.stats || {}; DB.feedback = DB.feedback || [];
 let dirty = false, writing = false;
 function persist() {
   if (writing) { dirty = true; return; }
@@ -219,6 +283,25 @@ if (process.argv[2] === '--gift') {
   console.log('OK: ' + n + ' Diamonds are waiting for ' + u.name + ' (' + id + '). They arrive the next time that player opens the game.'); process.exit(0);
 }
 
+if (process.argv[2] === '--stats') {
+  const days = Object.keys(DB.stats || {}).sort().slice(-(+process.argv[3] || 14)), pad = (v, n) => String(v).padStart(n);
+  console.log('Accounts: ' + Object.keys(DB.users).length + '   Paid orders: ' + Object.values(DB.orders || {}).filter(o => o.status === 'paid').length + '   Income: US$' + Object.values(DB.orders || {}).filter(o => o.status === 'paid').reduce((a, o) => a + (o.usd || 0), 0).toFixed(2));
+  console.log('\nday         visits  title  runs  finished  median wave  shop  buy clicks');
+  for (const d of days) { const s = DB.stats[d], W = []; for (const k in s) if (k.startsWith('wave_')) for (let i = 0; i < s[k]; i++) W.push(+k.slice(5)); W.sort((a, b) => a - b);
+    console.log(d + pad(s.visit || 0, 8) + pad(s.title || 0, 7) + pad(s.start || 0, 6) + pad(s.end || 0, 10) + pad(W.length ? W[W.length >> 1] : '-', 13) + pad(s.shop || 0, 6) + pad(s.buyclick || 0, 12)); }
+  const tot = {}; for (const d of days) for (const k in DB.stats[d]) tot[k] = (tot[k] || 0) + DB.stats[d][k];
+  const list = pre => Object.keys(tot).filter(k => k.startsWith(pre)).sort((a, b) => tot[b] - tot[a]).map(k => k.slice(pre.length) + ' ' + tot[k]).join(', ') || '-';
+  console.log('\nRuns ended at wave: ' + (Object.keys(tot).filter(k => k.startsWith('wave_')).sort((a, b) => +a.slice(5) - +b.slice(5)).map(k => k.slice(5) + '→' + tot[k]).join('  ') || '-'));
+  console.log('Heroes: ' + list('hero_')); console.log('Modes: ' + list('mode_')); console.log('Screens opened: ' + list('scr_'));
+  console.log('Diamond audit corrections: ' + Object.values(DB.users).filter(u => u.w && u.w.flags).map(u => u.id + ' ×' + u.w.flags).join(', ') || '-');
+  process.exit(0);
+}
+if (process.argv[2] === '--feedback') {
+  const L = (DB.feedback || []).slice(-(+process.argv[3] || 30));
+  if (!L.length) console.log('No feedback yet.');
+  for (const f of L) console.log('--- ' + new Date(f.at + 7 * 36e5).toISOString().slice(0, 16).replace('T', ' ') + '  ' + (f.id || 'not logged in') + (f.where ? '  · ' + f.where : '') + '\n' + f.text + '\n');
+  process.exit(0);
+}
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 // the ranking week starts on Monday 00:00 Jakarta time
 function weekKey(t) { const d = new Date((t || Date.now()) + 7 * 36e5), day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); }
@@ -247,6 +330,8 @@ function auth(req) {
   return u ? { u, k } : null;
 }
 
+const EVENTS = ['visit', 'title', 'start', 'end', 'screen', 'shop', 'buyclick'];
+let statDirty = false;
 /* codes live in memory only: {hash, exp, tries, sent:[times]} per email */
 const OTP = new Map();
 const hits = new Map();
@@ -376,6 +461,28 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { token, user: pub(u) });
     }
 
+    if (req.method === 'POST' && url === '/api/ev') {                     // anonymous counters: no account, no IP, no cookie is stored
+      if (limited(ip, 'ev', 90, 36e5)) return send(res, 200, { ok: true });
+      const b = await readBody(req), e = String(b.e || ''), day = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+      if (!EVENTS.includes(e)) return send(res, 200, { ok: true });
+      const d = DB.stats[day] = DB.stats[day] || {}, inc = (k) => { d[k] = (d[k] || 0) + 1; };
+      inc(e);
+      if (e === 'start' || e === 'end') { const h = String(b.hero || '').replace(/[^a-z]/g, '').slice(0, 12), m = String(b.mode || 'classic').replace(/[^a-z]/g, '').slice(0, 10) || 'classic'; if (e === 'start') { if (h) inc('hero_' + h); inc('mode_' + m); } else { inc('wave_' + Math.max(1, Math.min(60, Math.round(+b.wave) || 1))); if (b.won) inc('won'); } }
+      if (e === 'screen') { const sc = String(b.s || '').replace(/[^a-z]/g, '').slice(0, 14); if (sc) inc('scr_' + sc); }
+      const days = Object.keys(DB.stats).sort(); while (days.length > 120) delete DB.stats[days.shift()];
+      statDirty = true;
+      return send(res, 200, { ok: true });
+    }
+    if (req.method === 'POST' && url === '/api/feedback') {
+      if (limited(ip, 'fb', 5, 36e5)) return send(res, 429, { error: 'Thank you, we already got your messages. Try again later.' });
+      const b = await readBody(req), text = String(b.text || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 1500), me = auth(req);
+      if (text.length < 5) return send(res, 400, { error: 'Please write a little more' });
+      const f = { at: Date.now(), id: me ? me.u.id : '', text, where: String(b.where || '').replace(/[^a-z0-9 ·-]/gi, '').slice(0, 60) };
+      DB.feedback.push(f); while (DB.feedback.length > 3000) DB.feedback.shift(); persist();
+      if (MAIL_ON) sendMail(SMTP.user, 'Gatewarden feedback' + (f.id ? ' from ' + f.id : ''), text + '\n\n— ' + (f.id || 'not logged in') + (f.where ? ' · ' + f.where : '')).catch(() => {});
+      return send(res, 200, { ok: true });
+    }
+
     const a = auth(req);
     if (!a) return send(res, 401, { error: 'Please log in again' });
     const u = a.u;
@@ -408,10 +515,16 @@ const server = http.createServer(async (req, res) => {
       persist();
       return send(res, 200, { ok: true });
     }
-    if (req.method === 'GET' && url === '/api/grants') return send(res, 200, { grants: (u.grants || []).filter(g => !g.claimed) });
+    if (req.method === 'GET' && url === '/api/grants') {
+      wallet(u);
+      const now = Date.now(); let got = false;                              // a buyer who is back in the game but skipped PayPal's return page
+      for (const k in DB.orders) { const o = DB.orders[k]; if (o.user === u.email && o.via === 'paypal' && o.status === 'pending' && now - o.at < 6 * 36e5 && now - (o.chk || 0) > 15e3) got = (await ppSettle(o)) || got; }
+      if (got) wallet(u);
+      return send(res, 200, { grants: (u.grants || []).filter(g => !g.claimed) });
+    }
     if (req.method === 'POST' && url === '/api/claim') {
       const ids = (await readBody(req)).ids; let n = 0;
-      if (Array.isArray(ids)) for (const g of (u.grants || [])) if (!g.claimed && ids.includes(g.id)) { g.claimed = true; g.claimedAt = Date.now(); n++; }
+      if (Array.isArray(ids)) for (const g of (u.grants || [])) if (!g.claimed && ids.includes(g.id)) { g.claimed = true; g.claimedAt = Date.now(); n++; if (g.vip) { const w = wallet(u); w.vip = Math.max(Date.now(), w.vip || 0) + g.vip * 864e5; } }
       persist();
       return send(res, 200, { claimed: n });
     }
@@ -419,9 +532,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'PUT' && url === '/api/save') {
       const b = await readBody(req);
       if (typeof b.save !== 'string' || b.save.length > MAX_SAVE) return send(res, 400, { error: 'Save is missing or too large' });
-      try { JSON.parse(b.save); } catch (e) { return send(res, 400, { error: 'Save is not valid' }); }
-      u.save = b.save; u.savedAt = Date.now(); persist();
-      return send(res, 200, { savedAt: u.savedAt });
+      let sv; try { sv = JSON.parse(b.save); } catch (e) { return send(res, 400, { error: 'Save is not valid' }); }
+      if (!sv || typeof sv !== 'object' || Array.isArray(sv)) return send(res, 400, { error: 'Save is not valid' });
+      const fix = audit(u, sv);
+      u.save = fix ? JSON.stringify(sv) : b.save; u.savedAt = Date.now(); persist();
+      return send(res, 200, fix ? { savedAt: u.savedAt, fix } : { savedAt: u.savedAt });
     }
     return send(res, 404, { error: 'Not found' });
   } catch (e) {
@@ -440,4 +555,6 @@ function backup() {
   } catch (e) { console.error('backup failed:', e.message); }
 }
 backup(); setInterval(backup, 3600e3).unref();
+setInterval(ppSweep, 60e3).unref();
+setInterval(() => { if (statDirty) { statDirty = false; persist(); } }, 60e3).unref();
 server.listen(PORT, HOST, () => console.log(`Gatewarden account server on http://${HOST}:${PORT}  (data: ${FILE}, email ${MAIL_ON ? 'from ' + SMTP.user : 'NOT configured'})`));

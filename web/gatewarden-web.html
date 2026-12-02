@@ -930,6 +930,8 @@ html:not(.touch) .gemM .gkPic,html:not(.touch) .gemM .gkCv{width:128px;height:12
 .vpTot{text-align:center;font:600 14px 'Outfit',sans-serif;color:#dfe3ff;margin-bottom:12px}.vpTot b{color:#b8fff0;font-size:17px}.vpBuy{width:100%;height:54px!important;font-size:20px!important}.vpNote{text-align:center;margin-top:9px;font:500 12.5px 'Outfit',sans-serif;color:var(--muted)}
 .accChip.vip{border-color:#ffd166;box-shadow:0 0 18px -6px #ffd166}.accChip i{font-style:normal;font:800 10px 'Outfit',sans-serif;letter-spacing:.8px;color:#3a2600;background:#ffd166;padding:2px 7px;border-radius:999px;margin:0 6px}
 .touch .vpWrap{margin-top:8px}.touch .vpCard{padding:10px 14px}.touch .vpCrown{font-size:26px}.touch .vpN{font-size:17px}.touch .vpS{font-size:11px}.touch .vpGrid{margin:8px 0;gap:5px}.touch .vpR{padding:5px 8px;gap:8px}.touch .vpR>i{font-size:16px;width:22px}.touch .vpR b{font-size:12px}.touch .vpR span{display:none}.touch .vpTot{font-size:11.5px;margin-bottom:6px}.touch .vpBuy{height:40px!important;font-size:15px!important}.touch .vpNote{display:none}
+.fbTxt{width:100%;height:170px;margin-top:6px;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(8,10,30,.7);color:#eef0ff;font:500 16px/1.45 Outfit,sans-serif;resize:none;outline:none;box-sizing:border-box}.fbTxt:focus{border-color:#3ef2d0}.touch .fbTxt{height:96px}
+.bxLaw{color:#b8fff0;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -1373,7 +1375,7 @@ function buySkin(arg){const [hero,k]=String(arg).split(':'),t=hskin(hero,k);if(!
 let SHOPD=null,PAYWAIT=0;const rp=n=>'Rp '+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'),usd=n=>'$'+(+n).toFixed(2);
 function shopLoad(){if(!ACC_API||SHOPD||shopLoad.busy)return;shopLoad.busy=1;fetch(ACC_API+'/shop').then(r=>r.ok?r.json():null).then(j=>{shopLoad.busy=0;if(j&&j.products){SHOPD=j;if(MENU==='gems')showGems();}}).catch(()=>{shopLoad.busy=0;});}
 function shopItems(){return (SHOPD?SHOPD.products:TOPUP.map(p=>Object.assign({price:p.usd,was:p.usd,idr:0},p)));}
-async function gemTopup(id){const pk=shopItems().find(x=>x.id===id);if(!pk||gemTopup.busy)return;
+async function gemTopup(id){ev('buyclick');const pk=shopItems().find(x=>x.id===id);if(!pk||gemTopup.busy)return;
   if(NATIVE&&NATIVE.buyGems){try{NATIVE.buyGems(id);}catch(e){}return;}
   if(!ACC_API||!SHOPD||!SHOPD.pay){toast('Payments are not open yet. Diamonds can be earned by playing.','');AU.click();return;}
   if(!ACC){toast('Log in first, so your purchase is saved to your account','bad');showAccount();return;}
@@ -1399,7 +1401,7 @@ function vipHTML(pk){const on=vipOn(),tot=pk.gems+VIP_DAILY*pk.vip,can=SHOPD&&SH
    <button class="btn mbtn pink bBuy vpBuy" data-act="gemtop" data-arg="${pk.id}">${on?'ADD '+pk.vip+' MORE DAYS':'BECOME A MEMBER'} · ${usd(pk.price)}</button>
    <div class="vpNote">${can?(on?'Buying again adds the days to what you have left.':'Days you do not open the game give no Diamonds for that day.'):(ACC_API?'Payments are not open yet.':'Membership can be bought on the website version of the game.')}</div></div></div>`;}
 let GEMHERO=null;
-function showGems(){MENU='gems';P.own=P.own||{};
+function showGems(){ev('shop',null,1);MENU='gems';P.own=P.own||{};
   const tab=(k,l)=>`<button class="btn mbtn small ${GEMTAB===k?'primary':'ghost'}" data-act="gemTab" data-arg="${k}">${l}</button>`;
   const GH=HERO_ORDER.filter(h=>HSKIN[h]);if(!GEMHERO||!HSKIN[GEMHERO])GEMHERO=GH.find(h=>P.heroes[h]&&skinSet(h).L.length)||GH[0];
   const h=GEMHERO,HH=HEROES[h],st=skinSet(h),has=!!P.heroes[h],g=P.gems||0,FX=['Glowing ring','Ring + rising sparks','Ring, sparks + orbiting lights'];
@@ -1417,7 +1419,7 @@ function showGems(){MENU='gems';P.own=P.own||{};
     <ul class="bxList"><li>${nf(pk.gems)} Diamonds</li>${pk.heroes.length?`<li><b>${pk.heroes.length} ${pk.tier>=2?'top-tier':'hero'} skins</b> · ${hskText(T)}</li><li>Worth ${GEM} ${nf(worth)} in the shop</li>`:'<li>Spend on any skin, hero or revive</li>'}<li>${GEM} ${per} per $1${m>0?` · <b class="g">+${m}% more</b>`:''}</li></ul>
     ${save?`<div class="bxSave">YOU SAVE ${usd(save)}</div>`:'<div class="bxSave none"></div>'}
     <button class="btn mbtn pink bBuy bxBuy" data-act="gemtop" data-arg="${pk.id}">${off?`<s>${usd(pk.was)}</s>`:''}${usd(pk.price)}</button>${pk.idr?`<div class="bIdr">charged as ${rp(pk.idr)}</div>`:''}</div>`;}).join('')}</div>
-  <p class="bxPay">${SHOPD&&SHOPD.pay?(SHOPD.via==='paypal'?'🔒 Pay by card or PayPal. No PayPal account needed.':'🔒 Pay with QRIS, e-wallet, bank transfer or card.')+' Your purchase is saved to your account.':'Payments are not open yet. Prices are shown so you know what is coming.'}</p>`;
+  <p class="bxPay">${SHOPD&&SHOPD.pay?(SHOPD.via==='paypal'?'🔒 Pay by card or PayPal. No PayPal account needed.':'🔒 Pay with QRIS, e-wallet, bank transfer or card.')+' Your purchase is saved to your account.':'Payments are not open yet. Prices are shown so you know what is coming.'}${ACC_API?' <a class="bxLaw" href="refund" target="_blank" rel="noopener">Refund policy</a> · <a class="bxLaw" href="terms" target="_blank" rel="noopener">Terms</a> · <a class="bxLaw" href="privacy" target="_blank" rel="noopener">Privacy</a>':''}</p>`;
   setTimeout(gkStart,0);
   overlay(`<div class="modal gemM ${GEMTAB==='bundles'?'bxM':''}"><h2>DIAMOND SHOP</h2><div class="shardLine gemLine">${GEM} ${P.gems||0} DIAMONDS</div>
   <div class="howTabs">${tab('skins','SKINS')}${tab('bundles','BUNDLES')}${VP?tab('member',`👑 MEMBERSHIP${vipOn()?' ✓':''}`):''}</div>${GEMTAB==='bundles'?packs:GEMTAB==='member'&&VP?vipHTML(VP):skins}
@@ -1575,10 +1577,17 @@ async function accSync(fromLogin){if(!ACC)return;try{const j=await accCall('GET'
     /* the newer save wins (P.ts); a brand-new browser or another account's local save never overwrites the account; saves from before P.ts fall back to account XP */
     if(remote&&S.phase==='title'&&(fresh||other||(lt&&rt?rt>lt:(remote.rxp||0)>(P.rxp||0)))){try{localStorage.setItem(SAVE_KEY,j.save);}catch(e){}P=loadP();toast('Progress loaded from your account','good');if(MENU==='main')showTitle();}
     else accUpload(true);}catch(e){}if(PAYWAIT>0&&S.phase==='title')toast('Checking your payment…','');accGrants();}
-function accUpload(now){if(!ACC||!ACC_API)return;const t=Date.now();if(!now&&t-ACC_UP<20000){if(!accUpload.q){accUpload.q=setTimeout(()=>{accUpload.q=0;accUpload(true);},20000-(t-ACC_UP));}return;}ACC_UP=t;accCall('PUT','/save',{save:JSON.stringify(P)}).catch(()=>{});}
+function accUpload(now){if(!ACC||!ACC_API)return;const t=Date.now();if(!now&&t-ACC_UP<20000){if(!accUpload.q){accUpload.q=setTimeout(()=>{accUpload.q=0;accUpload(true);},20000-(t-ACC_UP));}return;}ACC_UP=t;accCall('PUT','/save',{save:JSON.stringify(P)}).then(j=>{if(j&&j.fix)accFix(j.fix);}).catch(()=>{});}
 function saveP(){P.ts=Date.now();if(ACC)P.acc=ACC.user.id;const j=JSON.stringify(P);if(NATIVE){try{NATIVE.writeSave(j);}catch(e){}return;}try{localStorage.setItem(SAVE_KEY,j);}catch(e){}if(ACC)accUpload(S.phase==='title'&&Date.now()-ACC_UP>1500);}
 /* leaving or refreshing the page: send the latest save at once, so a purchase made seconds ago is never lost */
 function accFlush(){if(!ACC||!ACC_API)return;try{fetch(ACC_API+'/save',{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+ACC.token},body:JSON.stringify({save:JSON.stringify(P)})}).catch(()=>{});}catch(e){}}
+/* The account server checks the Diamond balance of every uploaded save and answers with a correction when it is more than the account can have. */
+function accFix(f){if(f.gems!=null)P.gems=f.gems;if(f.vip!=null&&P.vip)P.vip.until=f.vip;P.ts=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(P));}catch(e){}if(S.phase==='title'&&MENU==='main')showTitle();}
+/* Anonymous counters for the owner (how many play, which wave runs end at). No account, no cookie; never sent by bots or the desktop build. */
+const EVT={};function ev(e,d,once){if(!ACC_API||TEST.auto||TEST.turbo||TEST.fast)return;if(once){if(EVT[e])return;EVT[e]=1;}try{fetch(ACC_API+'/ev',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({e},d||{}))}).catch(()=>{});}catch(x){}}
+function showFeedback(){MENU='feedback';overlay(`<div class="modal" style="width:620px"><h2>SEND FEEDBACK</h2><p>What was fun? What was confusing or annoying? Write in any language.</p><textarea id="fbText" class="fbTxt" maxlength="1500" placeholder="Write your message here…"></textarea><div class="mbtns"><button class="btn mbtn ghost" data-act="fbBack">BACK</button><button class="btn mbtn primary" data-act="fbSend">SEND</button></div></div>`);const t=$('#fbText');if(t&&!TOUCH)t.focus();}
+function fbSend(){const t=$('#fbText'),text=t?t.value.trim():'';if(text.length<5){toast('Please write a little more','bad');return;}if(fbSend.busy)return;fbSend.busy=true;const h={'Content-Type':'application/json'};if(ACC)h.Authorization='Bearer '+ACC.token;
+  fetch(ACC_API+'/feedback',{method:'POST',headers:h,body:JSON.stringify({text,where:(S.phase||'')+' '+(S.wave?'wave '+S.wave:'')})}).then(r=>r.json().then(j=>({ok:r.ok,j}))).then(x=>{fbSend.busy=false;if(x.ok){AU.chest();toast('Thank you! Your message was sent.','good');showSettings();}else toast((x.j&&x.j.error)||'Could not send. Try again.','bad');}).catch(()=>{fbSend.busy=false;toast('Could not send. Try again.','bad');});}
 addEventListener('pagehide',accFlush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')accFlush();});
 const permCost = k => Math.round(PERM[k].base*Math.pow(PERM[k].g,P.perm[k]));
 
@@ -4080,7 +4089,7 @@ function runShards(won){
   const s=S.stats;let v=S.wave*4+Math.floor(s.kills/25)+s.bosses*15+s.elites*2+(won?60:0);
   return Math.round(v*MAPS[S.map].shard*(1+0.2*S.asc)*(S.daily?1.25:1)*(diffK()?DIFFS[diffK()].sh:1)*(1+kb('sh'))*(vipOn()?1+VIP_SH:1));
 }
-function finishRun(won){
+function finishRun(won){ev('end',{wave:S.wave,won:!!won,hero:S.hero});
   if(won&&!S.won){S.won=true;P.stats.wins++;if(!S.mode)addGems(10,'for the victory');}
   const total=runShards(!!S.won), sh=Math.max(0,total-(S.awarded||0));S.awarded=total;
   P.shards+=sh;S.shardsEarned=sh;
@@ -4420,7 +4429,7 @@ function showVictory(){overlay(`<div class="modal endWin"><div class="endIcon">�
 function shardHTML(sh){return `<div class="shardLine">${ICON_SHARD} +${sh} SOUL SHARDS · total ${P.shards}</div>${dblHTML(sh)}<p style="font-size:13px;margin-top:8px">Spend Soul Shards on permanent upgrades (UPGRADES) and new heroes (HERO SHOP).</p>`;}
 function statsHTML(){const s=S.stats;return `<div class="statsRow">${[['WAVE',S.wave],['LEVEL',S.level],['KILLS',s.kills],['BEST COMBO',s.maxCombo],['ELITES',s.elites],['BOSSES',s.bosses]].map(([k,v])=>`<div class="sbox"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('')}</div><p style="margin-top:12px;font-size:13px">Best on ${MAPS[S.map].name}: wave ${P.best[S.map]||0}</p>`;}
 function newRun(hero,map,opt){
-  opt=opt||{};hideOverlay();const sp=S.speed;hero=hero||P.last.hero;map=map||P.last.map;
+  opt=opt||{};ev('start',{hero:hero||P.last.hero,mode:opt.mode||'classic'});hideOverlay();const sp=S.speed;hero=hero||P.last.hero;map=map||P.last.map;
   if(!opt.daily){if(!P.heroes[hero])hero='captain';if(!P.maps[map])map='ruins';P.last={hero,map,mode:MODE_W[opt.mode]?opt.mode:'classic'};}
   P.run=null;saveP();
   S=newState(hero,map);S.prevBest=P.best[map]||0;S.speed=sp;HSC=null;resetField();buildBG(map);
@@ -4503,7 +4512,7 @@ function showPass(){MENU='pass';const p=passGet(),lv=passLv(),d=new Date(),end=n
 function landHTML(k){const M=MAPS[k],R=Object.keys(M.roster||{});return `<div class="landBox"><span class="lbStars" title="Difficulty">${'★'.repeat(M.stars||1)}<i>${'★'.repeat(5-(M.stars||1))}</i></span><span class="lbLaw"><b>LAND RULE</b>${M.law?M.law.t:''}</span><span class="lbFoes"><b>ENEMIES</b><span>${R.map(t=>EIMG[t]?`<img src="${EIMG[t]}" alt="" data-tip="${esc(ED[t].name)}">`:'').join('')}</span></span><span class="lbBoss"><b>BOSSES</b>${(M.bosses||[]).map(b=>ED[b].name).join(' · ')}</span><span class="lbRew"><b>REWARD</b>Shards ×${M.shard}</span></div>`;}
 function showTitle(){
   accCheck();kingTick();if(accGate()){showAccount();return;}
-  MENU='main';RESETARM=false;vipTick();
+  MENU='main';RESETARM=false;vipTick();ev('title',null,1);
   const r=P.run;
   overlay(`<div class="titleWrap"><div class="modal menu" style="background:linear-gradient(180deg,rgba(30,38,104,.86),rgba(16,22,66,.9))">
   ${GW_LOGO?`<img class="gwLogo" src="${GW_LOGO}" alt="Gatewarden" onerror="this.style.display='none';this.nextElementSibling.style.display=''"><div class="bigLogo" style="font-size:62px;display:none">GATE<span>WARDEN</span></div>`:`<div class="bigLogo" style="font-size:62px">GATE<span>WARDEN</span></div>`}<p class="tagline">Hordes from every side. One hero. Hold the Gate.</p>${accChip()}
@@ -4648,6 +4657,7 @@ function showSettings(from){
   <div class="setRow"><label>Fullscreen${NATIVE?' (F11)':''}</label><button class="tog ${NATIVE?(P.settings.fullscreen?'on':''):(document.fullscreenElement?'on':'')}" data-act="fullscreen"></button></div>
   ${SETFROM==='main'&&DEV?`<div class="setRow"><label>Test mode: unlock all heroes &amp; maps</label><button class="btn mbtn ghost small" data-act="unlockAll" ${HERO_ORDER.every(k=>P.heroes[k])&&MAP_ORDER.every(k=>P.maps[k])?'disabled':''}>${HERO_ORDER.every(k=>P.heroes[k])&&MAP_ORDER.every(k=>P.maps[k])?'UNLOCKED':'UNLOCK ALL'}</button></div>`:''}
   ${TOUCH?'':`<div class="setRow"><label>Keyboard controls</label><button class="btn mbtn ghost small" data-act="keys">CHANGE KEYS</button></div>`}
+  ${ACC_API?`<div class="setRow"><label>Tell us what you think of the game</label><button class="btn mbtn ghost small" data-act="feedback">SEND FEEDBACK</button></div>`:''}
   ${SETFROM==='main'?`<div class="setRow"><label>Erase all progress</label><button class="btn mbtn ghost small" data-act="resetSave" style="${RESETARM?'background:#ff5fa2;color:#fff':''}">${RESETARM?'CLICK AGAIN TO ERASE':'RESET SAVE'}</button></div>`:''}
   <div class="mbtns"><button class="btn mbtn primary" data-act="${SETFROM==='pause'?'pauseMenu':'back'}">BACK</button></div></div>`);
 }
@@ -4790,6 +4800,9 @@ function doAct(a,arg){
   else if(a==='perm')buyPerm(arg);
   else if(a==='achievements')showAch();
   else if(a==='settings')showSettings('main');
+  else if(a==='feedback')showFeedback();
+  else if(a==='fbBack')showSettings();
+  else if(a==='fbSend')fbSend();
   else if(a==='settingsP')showSettings('pause');
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();

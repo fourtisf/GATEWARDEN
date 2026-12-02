@@ -366,6 +366,10 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   footer{padding-bottom:96px}
   .card .art{height:180px}
 }
+footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}footer .legal a:hover{color:#3ef2d0}
+@media (min-width:1041px){.roster{grid-template-columns:410px 1fr}.tabs{grid-template-columns:1fr 1fr;gap:10px;align-content:start}.tab{padding:8px 10px 8px 8px;gap:10px;border-radius:14px}.tab i{width:48px;height:48px;border-radius:10px}.tab b{font-size:17px}.tab span{font-size:10px;letter-spacing:.04em;display:block;line-height:1.25}.tab:hover{transform:none}}
+@media (max-width:1040px){.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.tab b{font-size:12.5px}}
+@media (max-width:620px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -478,7 +482,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   <div class="wrap">
     <div class="head rv">
       <span class="tag">Choose your Warden</span>
-      <h2>Six heroes. <em>Six ways to hold the line.</em></h2>
+      <h2>Twelve heroes. <em>Twelve ways to hold the line.</em></h2>
       <p>Each has their own weapon, skills, ultimate and voice. Play one, hire the others, swap between them when the fight turns.</p>
     </div>
     <div class="roster rv">
@@ -599,7 +603,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
     <div class="gal rv">
       <a href="assets/shots/battle_captain.jpg" data-lb><img src="assets/shots/battle_captain.jpg" alt="" loading="lazy"><span>Hold the Gate with guards, army and Gate powers</span></a>
       <a href="assets/shots/bestiary.jpg" data-lb><img src="assets/shots/bestiary.jpg" alt="" loading="lazy"><span>The Bestiary</span></a>
-      <a href="assets/shots/hero_select.jpg" data-lb><img src="assets/shots/hero_select.jpg" alt="" loading="lazy"><span>Six heroes, eight lands</span></a>
+      <a href="assets/shots/hero_select.jpg" data-lb><img src="assets/shots/hero_select.jpg" alt="" loading="lazy"><span>Twelve heroes, eight lands</span></a>
       <a href="assets/shots/hellforge_arcanist.jpg" data-lb><img src="assets/shots/hellforge_arcanist.jpg" alt="" loading="lazy"><span>Arcanist under siege</span></a>
       <a href="assets/shots/frozen_ranger.jpg" data-lb><img src="assets/shots/frozen_ranger.jpg" alt="" loading="lazy"><span>Ranger on the road</span></a>
       <a href="assets/shots/boss_witch.jpg" data-lb><img src="assets/shots/boss_witch.jpg" alt="" loading="lazy"><span>Boss waves</span></a>
@@ -634,7 +638,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
     </div>
     <div class="steps rv">
       <div><b>Press play</b><span>The game opens right here in your browser. Nothing to install: a free account takes one minute.</span></div>
-      <div><b>Pick a hero</b><span>All six are in the demo. Choose a land, a game mode and a difficulty that suits you.</span></div>
+      <div><b>Pick a hero</b><span>Start with Captain or Ranger and unlock ten more. Choose a land, a game mode and a difficulty that suits you.</span></div>
       <div><b>Hold the Gate</b><span>Survive ten waves, then keep going in Endless, try another mode, or conquer the Kingdom.</span></div>
     </div>
   </div>
@@ -647,7 +651,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
       <h2>Good to <em>know</em></h2>
     </div>
     <div class="faq rv">
-      <details open><summary>Is the demo really free?</summary><p>Yes. It runs in your browser with a free account, no download and no ads. All six heroes, all eight lands and every game mode are in it.</p></details>
+      <details open><summary>Is the demo really free?</summary><p>Yes. It runs in your browser with a free account, no download and no ads. All eight lands and every game mode are in it. Two heroes are free from the start; the other ten unlock with Diamonds, which you earn by playing or can buy.</p></details>
       <details><summary>What does the full game add?</summary><p>All twenty waves and the final boss, Ascension levels for a harder climb, Steam achievements, cloud saves and every update after launch.</p></details>
       <details><summary>Which platforms?</summary><p>Windows on Steam, built with controllers and Steam Deck in mind. The demo plays in any modern desktop browser; phones work with touch controls, but the game is designed for a bigger screen.</p></details>
       <details><summary>When does it launch, and what will it cost?</summary><p>The Steam page opens soon. Price and date will be announced there — wishlist it and Steam will tell you the moment it is out.</p></details>
@@ -661,7 +665,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
     <img class="logo2" src="assets/logo.webp" alt="" loading="lazy" width="1000" height="872">
     <span class="tag">The Gate is waiting</span>
     <h2>Can you hold it for <em>20 waves?</em></h2>
-    <p data-steam-text>The free demo has all six heroes, five game modes and the Kingdom map. The full game is coming to Steam.</p>
+    <p data-steam-text>The free demo has twelve heroes, five game modes and the Kingdom map. The full game is coming to Steam.</p>
     <div class="cta">
       <a class="btn play big" href="play">▶ Play the free demo</a>
       <a class="btn wish big" data-steam href="#wishlist">Coming soon to Steam</a>
@@ -674,6 +678,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
 <footer><div class="wrap">
   <span>© <span id="yr">2026</span> Gatewarden. All rights reserved.</span>
   <span>Windows · Steam Deck in mind · English</span>
+  <span class="legal"><a href="terms">Terms</a> · <a href="privacy">Privacy</a> · <a href="refund">Refunds</a> · <a href="mailto:support@gatewarden.fun">Contact</a></span>
 </div></footer>
 
 <div class="dock" id="dock"><a class="btn play" href="play">▶ Play the free demo</a></div>
@@ -684,6 +689,8 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   var ART='assets'+'/art/',C=window.GW_CONFIG||{},url=C.steamUrl||'',$=function(s){return document.querySelector(s);},$$=function(s){return document.querySelectorAll(s);};
   var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   $('#yr').textContent=new Date().getFullYear();
+  /* one anonymous visit count for the owner's daily numbers (no cookie, no account) */
+  if(C.apiUrl&&location.protocol==='https:'){try{fetch(C.apiUrl+'/ev',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({e:'visit'})}).catch(function(){});}catch(e){}}
 
   /* languages: dictionaries in assets/lang/site-<code>.js keyed by the English innerHTML of each text element */
   var SD=null,SL='en',SLANGS={en:1,id:1,es:1,zh:1},TITLE0=document.title;
@@ -706,7 +713,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   });
   if(url){
     $('[data-steam-pill]').textContent='Wishlist now on Steam · Free demo out now';
-    $('[data-steam-text]').textContent='The free demo has all six heroes, five game modes and the Kingdom map. Wishlist the full game on Steam to hear the moment it launches.';
+    $('[data-steam-text]').textContent='The free demo has twelve heroes, five game modes and the Kingdom map. Wishlist the full game on Steam to hear the moment it launches.';
   }
   (function(){var d=$('#cDiscord'),n=$('#cNotify'),ok=function(u){return typeof u==='string'&&/^https:\/\//.test(u);};if(ok(C.discordUrl)){d.href=C.discordUrl;d.hidden=false;}if(ok(C.notifyUrl)){n.href=C.notifyUrl;n.hidden=false;}if(!d.hidden||!n.hidden)$('#comm').hidden=false;})();
   if(C.demo===false){$$('a.play').forEach(function(a){a.textContent='▶ Play now';});}
@@ -718,7 +725,13 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
    ['shade','Shade','TWIN-BLADE ASSASSIN','#ff5fa2','Gold first. Glory is for the dead.','Fast and fragile, with a deadly critical chance. Strike first, strike hard, vanish.',['Twin blades','+20% crit','High risk']],
    ['arcanist','Arcanist','STARFIRE MAGE','#b48cff','The stars are just mana that learned to wait.','Hurls exploding star orbs. Every third cast erupts in a nova that clears the field.',['Staff','Area damage','Glass cannon']],
    ['warden','Warden','IRONCLAD BULWARK','#5cc8ff','I am the wall. Walls do not retreat.','Crushing hammer blows that knock enemies back — and armour that shrugs off the rest.',['Hammer','Knockback','Takes 15% less damage']],
-   ['valk','Valkyrie','SKYSPEAR MAIDEN','#ff9f5a','The sky keeps a list. Your name is on it.','Long spear sweeps, chain lightning and a healing totem. Her ultimate strikes from the sky and heals her.',['Spear','Lightning','Heals herself']]
+   ['valk','Valkyrie','SKYSPEAR MAIDEN','#ff9f5a','The sky keeps a list. Your name is on it.','Long spear sweeps, chain lightning and a healing totem. Her ultimate strikes from the sky and heals her.',['Spear','Lightning','Heals herself']],
+   ['oath', 'Oathkeeper', 'SHIELD OF DAWN', '#ffd166', 'My oath is older than your war.', 'A holy guardian with a heavy hammer. Charges in, plants a healing totem and takes 18% less damage.', ['Hammer', 'Tank', 'Heals allies']],
+   ['deadeye', 'Deadeye', 'LONGSHOT HUNTER', '#5ce1e6', 'One breath. One shot.', 'The longest range in the game and a high critical chance. Slows time, then rains arrows.', ['Bow', '+18% crit', 'Extreme range']],
+   ['reaver', 'Reaver', 'BLOOD RAIDER', '#ff5f5f', 'Pain is just the drum I march to.', 'A fast, heavy sword that spins into a whirlwind. Loves being in the middle of the fight.', ['Sword', 'Fast', 'Whirlwind']],
+   ['glacia', 'Glacia', 'WINTER WITCH', '#9be8ff', 'Everything stops. Eventually.', 'Ice orbs that freeze the horde in place, and a stone golem that fights at her side.', ['Staff', 'Freezes enemies', 'Summons a golem']],
+   ['seraph', 'Seraph', 'BATTLE PRIEST', '#ff9cc2', 'Mercy for you. None for them.', 'Chain lightning for the enemy, a healing totem for the army, and a strike from the sky that heals her.', ['Staff', 'Lightning', 'Healer']],
+   ['pyra', 'Pyra', 'EMBER SORCERESS', '#ff8a3d', 'Stand back. Further. Further.', 'Fire orbs with a very wide blast, falling meteors and a poison cloud. Maximum damage, minimum armour.', ['Staff', 'Meteors', 'Area damage']]
   ];
   var tabs=$('#tabs'),show=$('#show');
   function pick(i){var h=H[i];show.style.setProperty('--c',h[3]);
