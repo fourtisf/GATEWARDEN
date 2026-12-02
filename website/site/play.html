@@ -834,6 +834,9 @@ html:not(.touch) .gemM .gkPic,html:not(.touch) .gemM .gkCv{width:128px;height:12
 .ptFoot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:12px;font:500 13.5px 'Outfit',sans-serif;color:#dfe3ff}.ptFoot b{color:#ff9cc2}.ptWarn{color:var(--muted);font-size:12.5px}
 .touch .modal.passM2{padding:10px 14px}.touch .ptProg{margin:8px 0;padding:7px 12px;gap:10px}.touch .ptLv{width:42px;height:42px}.touch .ptLv b{font-size:18px}.touch .ptLv small{font-size:7px}.touch .ptHint,.touch .ptWarn{display:none}.touch .ptBarT{font-size:12px;margin-bottom:4px}
 .touch .ptLab{width:62px;grid-template-rows:54px 24px 54px;gap:4px}.touch .ptLab span{font-size:9px}.touch .ptC{width:62px;grid-template-rows:54px 24px 54px;gap:4px}.touch .ptT .ptI{font-size:15px}.touch .ptT b{font-size:13px}.touch .ptT em{font-size:8px}.touch .ptN span{width:22px;height:22px;font-size:10.5px}.touch .ptFoot{margin-top:6px;font-size:11.5px}
+.city2{padding:6px 14px 6px}.city2 .cRow{align-items:end;padding-bottom:6px}.cb2{text-align:center}.cb2 canvas{width:112px;height:112px;display:block;margin:0 auto}.cb2 b{display:block;font:800 12.5px 'Outfit',sans-serif;color:#fff;margin-top:-2px}.cb2 span{display:block;font:800 9.5px 'Outfit',sans-serif;letter-spacing:.7px}
+.city2 .cPpl{height:26px;margin-top:3px}.city2 .cPpl img{height:26px}.city2 .cPpl img.cm{height:21px}.city2+.shardLine{margin-top:8px}.city2~.permGrid{margin-top:10px!important}.pStg{font-style:normal;margin-left:6px;font-size:.92em;text-transform:uppercase;letter-spacing:.6px}
+.touch .cb2 canvas{width:64px;height:64px}.touch .cb2 b{font-size:9.5px}.touch .cb2 span{font-size:7.5px}
 </style>
 </head>
 <body>
@@ -4260,9 +4263,41 @@ function showKingdom(){MENU='kingdom';const K=KG(),N=MAP_ORDER.concat('final');i
 function kingGo(){const K=KG(),k=KSEL,h=P.heroes[P.last.hero]?P.last.hero:'captain';if(k==='final'){if(kOpen('final')&&!K.own.final)newRun(h,'hell',{mode:'siege',kland:'final',kfinal:1});return;}
   if(K.own[k]){if(K.raid===k)newRun(h,k,{mode:'defend'});return;}if(kOpen(k))newRun(h,k,{mode:'siege',kland:k});}
 const CITY={might:['⚒️','Armory'],vigor:['🏥','Infirmary'],fortress:['🏰','Gate Works'],fortune:['🏪','Market'],insight:['📚','Library'],swift:['🐎','Stables'],purse:['🏦','Treasury'],reroll:['🔮','Oracle']};
-function cityHTML(){const b=Object.keys(PERM).map(k=>{const lv=P.perm[k]||0,c=CITY[k]||['🏠',PERM[k].name];return `<div class="cb${lv?'':' off'}"><i style="font-size:${26+lv*4}px">${c[0]}</i><b>${c[1]}</b><span>${lv?'LV '+lv:'EMPTY LOT'}</span></div>`;}).join('');
+/* Gate City buildings are drawn live and change with every upgrade: each level adds height and a lit window; the look moves through
+   five stages (empty lot, wooden, stone, fortified, royal) with its own colours and animation; an upgrade plays a pop and a burst. */
+const CITYCOL={might:'#ff5f5f',vigor:'#ff7ab8',fortress:'#3ef2d0',fortune:'#ffd166',insight:'#5c9dff',swift:'#ff8a3d',purse:'#f6c64b',reroll:'#b48cff'};
+const CITYST=['Empty lot','Wooden','Stone','Fortified','Royal'],CITYSC=['#8f98c9','#d9a06b','#aab4e0','#7de8ff','#ffd166'];
+const cityStage=(lv,max)=>lv<=0?0:lv>=max?4:lv/max>=0.67?3:lv/max>=0.34?2:1;
+let CITYPOP=null,CITYRUN=false;
+function drawCityB(c,W,H,k,lv,max,t,pop){
+  const col=CITYCOL[k]||'#3ef2d0',st=cityStage(lv,max),g=H-10,cx=W/2,r=max?lv/max:0,ink='#0a0e28',u=H/124;c.clearRect(0,0,W,H);c.save();c.lineJoin='round';c.lineCap='round';
+  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(cx,g+2*u,44*u,6*u,0,0,7);c.fill();
+  if(!st){c.strokeStyle='rgba(143,152,201,.6)';c.lineWidth=2*u;c.setLineDash([6*u,5*u]);c.strokeRect(cx-30*u,g-30*u,60*u,30*u);c.setLineDash([]);c.fillStyle='#6b4a34';c.fillRect(cx-1.5*u,g-46*u,3*u,20*u);c.fillStyle='#2a3069';c.strokeStyle='rgba(143,152,201,.8)';c.beginPath();c.rect(cx-15*u,g-58*u+Math.sin(t*2)*u,30*u,15*u);c.fill();c.stroke();c.fillStyle='#8f98c9';c.font=`800 ${10*u}px Outfit,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('BUILD',cx,g-50*u+Math.sin(t*2)*u);c.restore();return;}
+  const sc=pop<1?1+Math.sin(pop*Math.PI)*0.22:1;c.translate(cx,g);c.scale(sc,sc);
+  const bw=(40+st*7)*u,bh=(24+36*r)*u,wall=['','#9a6a45','#8089bd','#5a66ad','#eef0ff'][st],wall2=['','#7d5335','#6a73a6','#47528f','#cfd4f5'][st],trim=st===4?'#ffd166':col;
+  if(st>=3){const R=(62+st*4)*u;c.save();c.translate(0,-bh*.6);if(st===4){c.rotate(t*.4);for(let i=0;i<10;i++){c.rotate(Math.PI/5);c.globalAlpha=.16+.08*Math.sin(t*3+i);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.lineTo(-6*u,-R);c.lineTo(6*u,-R);c.closePath();c.fill();}}c.restore();const gr=c.createRadialGradient(0,-bh*.6,4*u,0,-bh*.6,R*.8);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=(st===4?.42:.22)+.1*Math.sin(t*2.5);c.fillStyle=gr;c.beginPath();c.arc(0,-bh*.6,R*.8,0,7);c.fill();c.globalAlpha=1;}
+  c.strokeStyle=ink;c.lineWidth=2.4*u;
+  if(st>=3){for(const d of [-1,1]){const tx=d*(bw/2+5*u),th=bh*.82;c.fillStyle=wall2;c.beginPath();c.rect(tx-7*u,-th,14*u,th);c.fill();c.stroke();c.fillStyle=trim;c.beginPath();c.moveTo(tx-9*u,-th);c.lineTo(tx,-th-16*u);c.lineTo(tx+9*u,-th);c.closePath();c.fill();c.stroke();c.fillStyle='#ffd166';c.globalAlpha=.6+.4*Math.sin(t*3+d);c.fillRect(tx-2*u,-th+8*u,4*u,6*u);c.globalAlpha=1;}}
+  c.fillStyle=wall;c.beginPath();c.rect(-bw/2,-bh,bw,bh);c.fill();c.stroke();
+  c.strokeStyle='rgba(10,14,40,.22)';c.lineWidth=1*u;if(st===1){for(let x=-bw/2+7*u;x<bw/2;x+=7*u){c.beginPath();c.moveTo(x,-bh);c.lineTo(x,0);c.stroke();}}else{for(let y=-9*u;y>-bh;y-=9*u){c.beginPath();c.moveTo(-bw/2,y);c.lineTo(bw/2,y);c.stroke();}}
+  c.strokeStyle=ink;c.lineWidth=2.4*u;
+  if(st<=2){c.fillStyle=col;c.beginPath();c.moveTo(-bw/2-6*u,-bh);c.lineTo(0,-bh-(18+st*4)*u);c.lineTo(bw/2+6*u,-bh);c.closePath();c.fill();c.stroke();
+    c.fillStyle=wall2;c.beginPath();c.rect(bw/4-3*u,-bh-16*u,7*u,12*u);c.fill();c.stroke();for(let i=0;i<3;i++){const ph=(t*.6+i/3)%1;c.globalAlpha=(1-ph)*.5;c.fillStyle='#dfe3ff';c.beginPath();c.arc(bw/4+Math.sin(t*2+i)*3*u,-bh-18*u-ph*24*u,(3+ph*4)*u,0,7);c.fill();}c.globalAlpha=1;}
+  else{c.fillStyle=trim;const n=5,cw=bw/(n*2-1);for(let i=0;i<n;i++){c.beginPath();c.rect(-bw/2+i*2*cw,-bh-7*u,cw,7*u);c.fill();c.stroke();}c.fillStyle=col;c.beginPath();c.moveTo(-9*u,-bh-6*u);c.lineTo(0,-bh-(26+(st-3)*10)*u);c.lineTo(9*u,-bh-6*u);c.closePath();c.fill();c.stroke();}
+  c.fillStyle=st===4?'#ffd166':'#3a2616';c.beginPath();c.moveTo(-6*u,0);c.lineTo(-6*u,-11*u);c.quadraticCurveTo(0,-18*u,6*u,-11*u);c.lineTo(6*u,0);c.closePath();c.fill();c.stroke();
+  const wn=Math.min(lv,8),cols=Math.min(4,Math.max(2,Math.ceil(wn/2))),rows=Math.ceil(wn/cols);for(let i=0;i<wn;i++){const cxw=(i%cols-(cols-1)/2)*(bw/(cols+.6)),ry=-bh+ (8+Math.floor(i/cols)*11)*u;if(ry>-22*u&&Math.abs(cxw)<8*u)continue;c.fillStyle='#ffd166';c.globalAlpha=.55+.45*Math.sin(t*2.2+i*1.7);c.beginPath();c.rect(cxw-3*u,ry,6*u,7*u);c.fill();c.globalAlpha=1;c.lineWidth=1.4*u;c.stroke();c.lineWidth=2.4*u;}
+  if(st>=2){const top=st<=2?-bh-(18+st*4)*u:-bh-(26+(st-3)*10)*u;c.strokeStyle=ink;c.beginPath();c.moveTo(0,top);c.lineTo(0,top-16*u);c.stroke();const w=Math.sin(t*5)*3*u;c.fillStyle=col;c.beginPath();c.moveTo(0,top-16*u);c.quadraticCurveTo(8*u,top-18*u+w,15*u,top-13*u+w);c.quadraticCurveTo(8*u,top-9*u+w,0,top-8*u);c.closePath();c.fill();c.stroke();}
+  if(st>=3){const n=st===4?6:3;for(let i=0;i<n;i++){const a=t*1.4+i*Math.PI*2/n,px=Math.cos(a)*(bw/2+16*u),py=-bh*.55+Math.sin(a)*bh*.45,rr=(2.5+1.5*Math.sin(t*6+i))*u;c.fillStyle=st===4?'#fff':col;c.beginPath();c.moveTo(px,py-rr*1.6);c.quadraticCurveTo(px,py,px+rr*1.6,py);c.quadraticCurveTo(px,py,px,py+rr*1.6);c.quadraticCurveTo(px,py,px-rr*1.6,py);c.quadraticCurveTo(px,py,px,py-rr*1.6);c.fill();}}
+  c.font=`${(13+st*2)*u}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText((CITY[k]||['🏠'])[0],0,-bh*.5-4*u+Math.sin(t*2.4)*1.5*u);
+  c.restore();
+  if(pop<1){c.save();for(let i=0;i<14;i++){const a=i/14*Math.PI*2,d=pop*W*.48;c.globalAlpha=1-pop;c.fillStyle=i%2?'#fff':col;c.beginPath();c.arc(cx+Math.cos(a)*d,g-H*.4+Math.sin(a)*d*.8,(4-pop*3)*u,0,7);c.fill();}c.restore();}
+}
+function cityAnim(now){const L=document.querySelectorAll('canvas.cbCv');if(!L.length){CITYRUN=false;return;}const t=now/1000;
+  L.forEach(cv=>{const k=cv.dataset.k,p=PERM[k];if(!p)return;const pop=CITYPOP&&CITYPOP.k===k?Math.min(1,(now-CITYPOP.t)/900):1;drawCityB(cv.getContext('2d'),cv.width,cv.height,k,P.perm[k]||0,p.max,t,pop);});requestAnimationFrame(cityAnim);}
+function cityStart(){if(!CITYRUN){CITYRUN=true;requestAnimationFrame(cityAnim);}}
+function cityHTML(){const b=Object.keys(PERM).map(k=>{const lv=P.perm[k]||0,c=CITY[k]||['🏠',PERM[k].name],st=cityStage(lv,PERM[k].max);return `<div class="cb2${lv?'':' off'}"><canvas class="cbCv" width="240" height="240" data-k="${k}"></canvas><b>${c[1]}</b><span style="color:${CITYSC[st]}">${lv?'LV '+lv+' · '+CITYST[st].toUpperCase():'EMPTY LOT'}</span></div>`;}).join('');
   const ppl=HERO_ORDER.filter(h=>P.heroes[h]).map(h=>`<img src="${IMG[h]||''}">`).concat(Object.keys(P.tame||{}).filter(m=>EIMG[m]).slice(0,7).map(m=>`<img class="cm" src="${EIMG[m]}">`)).join('');
-  return `<div class="city"><div class="cRow">${b}</div><div class="cPpl">${ppl}</div></div>`;}
+  setTimeout(cityStart,0);return `<div class="city city2"><div class="cRow">${b}</div><div class="cPpl">${ppl}</div></div>`;}
 function modePic(k){const im=(src,h,x,fl)=>src?`<img src="${src}" style="height:${h}px;left:${x}%${fl?';transform:translateX(-50%) scaleX(-1)':''}">`:'',bs=(MAPS[MSEL].bosses||[]);
   const art=k==='rush'?im(EIMG[bs[0]]||EIMG.king,78,26)+im(EIMG.demon,104,52)+im(EIMG[bs[1]]||EIMG.witch,78,78):k==='horde'?['goblin','slime','skel','bat','wolf','goblin'].map((e,i)=>im(EIMG[e],i%2?50:62,12+i*15)).join(''):k==='siege'?im(IMG[HSEL],84,22,1)+im(EIMG.nest,66,52)+im(EIMG[bs[2]]||EIMG.king,84,80):k==='solo'?im(IMG[HSEL],96,50,1):im(IMG.archer,60,24,1)+im(IMG[HSEL],88,50,1)+im(IMG.knight,60,76);
   return `<div class="mpic" style="background-image:linear-gradient(180deg,rgba(10,14,40,.05),rgba(10,14,40,.6)),url(${MAPIMG[MODE_SCENE[k]||MSEL]||''})">${art}</div>`;}
@@ -4439,7 +4474,7 @@ function showSanctum(){
   MENU='sanctum';
   const cards=Object.entries(PERM).map(([k,p])=>{const lv=P.perm[k],max=lv>=p.max,c=permCost(k),can=P.shards>=c;
     return `<div class="pcard pc2 ${max?'maxed':''}"><div class="pTop"><div class="pi">${(CITY[k]||[p.icon])[0]}</div><div><div class="pn">${(CITY[k]||[0,p.name])[1]} <span class="pnS">${p.name}</span></div><div class="pd">${p.t}</div></div></div>
-      <div class="pLv"><span>LEVEL ${lv} / ${p.max}</span><div class="pips">${Array.from({length:p.max},(_,i)=>`<div class="pip ${i<lv?'on':''}"></div>`).join('')}</div></div>
+      <div class="pLv"><span>LEVEL ${lv} / ${p.max} <em class="pStg" style="color:${CITYSC[cityStage(lv,p.max)]}">${CITYST[cityStage(lv,p.max)]}</em></span><div class="pips">${Array.from({length:p.max},(_,i)=>`<div class="pip ${i<lv?'on':''}"></div>`).join('')}</div></div>
       <div class="pNow"><span>Now</span><b>${lv?'+'+lv*p.v+p.u:'No bonus yet'}</b></div>${max?'':`<div class="pNow nx"><span>Next level</span><b>+${(lv+1)*p.v}${p.u}</b></div>`}
       <button class="pbuy" data-act="perm" data-arg="${k}" ${max||!can?'disabled':''}>${max?'MAX LEVEL ✓':can?`UPGRADE · ${ICON_SHARD} ${c}`:`NEED ${ICON_SHARD} ${c}`}</button></div>`;}).join('');
   overlay(`<div class="modal" style="width:1120px"><h2>GATE CITY</h2><p>Your city behind the Gate. Every building gives a bonus forever, in every run. Build with Soul Shards.</p>${cityHTML()}<div class="shardLine">YOU HAVE ${ICON_SHARD} ${P.shards} SOUL SHARDS</div>
@@ -4449,7 +4484,7 @@ function showSanctum(){
 function buyPerm(k){
   const p=PERM[k];if(P.perm[k]>=p.max)return;const c=permCost(k);
   if(P.shards<c){toast('Not enough Soul Shards','bad');AU.err();return;}
-  P.shards-=c;P.perm[k]++;saveP();AU.buy();showSanctum();
+  P.shards-=c;P.perm[k]++;saveP();AU.buy();CITYPOP={k,t:performance.now()};{const s0=cityStage(P.perm[k]-1,p.max),s1=cityStage(P.perm[k],p.max);if(s1>s0){AU.evo&&AU.evo();toast(`${(CITY[k]||[0,p.name])[1]} is now ${CITYST[s1]}!`,'good');}}showSanctum();
 }
 let ACHTAB='awards';
 function showAch(){
