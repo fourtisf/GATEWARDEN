@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Give Diamonds to one player account. Run on the VPS as root:
-#   bash website/server/gift.sh GW-123456 5000
+#   bash website/server/gift.sh GW-123456 5000      (Diamonds)
+#   bash website/server/gift.sh GW-123456 vip       (30 days of Gate Membership)
 set -e
 ID="$1"; N="$2"
 if [ -z "$ID" ] || [ -z "$N" ]; then echo "Usage: bash website/server/gift.sh GW-123456 5000"; exit 1; fi

@@ -103,7 +103,9 @@ const PRODUCTS = [
   { id: 'd100', name: 'Diamond Pouch', gems: 250, usd: 5.99, sale: 3.99, tier: 0, heroes: [] },
   { id: 's', name: 'Starter Bundle', gems: 600, usd: 9.99, sale: 6.99, tier: 0, heroes: ['captain', 'ranger'] },
   { id: 'm', name: 'Hero Bundle', gems: 1500, usd: 19.99, sale: 13.99, tier: 0, heroes: ALL, tag: 'POPULAR' },
-  { id: 'l', name: 'Legend Bundle', gems: 4000, usd: 49.99, sale: 27.99, tier: 2, heroes: ALL, tag: 'BEST VALUE' }
+  { id: 'l', name: 'Legend Bundle', gems: 4000, usd: 49.99, sale: 27.99, tier: 2, heroes: ALL, tag: 'BEST VALUE' },
+  /* Gate Membership: 30 days, bought again by hand (no automatic renewal). The game gives the daily Diamonds and perks while it runs. */
+  { id: 'vip', name: 'Gate Membership', gems: 150, usd: 4.99, tier: 0, heroes: [], vip: 30 }
 ];
 const saleOn = () => Date.now() < SALE.until;
 const USD_IDR = Math.max(1000, Math.round(+process.env.GW_USD_IDR || 16500));
@@ -129,7 +131,7 @@ function grantOrder(o) {                      // runs once per order, however of
   if (o.status === 'paid') return;
   const u = DB.users[o.user], p = PRODUCTS.find(x => x.id === o.product);
   o.status = 'paid'; o.paidAt = Date.now();
-  if (u && p) { u.grants = u.grants || []; u.grants.push({ id: o.id, product: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, claimed: false }); }
+  if (u && p) { u.grants = u.grants || []; u.grants.push({ id: o.id, product: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, vip: p.vip || 0, claimed: false }); }
 }
 
 const DOMAINS = (process.env.GW_EMAIL_DOMAINS || 'gmail.com,googlemail.com').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
@@ -205,9 +207,12 @@ function persist() {
 /* Owner's gift: node server.js --gift GW-123456 5000  adds Diamonds to one account as a grant the game collects on its
    next visit. Run it through gift.sh, which stops the service first (the running service keeps the data in memory). */
 if (process.argv[2] === '--gift') {
-  const id = String(process.argv[3] || '').trim().toUpperCase(), n = Math.floor(+process.argv[4]);
+  const id = String(process.argv[3] || '').trim().toUpperCase(), isVip = String(process.argv[4] || '').toLowerCase() === 'vip', n = isVip ? 0 : Math.floor(+process.argv[4]);
   const u = Object.values(DB.users).find(x => x && x.id === id);
   if (!u) { console.log('FAILED: no account with ID ' + id); process.exit(1); }
+  if (isVip) { u.grants = u.grants || []; u.grants.push({ id: 'gift_' + Date.now().toString(36), product: 'gift', name: 'Gate Membership', gems: 0, tier: 0, heroes: [], vip: 30, claimed: false });
+    fs.writeFileSync(FILE + '.tmp', JSON.stringify(DB), { mode: 0o600 }); fs.renameSync(FILE + '.tmp', FILE);
+    console.log('OK: 30 days of Gate Membership are waiting for ' + u.name + ' (' + id + ').'); process.exit(0); }
   if (!(n > 0) || n > 100000000) { console.log('FAILED: give a number of Diamonds between 1 and 100000000'); process.exit(1); }
   u.grants = u.grants || []; u.grants.push({ id: 'gift_' + Date.now().toString(36), product: 'gift', name: 'Gift', gems: n, tier: 0, heroes: [], claimed: false });
   fs.writeFileSync(FILE + '.tmp', JSON.stringify(DB), { mode: 0o600 }); fs.renameSync(FILE + '.tmp', FILE);
@@ -287,7 +292,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url === '/api/shop') return send(res, 200, {
       pay: PAY_ON, sale: saleOn() ? { pct: Math.max(...PRODUCTS.map(p => p.sale ? Math.round((1 - p.sale / p.usd) * 100) : 0)), until: SALE.until } : null,
-      products: PRODUCTS.map(p => ({ id: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, tag: p.tag || '', price: priceOf(p), was: p.usd, idr: PP_ON ? 0 : idrOf(priceOf(p)) })),
+      products: PRODUCTS.map(p => ({ id: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, tag: p.tag || '', vip: p.vip || 0, price: priceOf(p), was: p.usd, idr: PP_ON ? 0 : idrOf(priceOf(p)) })),
       via: PP_ON ? 'paypal' : 'midtrans'
     });
     if (req.method === 'GET' && url === '/api/pay/paypal/return') {      // the buyer's browser comes back here from PayPal
