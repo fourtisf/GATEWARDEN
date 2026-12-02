@@ -729,6 +729,13 @@ html:not(.touch) #shopBtn kbd,html:not(.touch) #swapBtn kbd{margin-left:auto;fon
 html:not(.touch) #shopBtn span,html:not(.touch) #swapBtn span{margin-right:auto}
 html:not(.touch) #towerBar{right:16px;bottom:16px}
 .abil .cdt{padding-top:16px;font-size:21px}
+.tm.nv0 [data-act=missions],.tm.nv0 [data-act=achievements],.tm.nv0 [data-act=beast],.tm.nv0 [data-act=kingdom],.tm.nv0 [data-act=board],.tm.nv0 [data-act=pass],.tm.nv0 [data-act=gems],.tm.nv1 [data-act=board],.tm.nv1 [data-act=pass],.tm.nv1 [data-act=gems],.tm.nv2 [data-act=board],.tm.nv2 [data-act=pass],.tm.nv2 [data-act=gems]{display:none!important}
+.tm.nv1 .kingBtn,.tm.nv2 .kingBtn{grid-column:1/-1}.tm.nv0 .loginBtn,.tm.nv1 .loginBtn,.tm.nv2 .loginBtn{grid-column:1/-1}
+.nvHint{width:100%;padding:8px 12px;border-radius:10px;border:1px dashed var(--line2);color:#aab2e0;font:600 12.5px/1.35 'Outfit',sans-serif;text-align:center}
+.ksteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;text-align:left}.ksteps div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:9px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04)}
+.ksteps i{grid-row:1/3;font-style:normal;width:26px;height:26px;border-radius:50%;background:#3ef2d0;color:#052028;display:grid;place-items:center;font:800 13px 'Outfit',sans-serif}.ksteps b{font:800 14px 'Outfit',sans-serif;color:#fff}.ksteps span{font:500 12.5px 'Outfit',sans-serif;color:#aab2e0}
+.touch .ksteps span{display:none}.touch .ksteps div{padding:6px 8px}.touch .nvHint{font-size:11px;padding:5px 8px}
+.touch .modeRow{grid-template-columns:repeat(5,minmax(0,1fr))}.touch .modeCard .md{display:none}.touch .modeCard .mb{display:none}.touch .cRow{grid-template-columns:repeat(8,minmax(0,1fr))}.touch .cb b{font-size:9.5px}.touch .cb span{display:none}.touch .kact{display:none}.touch .kiR{display:none}.touch .kingM .shardLine{display:none}
 </style>
 </head>
 <body>
@@ -4053,6 +4060,7 @@ function showKingdom(){MENU='kingdom';const K=KG(),N=MAP_ORDER.concat('final');i
   const btn=rd?'<button class="btn mbtn pink" data-act="kgo">DEFEND IT ▶<span class="contInfo">Hold the Gate for 5 waves</span></button>':o?'<button class="btn mbtn ghost" disabled>✓ THIS LAND IS YOURS</button>':op?'<button class="btn mbtn primary" data-act="kgo">ATTACK ▶<span class="contInfo">4 war camps, then the boss</span></button>':`<button class="btn mbtn ghost" disabled>🔒 CONQUER ${prev.toUpperCase()} FIRST</button>`;
   const act=MAP_ORDER.filter(m=>K.own[m]&&K.raid!==m).map(m=>`<span class="kchip">${KBON[m].t}</span>`).join('')||'<span class="kchip off">No land bonus yet</span>';
   overlay(`<div class="modal kingM" style="width:1240px;max-width:97%"><h2>KINGDOM</h2><p>Take the eight lands one by one, then storm the Demon Fortress. Every land you own gives a bonus in every run.</p><div class="shardLine">🗺️ ${own} / ${N.length} CONQUERED</div>
+  <div class="ksteps"><div><i>1</i><b>Attack a land</b><span>Destroy its war camps, then its boss.</span></div><div><i>2</i><b>It becomes yours</b><span>You keep its bonus in every run.</span></div><div><i>3</i><b>Defend it</b><span>If enemies strike back, win 5 waves there.</span></div></div>
   <div class="kmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pos.map(q=>q[0]+','+q[1]).join(' ')}"/></svg>${nodes}</div>
   <div class="kinfo"><div class="kiL"><div class="kiN">${fin?'Demon Fortress':M.name} <span>${'★'.repeat(fin?5:M.stars||1)}</span></div><div class="kiT">${rd?'Enemies are attacking this land. Its bonus is off until you defend it.':fin?'The last battle. The Demon Lord waits behind his war camps.':(M.law&&M.law.t)||''}</div>
    <div class="kiR"><span>BOSS</span><b>${boss&&ED[boss]?ED[boss].name:'?'}</b><span>REWARD</span><b>${fin?'300 Soul Shards + 30 Diamonds':KBON[k].t+' in every run'}</b><span>YOUR HERO</span><b>${HEROES[P.heroes[P.last.hero]?P.last.hero:'captain'].name}</b></div></div><div class="kiB">${btn}</div></div>
@@ -4156,7 +4164,7 @@ function showTitle(){
   overlay(`<div class="titleWrap"><div class="modal menu" style="background:linear-gradient(180deg,rgba(30,38,104,.86),rgba(16,22,66,.9))">
   ${GW_LOGO?`<img class="gwLogo" src="${GW_LOGO}" alt="Gatewarden" onerror="this.style.display='none';this.nextElementSibling.style.display=''"><div class="bigLogo" style="font-size:62px;display:none">GATE<span>WARDEN</span></div>`:`<div class="bigLogo" style="font-size:62px">GATE<span>WARDEN</span></div>`}<p class="tagline">Hordes from every side. One hero. Hold the Gate.</p>${accChip()}
   <div class="shardLine">${ICON_SHARD} ${P.shards} SOUL SHARDS</div>${rankBarHTML()}
-  <div class="menuBtns tm">
+  <div class="menuBtns tm nv${Math.min(3,(P.stats&&P.stats.runs)||0)}">
    ${r?`<button class="btn mbtn primary" data-act="continue">CONTINUE<span class="contInfo">WAVE ${r.wave+1} · ${HEROES[r.hero].name.toUpperCase()} · ${MAPS[r.map].name.toUpperCase()}</span></button>`:''}
    <button class="btn mbtn ${r?'ghost':'primary'}" data-act="play">${r?'NEW RUN':'PLAY'}</button>
    <div class="tmGrid">
@@ -4169,6 +4177,7 @@ function showTitle(){
    </div>
    <div class="tmGrid"><button class="btn mbtn ghost kingBtn" data-act="kingdom">🗺️ KINGDOM <span style="opacity:.7">${MAP_ORDER.concat("final").filter(k=>KG().own[k]).length}/9</span>${KG().raid?' <span style="color:#ff5fa2">●</span>':''}</button><button class="btn mbtn ghost passBtn" data-act="pass">SEASON PASS <span>LV ${passLv()}</span>${passReady()?'<span style="color:#ff5fa2">● CLAIM</span>':''}</button></div>
    ${loginInfo().ready?'<div class="tmGrid">':''}<button class="btn mbtn ghost gemBtn" data-act="gems">${GEM} DIAMOND SHOP <span style="opacity:.7">${P.gems||0}</span></button>${loginInfo().ready?`<button class="btn mbtn ghost loginBtn" data-act="login">🎁 DAILY BONUS +${loginInfo().reward}</button></div>`:''}
+   ${((P.stats&&P.stats.runs)||0)<3?`<div class="nvHint">${((P.stats&&P.stats.runs)||0)<1?'Play your first battle to open Missions, Awards, Bestiary and the Kingdom.':'Ranking, Season Pass and the Diamond Shop open after '+(3-P.stats.runs)+' more battle'+(3-P.stats.runs===1?'':'s')+'.'}</div>`:''}
    <div class="tmRow">
     <button class="btn mbtn ghost" data-act="settings">SETTINGS</button>
     <button class="btn mbtn ghost" data-act="how">HELP</button>

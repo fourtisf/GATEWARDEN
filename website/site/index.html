@@ -243,6 +243,8 @@ section{padding:112px 0;position:relative}
 .steps div::before{counter-increment:s;content:"0" counter(s);font-family:'Silkscreen',monospace;font-weight:700;font-size:40px;color:transparent;-webkit-text-stroke:1.5px var(--teal);display:block;margin-bottom:12px;line-height:1}
 .steps b{font-size:22px;display:block;margin-bottom:8px}
 .steps span{color:var(--mute);font-size:17px}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.ways div{padding:26px 24px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));transition:transform .25s,border-color .25s}.ways div:hover{transform:translateY(-4px);border-color:var(--teal)}.ways i{font-style:normal;font-size:34px;display:block;margin-bottom:10px}.ways b{font-size:21px;display:block;margin-bottom:6px}.ways span{color:var(--mute);font-size:16.5px}
+@media(max-width:900px){.ways{grid-template-columns:1fr 1fr}}@media(max-width:560px){.ways{grid-template-columns:1fr}}
 
 /* final */
 .final{text-align:center;padding:130px 0 140px;isolation:isolate;overflow:hidden}
@@ -422,7 +424,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
 <div class="march" aria-hidden="true"><div class="track" id="track"></div></div>
 
 <div class="stats"><div class="wrap"><div class="grid rv">
-  <div class="c"><b data-n="5">5</b><span>playable heroes</span></div>
+  <div class="c"><b data-n="6">6</b><span>playable heroes</span></div>
   <div class="c"><b data-n="8">8</b><span>lands to defend</span></div>
   <div class="c"><b data-n="9">9</b><span>bosses</span></div>
   <div class="c"><b data-n="35">35</b><span>monsters to tame</span></div>
@@ -476,7 +478,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   <div class="wrap">
     <div class="head rv">
       <span class="tag">Choose your Warden</span>
-      <h2>Five heroes. <em>Five ways to hold the line.</em></h2>
+      <h2>Six heroes. <em>Six ways to hold the line.</em></h2>
       <p>Each has their own weapon, skills, ultimate and voice. Play one, hire the others, swap between them when the fight turns.</p>
     </div>
     <div class="roster rv">
@@ -539,6 +541,24 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   </div>
 </section>
 
+<section id="modes">
+  <div class="wrap">
+    <div class="head rv">
+      <span class="tag">Ways to play</span>
+      <h2>Five modes. <em>One Kingdom to win.</em></h2>
+      <p>Every mode changes the rules, and three of them have their own battlefield. When you are ready, take the eight lands one by one.</p>
+    </div>
+    <div class="ways rv">
+      <div><i>🏰</i><b>Hold the Gate</b><span>The main campaign. A boss every five waves, then the Demon Lord.</span></div>
+      <div><i>👑</i><b>Boss Rush</b><span>A boss in every wave. Eight fights in the Colosseum, each one bigger.</span></div>
+      <div><i>🐜</i><b>Horde Night</b><span>Twice as many enemies, and they explode when they die.</span></div>
+      <div><i>🗡️</i><b>Heroes Only</b><span>No soldiers. Hire the other heroes and swap between them.</span></div>
+      <div><i>⚔️</i><b>Assault</b><span>You attack. Leave the Gate, burn the war camps, kill their boss.</span></div>
+      <div><i>🗺️</i><b>Kingdom</b><span>Conquer eight lands. Each one you own makes every run stronger.</span></div>
+    </div>
+  </div>
+</section>
+
 <section id="lands" class="alt">
   <div class="wrap">
     <div class="head c rv">
@@ -579,7 +599,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
     <div class="gal rv">
       <a href="assets/shots/battle_captain.jpg" data-lb><img src="assets/shots/battle_captain.jpg" alt="" loading="lazy"><span>Hold the Gate with guards, army and Gate powers</span></a>
       <a href="assets/shots/bestiary.jpg" data-lb><img src="assets/shots/bestiary.jpg" alt="" loading="lazy"><span>The Bestiary</span></a>
-      <a href="assets/shots/hero_select.jpg" data-lb><img src="assets/shots/hero_select.jpg" alt="" loading="lazy"><span>Five heroes, eight lands</span></a>
+      <a href="assets/shots/hero_select.jpg" data-lb><img src="assets/shots/hero_select.jpg" alt="" loading="lazy"><span>Six heroes, eight lands</span></a>
       <a href="assets/shots/hellforge_arcanist.jpg" data-lb><img src="assets/shots/hellforge_arcanist.jpg" alt="" loading="lazy"><span>Arcanist under siege</span></a>
       <a href="assets/shots/frozen_ranger.jpg" data-lb><img src="assets/shots/frozen_ranger.jpg" alt="" loading="lazy"><span>Ranger on the road</span></a>
       <a href="assets/shots/boss_witch.jpg" data-lb><img src="assets/shots/boss_witch.jpg" alt="" loading="lazy"><span>Boss waves</span></a>
@@ -613,9 +633,9 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
       <h2>No download. <em>Just play.</em></h2>
     </div>
     <div class="steps rv">
-      <div><b>Press play</b><span>The demo opens right here in your browser. Nothing to install, nothing to sign.</span></div>
-      <div><b>Pick a hero</b><span>All five are in the demo. Choose a starting land and a difficulty that suits you.</span></div>
-      <div><b>Hold the Gate</b><span>Survive ten waves in the demo — twenty in the full game on Steam.</span></div>
+      <div><b>Press play</b><span>The game opens right here in your browser. Nothing to install: a free account takes one minute.</span></div>
+      <div><b>Pick a hero</b><span>All six are in the demo. Choose a land, a game mode and a difficulty that suits you.</span></div>
+      <div><b>Hold the Gate</b><span>Survive ten waves, then keep going in Endless, try another mode, or conquer the Kingdom.</span></div>
     </div>
   </div>
 </section>
@@ -627,7 +647,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
       <h2>Good to <em>know</em></h2>
     </div>
     <div class="faq rv">
-      <details open><summary>Is the demo really free?</summary><p>Yes. It runs in your browser with no account, no download and no ads. All five heroes and all eight lands are in it, up to wave ten.</p></details>
+      <details open><summary>Is the demo really free?</summary><p>Yes. It runs in your browser with a free account, no download and no ads. All six heroes, all eight lands and every game mode are in it.</p></details>
       <details><summary>What does the full game add?</summary><p>All twenty waves and the final boss, Ascension levels for a harder climb, Steam achievements, cloud saves and every update after launch.</p></details>
       <details><summary>Which platforms?</summary><p>Windows on Steam, built with controllers and Steam Deck in mind. The demo plays in any modern desktop browser; phones work with touch controls, but the game is designed for a bigger screen.</p></details>
       <details><summary>When does it launch, and what will it cost?</summary><p>The Steam page opens soon. Price and date will be announced there — wishlist it and Steam will tell you the moment it is out.</p></details>
@@ -641,7 +661,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
     <img class="logo2" src="assets/logo.webp" alt="" loading="lazy" width="1000" height="872">
     <span class="tag">The Gate is waiting</span>
     <h2>Can you hold it for <em>20 waves?</em></h2>
-    <p data-steam-text>The free demo has all five heroes and the first ten waves. The full game is coming to Steam.</p>
+    <p data-steam-text>The free demo has all six heroes, five game modes and the Kingdom map. The full game is coming to Steam.</p>
     <div class="cta">
       <a class="btn play big" href="play">▶ Play the free demo</a>
       <a class="btn wish big" data-steam href="#wishlist">Coming soon to Steam</a>
@@ -686,7 +706,7 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
   });
   if(url){
     $('[data-steam-pill]').textContent='Wishlist now on Steam · Free demo out now';
-    $('[data-steam-text]').textContent='The free demo has all five heroes and the first ten waves. Wishlist the full game on Steam to hear the moment it launches.';
+    $('[data-steam-text]').textContent='The free demo has all six heroes, five game modes and the Kingdom map. Wishlist the full game on Steam to hear the moment it launches.';
   }
   (function(){var d=$('#cDiscord'),n=$('#cNotify'),ok=function(u){return typeof u==='string'&&/^https:\/\//.test(u);};if(ok(C.discordUrl)){d.href=C.discordUrl;d.hidden=false;}if(ok(C.notifyUrl)){n.href=C.notifyUrl;n.hidden=false;}if(!d.hidden||!n.hidden)$('#comm').hidden=false;})();
   if(C.demo===false){$$('a.play').forEach(function(a){a.textContent='▶ Play now';});}
@@ -697,7 +717,8 @@ h1 .logo{width:min(400px,86%);height:auto;filter:drop-shadow(0 18px 40px rgba(0,
    ['ranger','Ranger','MOONLIT ARCHER','#a6f56b','Every arrow has a name on it.','Piercing arrows from a safe distance. Every fourth shot fans out into five.',['Bow','Long range','Piercing']],
    ['shade','Shade','TWIN-BLADE ASSASSIN','#ff5fa2','Gold first. Glory is for the dead.','Fast and fragile, with a deadly critical chance. Strike first, strike hard, vanish.',['Twin blades','+20% crit','High risk']],
    ['arcanist','Arcanist','STARFIRE MAGE','#b48cff','The stars are just mana that learned to wait.','Hurls exploding star orbs. Every third cast erupts in a nova that clears the field.',['Staff','Area damage','Glass cannon']],
-   ['warden','Warden','IRONCLAD BULWARK','#5cc8ff','I am the wall. Walls do not retreat.','Crushing hammer blows that knock enemies back — and armour that shrugs off the rest.',['Hammer','Knockback','Takes 15% less damage']]
+   ['warden','Warden','IRONCLAD BULWARK','#5cc8ff','I am the wall. Walls do not retreat.','Crushing hammer blows that knock enemies back — and armour that shrugs off the rest.',['Hammer','Knockback','Takes 15% less damage']],
+   ['valk','Valkyrie','SKYSPEAR MAIDEN','#ff9f5a','The sky keeps a list. Your name is on it.','Long spear sweeps, chain lightning and a healing totem. Her ultimate strikes from the sky and heals her.',['Spear','Lightning','Heals herself']]
   ];
   var tabs=$('#tabs'),show=$('#show');
   function pick(i){var h=H[i];show.style.setProperty('--c',h[3]);
