@@ -46,6 +46,23 @@ fi
 
 # Payments (Midtrans). Run "bash website/server/install.sh --pay" to set or change them.
 PAYENV=/etc/gatewarden/pay.env
+if [ "$1" = "--paypal" ]; then
+  echo
+  echo "Payments through PayPal (US dollars). Get both values from developer.paypal.com -> Apps & Credentials -> your app."
+  echo "Use the LIVE tab for real money, the SANDBOX tab for testing."
+  read -r -p "PayPal Client ID: " GW_PI
+  read -r -s -p "PayPal Secret (typing is hidden): " GW_PS; echo
+  read -r -p "Are these LIVE credentials (real money)? [y/N]: " GW_PL
+  read -r -p "Launch sale ends on (YYYY-MM-DD, or off) [2026-12-31]: " GW_SU
+  GW_SU="${GW_SU:-2026-12-31}"
+  case "$GW_PL" in y|Y) GW_PL=1 ;; *) GW_PL=0 ;; esac
+  if [ -n "$GW_PI" ] && [ -n "$GW_PS" ]; then
+    ( umask 077; printf "GW_PAYPAL_CLIENT_ID='%s'\nGW_PAYPAL_SECRET='%s'\nGW_PAYPAL_LIVE=%s\nGW_SALE_UNTIL=%s\nGW_SITE_URL=https://gatewarden.fun\n" "$GW_PI" "$GW_PS" "$GW_PL" "$GW_SU" > "$PAYENV" )
+    echo "Saved. Client ID length: ${#GW_PI}, secret length: ${#GW_PS}. Mode: $([ "$GW_PL" = 1 ] && echo LIVE || echo sandbox)."
+  else
+    echo "Skipped: nothing changed."
+  fi
+fi
 if [ "$1" = "--pay" ]; then
   echo
   echo "Payments use Midtrans. Get the Server Key from dashboard.midtrans.com -> Settings -> Access Keys."
@@ -106,7 +123,7 @@ fi
 for i in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8787/api/health >/dev/null 2>&1 && break; node -e 'setTimeout(()=>{},1000)'; done
 if ! curl -fsS http://127.0.0.1:8787/api/health >/dev/null; then echo "FAILED: see  journalctl -u gatewarden-accounts -n 30"; exit 1; fi
 echo "OK: account server is running. Player data: $DATA/users.json (back this file up)."
-if curl -fsS http://127.0.0.1:8787/api/health | grep -q '"pay":true'; then echo "Payments: ON"; else echo "Payments: off (turn on with:  bash website/server/install.sh --pay)"; fi
+if curl -fsS http://127.0.0.1:8787/api/health | grep -q '"pay":true'; then echo "Payments: ON"; else echo "Payments: off (turn on with:  bash website/server/install.sh --paypal   or   --pay for Midtrans)"; fi
 if grep -q '^GW_SMTP_PASS=.\+' "$MAILENV" 2>/dev/null; then
   GW_U="$(grep '^GW_SMTP_USER=' "$MAILENV" | cut -d= -f2- | tr -d "'")"
   echo "Sending a test email to $GW_U ..."

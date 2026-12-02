@@ -1110,6 +1110,7 @@ async function accGrants(){if(!ACC||!ACC_API)return;let j;try{j=await accCall('G
   PAYWAIT=0;P.own=P.own||{};let gems=0,skins=0;for(const g of G){gems+=g.gems||0;P.gems=(P.gems||0)+(g.gems||0);for(const h of (g.heroes||[])){const k=HSKIN[h]&&HSKIN[h][g.tier]&&HSKIN[h][g.tier][0];if(k&&!P.own[h+':'+k]){P.own[h+':'+k]=1;skins++;}}}
   saveP();try{await accCall('POST','/claim',{ids:G.map(g=>g.id)});}catch(e){}accUpload(true);AU.chest();toast(`Purchase received: +${gems} ${GEM}${skins?` and ${skins} skins`:''}. Thank you!`,'good');if(MENU==='gems')showGems();else if(MENU==='main'&&S.phase==='title')showTitle();}
 try{if(/[?&]paid=/.test(location.search)){PAYWAIT=12;history.replaceState(null,'',location.pathname);}}catch(e){}
+try{if(/[?&]payfail=/.test(location.search)){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('The payment was not completed. Nothing was charged.','bad'),2500);}}catch(e){}
 
 /* a hero's remaining premium skins as one purchase, 20% cheaper than buying them one by one */
 function skinSet(h){const L=(HSKIN[h]||[]).map(([k])=>hskin(h,k)).filter(t=>!hskOwn(h,t.k)),full=L.reduce((a,t)=>a+t.gem,0);return {L,full,price:Math.round(full*0.8/5)*5};}

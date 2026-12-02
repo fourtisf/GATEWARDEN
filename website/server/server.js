@@ -57,7 +57,44 @@ const PAY = {
   key: (process.env.GW_MIDTRANS_SERVER_KEY || '').trim(), prod: process.env.GW_MIDTRANS_PROD === '1',
   url: (process.env.GW_MIDTRANS_URL || '').replace(/\/+$/, ''), site: (process.env.GW_SITE_URL || 'https://gatewarden.fun').replace(/\/+$/, '')
 };
-const PAY_ON = !!PAY.key;
+/* PayPal (Orders v2): charges US dollars directly, so no Rupiah conversion. Used instead of Midtrans whenever both of
+   GW_PAYPAL_CLIENT_ID and GW_PAYPAL_SECRET are set (GW_PAYPAL_LIVE=1 for real money, otherwise the sandbox).
+   Flow: /api/buy creates a PayPal order and returns its approval page; PayPal sends the buyer back to
+   /api/pay/paypal/return, where this server captures the money itself and only then grants the items. */
+const PP = { id: (process.env.GW_PAYPAL_CLIENT_ID || '').trim(), secret: (process.env.GW_PAYPAL_SECRET || '').trim(), live: process.env.GW_PAYPAL_LIVE === '1', url: (process.env.GW_PAYPAL_URL || '').replace(/\/+$/, '') };
+const PP_ON = !!(PP.id && PP.secret), PP_BASE = PP.url || (PP.live ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com');
+let PP_TOK = { v: '', exp: 0 };
+async function ppToken() {
+  if (PP_TOK.v && Date.now() < PP_TOK.exp) return PP_TOK.v;
+  const r = await fetch(PP_BASE + '/v1/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + Buffer.from(PP.id + ':' + PP.secret).toString('base64') }, body: 'grant_type=client_credentials' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error('PayPal login failed: ' + JSON.stringify(j).slice(0, 200));
+  PP_TOK = { v: j.access_token, exp: Date.now() + Math.max(60, (j.expires_in || 300) - 60) * 1000 };
+  return PP_TOK.v;
+}
+async function ppCreate(order, p) {
+  const r = await fetch(PP_BASE + '/v2/checkout/orders', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await ppToken(), 'PayPal-Request-Id': order.id },
+    body: JSON.stringify({
+      intent: 'CAPTURE',
+      purchase_units: [{ reference_id: order.id, custom_id: order.id, description: ('Gatewarden ' + p.name).slice(0, 120), amount: { currency_code: 'USD', value: order.usd.toFixed(2) } }],
+      payment_source: { paypal: { experience_context: { brand_name: 'Gatewarden', user_action: 'PAY_NOW', shipping_preference: 'NO_SHIPPING', return_url: PAY.site + '/api/pay/paypal/return?o=' + order.id, cancel_url: PAY.site + '/play' } } }
+    })
+  });
+  const j = await r.json().catch(() => ({}));
+  const link = (j.links || []).find(l => l.rel === 'payer-action' || l.rel === 'approve');
+  if (!r.ok || !j.id || !link) throw new Error('PayPal said: ' + JSON.stringify(j).slice(0, 300));
+  order.pp = j.id; return link.href;
+}
+async function ppCapture(o) {                 // true only when PayPal confirms the full dollar amount was captured
+  const r = await fetch(PP_BASE + '/v2/checkout/orders/' + encodeURIComponent(o.pp) + '/capture', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await ppToken(), 'PayPal-Request-Id': o.id + '-c' } });
+  const j = await r.json().catch(() => ({}));
+  const cap = (((j.purchase_units || [])[0] || {}).payments || {}).captures || [];
+  const ok = j.status === 'COMPLETED' && cap.some(c => c.status === 'COMPLETED' && c.amount && c.amount.currency_code === 'USD' && Math.abs(parseFloat(c.amount.value) - o.usd) < 0.005);
+  if (!ok) console.error('paypal capture not completed:', o.id, JSON.stringify(j).slice(0, 300));
+  return ok;
+}
+const PAY_ON = !!PAY.key || PP_ON;
 // The launch sale runs until GW_SALE_UNTIL (default 2026-12-31, Jakarta time; "off" = no sale). Each product has its normal
 // price (usd) and its sale price (sale); the sale price is what is charged while the sale runs.
 const SALE = { until: (process.env.GW_SALE_UNTIL || '').trim().toLowerCase() === 'off' ? 0 : (Date.parse((process.env.GW_SALE_UNTIL || '2026-12-31').trim() + 'T23:59:59+07:00') || 0) };
@@ -238,13 +275,24 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url === '/api/shop') return send(res, 200, {
       pay: PAY_ON, sale: saleOn() ? { pct: Math.max(...PRODUCTS.map(p => p.sale ? Math.round((1 - p.sale / p.usd) * 100) : 0)), until: SALE.until } : null,
-      products: PRODUCTS.map(p => ({ id: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, tag: p.tag || '', price: priceOf(p), was: p.usd, idr: idrOf(priceOf(p)) }))
+      products: PRODUCTS.map(p => ({ id: p.id, name: p.name, gems: p.gems, tier: p.tier, heroes: p.heroes, tag: p.tag || '', price: priceOf(p), was: p.usd, idr: PP_ON ? 0 : idrOf(priceOf(p)) })),
+      via: PP_ON ? 'paypal' : 'midtrans'
     });
+    if (req.method === 'GET' && url === '/api/pay/paypal/return') {      // the buyer's browser comes back here from PayPal
+      const q = new URLSearchParams(query), o = DB.orders[String(q.get('o') || '')], back = c => { res.writeHead(302, { Location: PAY.site + '/play?' + c, 'Cache-Control': 'no-store' }); res.end(); };
+      if (!PP_ON || !o || o.via !== 'paypal' || !o.pp || q.get('token') !== o.pp) return back('payfail=1');
+      if (o.status === 'paid') return back('paid=' + o.id);
+      if (o.busy) return back('paid=' + o.id);
+      o.busy = true;
+      try { if (await ppCapture(o)) grantOrder(o); } catch (e) { console.error('paypal capture failed:', e.message); }
+      delete o.busy; persist();
+      return back(o.status === 'paid' ? 'paid=' + o.id : 'payfail=1');
+    }
     if (req.method === 'POST' && url === '/api/pay/midtrans') {          // the provider's notice; trusted only through its signature
       const b = await readBody(req), o = DB.orders[String(b.order_id || '')];
       const want = crypto.createHash('sha512').update(String(b.order_id) + String(b.status_code) + String(b.gross_amount) + PAY.key).digest('hex');
       const got = String(b.signature_key || '');
-      if (!PAY_ON || !o || got.length !== want.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want))) return send(res, 403, { error: 'bad signature' });
+      if (!PAY.key || !o || got.length !== want.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want))) return send(res, 403, { error: 'bad signature' });
       if (Math.round(parseFloat(b.gross_amount)) !== o.amount) return send(res, 400, { error: 'amount mismatch' });
       const st = String(b.transaction_status);
       if (st === 'settlement' || (st === 'capture' && String(b.fraud_status || 'accept') === 'accept')) grantOrder(o);
@@ -329,7 +377,7 @@ const server = http.createServer(async (req, res) => {
       if (!p) return send(res, 400, { error: 'Unknown product' });
       const o = { id: 'GW' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'), user: u.email, product: p.id, amount: idrOf(priceOf(p)), usd: priceOf(p), status: 'pending', at: Date.now() };
       let link;
-      try { link = await snapCreate(o, u, p); } catch (e) { console.error('buy failed:', e.message); return send(res, 502, { error: 'Could not start the payment. Try again in a moment.' }); }
+      try { if (PP_ON) { o.via = 'paypal'; o.amount = 0; link = await ppCreate(o, p); } else link = await snapCreate(o, u, p); } catch (e) { console.error('buy failed:', e.message); return send(res, 502, { error: 'Could not start the payment. Try again in a moment.' }); }
       DB.orders[o.id] = o; persist();
       return send(res, 200, { order: o.id, url: link, amount: o.amount });
     }
