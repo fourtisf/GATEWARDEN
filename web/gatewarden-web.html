@@ -828,13 +828,14 @@ const UNIT = {
   xdeadeye:{name:'Deadeye',col:'#5ce1e6',role:'HERO',cost:42,cls:'archer',hero:'deadeye',desc:'HERO. Extreme range, double damage to elites and bosses.'},
   xreaver:{name:'Reaver',col:'#ff5f5f',role:'HERO',cost:42,cls:'rogue',hero:'reaver',desc:'HERO. Attacks faster when hurt and heals with every hit.'},
   xglacia:{name:'Glacia',col:'#9be8ff',role:'HERO',cost:44,cls:'mage',hero:'glacia',desc:'HERO. Ice orbs that splash wide and slow everything hit.'},
+  xpyra:{name:'Pyra',col:'#ff8a3d',role:'HERO',cost:43,cls:'mage',hero:'pyra',desc:'HERO. Fire orbs with a very wide blast.'},
   xseraph:{name:'Seraph',col:'#ff9cc2',role:'HERO',cost:43,cls:'cleric',hero:'seraph',desc:'HERO. Heals allies and blesses them with +25% damage.'},
   xshade:{name:'Shade',col:'#ff5fa2',role:'HERO',cost:42,cls:'rogue',hero:'shade',desc:'HERO. Lightning-fast assassin: 35% crit, heals with every hit.'},
   xarcanist:{name:'Arcanist',col:'#b48cff',role:'HERO',cost:44,cls:'mage',hero:'arcanist',desc:'HERO. Star orbs with a huge splash that slows everything hit.'},
   xwarden:{name:'Warden',col:'#5cc8ff',role:'HERO',cost:44,cls:'knight',hero:'warden',desc:'HERO. Unbreakable wall: massive HP, reflects 30% of damage.'},
 };
-const ORDER=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest','dragon','xcaptain','xranger','xshade','xarcanist','xwarden','xvalk','xoath','xdeadeye','xreaver','xglacia','xseraph'];
-const HIRE=['xcaptain','xranger','xshade','xarcanist','xwarden','xvalk','xoath','xdeadeye','xreaver','xglacia','xseraph'];
+const ORDER=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest','dragon','xcaptain','xranger','xshade','xarcanist','xwarden','xvalk','xoath','xdeadeye','xreaver','xglacia','xseraph','xpyra'];
+const HIRE=['xcaptain','xranger','xshade','xarcanist','xwarden','xvalk','xoath','xdeadeye','xreaver','xglacia','xseraph','xpyra'];
 const ucls = t => (UNIT[t]&&UNIT[t].cls)||t;
 const UDEF = {
   knight:{hp:150,atk:10,range:30, cd:1.0, spd:80,role:'front',r:16,h:50,armor:0.2},
@@ -855,6 +856,7 @@ const UDEF = {
   xdeadeye:{hp:190,atk:78,range:420,cd:1.8,spd:72,role:'back',r:15,h:50,proj:'arrow',elite:2},
   xreaver:{hp:330,atk:26,range:30,cd:0.62,spd:128,role:'front',r:15,h:48,rage:1,leech:0.25},
   xglacia:{hp:185,atk:40,range:240,cd:1.25,spd:72,role:'back',r:15,h:62,proj:'orb',splash:85,slow:1.6},
+  xpyra:{hp:180,atk:50,range:230,cd:1.35,spd:72,role:'back',r:15,h:60,proj:'orb',splash:110},
   xseraph:{hp:230,atk:18,range:210,cd:1.15,spd:76,role:'back',r:15,h:52,proj:'spark',heal:36,bless:1},
   xshade:{hp:230,atk:24,range:28,cd:0.5,spd:135,role:'front',r:15,h:48,crit:0.35,leech:0.2},
   xarcanist:{hp:180,atk:46,range:250,cd:1.3,spd:72,role:'back',r:15,h:62,proj:'orb',splash:85,slow:1.2},
@@ -926,9 +928,10 @@ const HEROES={
   deadeye:{name:'Deadeye',title:'LONGSHOT HUNTER',quote:'One breath. One shot.',col:'#5ce1e6',cost:0,gem:130,spr:'sniper',hp:92,atk:15,spd:240,weapon:'bow',ult:'storm',skills:{q:'volley',e:'timewarp'},crit:0.18,desc:'Piercing shots with +18% critical chance, and a field that slows time.',stats:[1,4,4]},
   reaver:{name:'Reaver',title:'BLOOD RAIDER',quote:'Pain is just the drum I march to.',col:'#ff5f5f',cost:0,gem:140,spr:'berserker',hp:150,atk:17,spd:245,weapon:'sword',ult:'shock',skills:{q:'tornado',e:'goldrush'},desc:'A brawler with wide swings, a blade tornado and a taste for gold.',stats:[4,4,3]},
   glacia:{name:'Glacia',title:'WINTER WITCH',quote:'Everything stops. Eventually.',col:'#9be8ff',cost:0,gem:160,spr:'frostmage',hp:105,atk:24,spd:215,weapon:'staff',ult:'hole',skills:{q:'frost',e:'golem'},desc:'Freezes whole packs for the shatter, and calls a golem to hold the line.',stats:[2,5,2]},
+  pyra:{name:'Pyra',title:'EMBER SORCERESS',quote:'Stand back. Further. Further.',col:'#ff8a3d',cost:0,gem:130,spr:'mage',hp:98,atk:25,spd:220,weapon:'staff',ult:'shock',skills:{q:'meteor',e:'poison'},desc:'Meteors from above and a burning cloud below. Fragile, but nothing survives long.',stats:[1,5,3]},
   seraph:{name:'Seraph',title:'BATTLE PRIEST',quote:'Mercy for you. None for them.',col:'#ff9cc2',cost:0,gem:150,spr:'warpriest',hp:125,atk:20,spd:225,weapon:'staff',ult:'skyfall',skills:{q:'chainstorm',e:'totem'},desc:'Lightning in one hand, healing in the other. The ultimate heals too.',stats:[3,4,3]},
 };
-const HERO_ORDER=['captain','ranger','shade','arcanist','warden','valk','oath','deadeye','reaver','glacia','seraph'];
+const HERO_ORDER=['captain','ranger','shade','arcanist','warden','valk','oath','deadeye','reaver','glacia','seraph','pyra'];
 const sprOf = t => (HEROES[t]&&HEROES[t].spr)||t;
 const WEAP={sword:{cd:0.34,range:80,heavy:3},bow:{cd:0.3,range:640,heavy:4},staff:{cd:0.5,range:540,heavy:3},hammer:{cd:0.7,range:80,heavy:3}};
 const ULTS={
@@ -2974,6 +2977,7 @@ const BARK={
   deadeye:{start:['Wind is steady.','Pick a target.'],low:['Too close… far too close.'],boss:['Big target. Easy shot.'],elite:['Marked.'],shrine:['Steadier hands.'],win:['Not one arrow wasted.']},
   reaver:{start:['Finally, a fight!','Come and bleed!'],low:['Ha! Now it gets good.'],boss:['You look expensive.'],elite:['Shiny. I want it.'],shrine:['More fire in the blood!'],win:['Is that all of them?']},
   glacia:{start:['Winter came early.','Stay still. It helps.'],low:['The cold… is in me too.'],boss:['Even mountains freeze.'],elite:['Let us slow you down.'],shrine:['A colder edge.'],win:['And then, silence.']},
+  pyra:{start:['Who wants to be first?','Mind the sparks.'],low:['I am burning out…'],boss:['Big things burn longer.'],elite:['You look flammable.'],shrine:['More fuel.'],win:['Ashes. Lovely.']},
   seraph:{start:['Mercy for you. None for them.','Stay close to the light.'],low:['I need a prayer of my own…'],boss:['Judgement, then.'],elite:['Be cleansed.'],shrine:['Thank you, old stones.'],win:['Rest now. You earned it.']},
  captain:{start:['Shields up. Hold the line!','Not one step back.','For the Gate!'],low:['Still standing…','I have had worse.'],boss:['That one is mine.','Big. Good. Easier to hit.'],elite:['Next!','Who else?'],shrine:['The old gods remember us.'],win:['The Gate stands!']},
  ranger:{start:['Wind is with us.','I count them. Then I stop counting.','Stay quiet. Aim true.'],low:['Too close… too close!','I need distance!'],boss:['Big target. Hard to miss.','One arrow. One eye.'],elite:['Bullseye.','Told you.'],shrine:['Moonlight, guide my hand.'],win:['Quiver empty. Worth it.']},
@@ -4027,7 +4031,7 @@ function openShop(){
 let SHOPSEL=null;
 const UINFO={knight:['ARMORED GUARD','🛡️','Takes 20% less damage'],archer:['LONG-RANGE SHOOTER','🏹','Shoots from far away'],rogue:['FAST STRIKER','⚡','25% critical hits'],mage:['AREA CASTER','💥','Orbs hit a whole group'],cleric:['HEALER','💚','Heals the most wounded ally'],
  paladin:['HOLY GUARD','✨','Reflects 40% of damage'],sniper:['MARKSMAN','🎯','Double damage to elites and bosses'],berserker:['BRAWLER','🩸','Faster when hurt, heals on hit'],frostmage:['ICE CASTER','❄️','Splash that slows enemies'],warpriest:['BATTLE HEALER','🚩','Heals and gives +25% damage'],dragon:['LEGENDARY BEAST','🔥','Fire breath burns groups'],
- xvalk:['SKYSPEAR MAIDEN','🪽','Long spear, 15% critical hits'],xoath:['SHIELD OF DAWN','🛡️','Huge health, reflects 35%'],xdeadeye:['LONGSHOT HUNTER','🎯','Double damage to elites and bosses'],xreaver:['BLOOD RAIDER','🩸','Faster when hurt, heals on hit'],xglacia:['WINTER WITCH','❄️','Wide ice splash that slows'],xseraph:['BATTLE PRIEST','✨','Heals and blesses allies'],xcaptain:['BLADE OF THE GATE','⚔️','Armoured, 20% critical hits'],xranger:['MOONLIT ARCHER','🏹','Fast shots, +50% to elites and bosses'],xshade:['TWIN-BLADE ASSASSIN','🗡️','35% crit, heals on every hit'],xarcanist:['STARFIRE MAGE','🌟','Huge splash that slows'],xwarden:['IRONCLAD BULWARK','🛡️','Massive health, reflects 30%']};
+ xvalk:['SKYSPEAR MAIDEN','🪽','Long spear, 15% critical hits'],xoath:['SHIELD OF DAWN','🛡️','Huge health, reflects 35%'],xdeadeye:['LONGSHOT HUNTER','🎯','Double damage to elites and bosses'],xreaver:['BLOOD RAIDER','🩸','Faster when hurt, heals on hit'],xglacia:['WINTER WITCH','❄️','Wide ice splash that slows'],xpyra:['EMBER SORCERESS','🔥','Fire orbs with a very wide blast'],xseraph:['BATTLE PRIEST','✨','Heals and blesses allies'],xcaptain:['BLADE OF THE GATE','⚔️','Armoured, 20% critical hits'],xranger:['MOONLIT ARCHER','🏹','Fast shots, +50% to elites and bosses'],xshade:['TWIN-BLADE ASSASSIN','🗡️','35% crit, heals on every hit'],xarcanist:['STARFIRE MAGE','🌟','Huge splash that slows'],xwarden:['IRONCLAD BULWARK','🛡️','Massive health, reflects 30%']};
 function unitBars(d){const v=[clamp(d.hp/330,0.08,1),clamp((d.atk/d.cd)/48,0.08,1),clamp(d.range/420,0.08,1)];return ['HP','DMG','RNG'].map((n,i)=>`<div class="sbar"><span>${n}</span><i><b style="width:${Math.round(v[i]*100)}%"></b></i></div>`).join('');}
 function renderShop(){
   if(modeIs('solo')&&!(S.offers||[]).some(o=>!o.sold)&&!S.army.some(u=>UNIT[u.type]&&UNIT[u.type].hero)){const o=rollOffers();if(o.length)S.offers=o;}
