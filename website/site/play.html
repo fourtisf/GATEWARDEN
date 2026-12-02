@@ -737,6 +737,15 @@ html:not(.touch) .ucard{height:98px;border-radius:12px}html:not(.touch) .ucard i
 html:not(.touch) .syn{border-radius:10px;background:rgba(255,255,255,.035)}html:not(.touch) .shop .chip{border-radius:999px;padding:6px 12px}
 html:not(.touch) .shop .mbtns{margin-top:18px;padding-top:16px}
 html:not(.touch) .rc2.sold .rbuy{background:rgba(62,242,208,.08);color:#b8fff0;border:1px solid rgba(62,242,208,.35)}
+/* ---- HUD tidy pass (desktop): the two buttons under the hero panel share one style and the panel's width; corner buttons sit on one line ---- */
+html:not(.touch) #shopBtn,html:not(.touch) #swapBtn{top:104px;height:38px;width:196px;padding:0 12px;justify-content:center;gap:8px;border-radius:12px;border:1px solid var(--line2);background:rgba(14,19,58,.88);color:#e6e9ff;font-size:13px;letter-spacing:.09em;box-shadow:none}
+html:not(.touch) #shopBtn{left:16px}html:not(.touch) #swapBtn{left:220px}
+html:not(.touch) #shopBtn svg{width:18px;height:18px;color:#ff7ab4}html:not(.touch) #swapBtn span{color:#e6e9ff}html:not(.touch) #swapBtn span::first-letter{color:#3ef2d0}
+html:not(.touch) #shopBtn:hover{border-color:#ff7ab4;background:rgba(40,22,74,.95);transform:none}html:not(.touch) #swapBtn:hover{border-color:#3ef2d0;background:rgba(14,40,66,.95);transform:none}
+html:not(.touch) #shopBtn kbd,html:not(.touch) #swapBtn kbd{margin-left:auto;font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.07);border:1px solid var(--line2);color:#aab2e0}
+html:not(.touch) #shopBtn span,html:not(.touch) #swapBtn span{margin-right:auto}
+html:not(.touch) #towerBar{right:16px;bottom:16px}
+.abil .cdt{padding-top:16px;font-size:21px}
 </style>
 </head>
 <body>
