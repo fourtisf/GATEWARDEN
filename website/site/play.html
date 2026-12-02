@@ -1020,8 +1020,8 @@ const UNIT = {
   knight:{name:'Knight',col:'#5cc8ff',role:'TANK',cost:12,desc:'Armored guard. Takes 20% less damage.'},
   archer:{name:'Archer',col:'#a6f56b',role:'RANGED',cost:12,desc:'Long-range shots from the gate.'},
   rogue:{name:'Rogue',col:'#ff5fa2',role:'STRIKER',cost:14,desc:'Fast melee striker with critical hits.'},
-  mage:{name:'Mage',col:'#a98bff',role:'SPLASH',cost:15,desc:'Arcane orbs that splash groups.'},
-  cleric:{name:'Cleric',col:'#7ff3e1',role:'HEALER',cost:14,desc:'Heals the most wounded ally — including you.'},
+  mage:{name:'Mage',col:'#a98bff',role:'SPLASH',cost:15,desc:'Magic orbs that hit a whole group.'},
+  cleric:{name:'Cleric',col:'#7ff3e1',role:'HEALER',cost:14,desc:'Heals the most hurt ally — including you.'},
   paladin:{name:'Paladin',col:'#ffd166',role:'GUARDIAN',cost:15,cls:'knight',base:'knight',own:1,desc:'Holy guard. Reflects 40% of the damage it takes.'},
   sniper:{name:'Sniper',col:'#5ce1e6',role:'MARKSMAN',cost:17,cls:'archer',base:'archer',own:1,desc:'Extreme range, slow heavy shots. Double damage to elites and bosses.'},
   berserker:{name:'Berserker',col:'#ff5f5f',role:'BRAWLER',cost:15,cls:'rogue',base:'rogue',own:1,desc:'Attacks faster as it loses health, and heals with every hit.'},
@@ -1029,7 +1029,7 @@ const UNIT = {
   warpriest:{name:'War Priest',col:'#ff9cc2',role:'SUPPORT',cost:15,cls:'cleric',base:'cleric',own:1,desc:'Heals allies and blesses them with +25% damage for 4s.'},
   dragon:{name:'Dragon',col:'#ff7a59',role:'LEGEND',cost:55,unlock:6,desc:'LEGENDARY. Huge HP, fire breath burns groups.'},
   xcaptain:{name:'Captain',col:'#3ef2d0',role:'HERO',cost:40,cls:'knight',hero:'captain',desc:'HERO. Armoured swordsman who hits hard and often crits.'},
-  xranger:{name:'Ranger',col:'#a6f56b',role:'HERO',cost:40,cls:'archer',hero:'ranger',desc:'HERO. Rapid long-range arrows, +50% damage to elites and bosses.'},
+  xranger:{name:'Ranger',col:'#a6f56b',role:'HERO',cost:40,cls:'archer',hero:'ranger',desc:'HERO. Fast long-range arrows, +50% damage to elites and bosses.'},
   xvalk:{name:'Valkyrie',col:'#ff9f5a',role:'HERO',cost:43,cls:'knight',hero:'valk',desc:'HERO. Long spear with 15% critical hits; hard to bring down.'},
   xoath:{name:'Oathkeeper',col:'#ffd166',role:'HERO',cost:44,cls:'knight',hero:'oath',desc:'HERO. Holy guardian: huge health, reflects 35% of damage.'},
   xdeadeye:{name:'Deadeye',col:'#5ce1e6',role:'HERO',cost:42,cls:'archer',hero:'deadeye',desc:'HERO. Extreme range, double damage to elites and bosses.'},
@@ -1039,7 +1039,7 @@ const UNIT = {
   xseraph:{name:'Seraph',col:'#ff9cc2',role:'HERO',cost:43,cls:'cleric',hero:'seraph',desc:'HERO. Heals allies and blesses them with +25% damage.'},
   xshade:{name:'Shade',col:'#ff5fa2',role:'HERO',cost:42,cls:'rogue',hero:'shade',desc:'HERO. Lightning-fast assassin: 35% crit, heals with every hit.'},
   xarcanist:{name:'Arcanist',col:'#b48cff',role:'HERO',cost:44,cls:'mage',hero:'arcanist',desc:'HERO. Star orbs with a huge splash that slows everything hit.'},
-  xwarden:{name:'Warden',col:'#5cc8ff',role:'HERO',cost:44,cls:'knight',hero:'warden',desc:'HERO. Unbreakable wall: massive HP, reflects 30% of damage.'},
+  xwarden:{name:'Warden',col:'#5cc8ff',role:'HERO',cost:44,cls:'knight',hero:'warden',desc:'HERO. Very tough: huge health, reflects 30% of damage.'},
 };
 const ORDER=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest','dragon','xcaptain','xranger','xshade','xarcanist','xwarden','xvalk','xoath','xdeadeye','xreaver','xglacia','xseraph','xpyra'];
 const HIRE=['xcaptain','xranger','xshade','xarcanist','xwarden','xvalk','xoath','xdeadeye','xreaver','xglacia','xseraph','xpyra'];
@@ -1122,17 +1122,17 @@ for(const k of Object.keys(ED)){const d=ED[k];if(d.nest||d.treasure||d.thief||k=
 function beastKill(k){if(!MON_NEED[k])return;P.beast[k]=(P.beast[k]||0)+1;if(!P.tame[k]&&P.beast[k]>=MON_NEED[k]){P.tame[k]=1;if(Object.keys(P.tame).length>=10)unlockAch('tame10');if(ED[k].boss)unlockAch('tameboss');saveP();if(!TEST.turbo){banner('MONSTER UNLOCKED',`${UNIT['m_'+k].name} can now be hired in the shop`,'#7dffb0');AU.chest();}}}
 const BOSS_BY_WAVE={5:'king',10:'colossus',15:'witch',20:'demon'};
 const BOSS_CYCLE=['king','colossus','witch','demon'];
-const AFFIX={swift:{lbl:'SWIFT',col:'#5cc8ff'},armored:{lbl:'ARMORED',col:'#ffd166'},explosive:{lbl:'EXPLOSIVE',col:'#ff7a59'},vampiric:{lbl:'VAMPIRIC',col:'#ff5fa2'}};
+const AFFIX={swift:{lbl:'FAST',col:'#5cc8ff'},armored:{lbl:'ARMORED',col:'#ffd166'},explosive:{lbl:'EXPLOSIVE',col:'#ff7a59'},vampiric:{lbl:'HEALING',col:'#ff5fa2'}};
 const HEROES={
   captain:{name:'Captain',title:'BLADE OF THE GATE',quote:'I was born behind this Gate. I will die in front of it.',col:'#3ef2d0',cost:0,hp:140,atk:15,spd:230,weapon:'sword',ult:'shock',skills:{q:'rush',e:'banner'},desc:'Balanced swordsman. Wide slashes — every 3rd swing spins.',stats:[3,3,3]},
-  ranger:{name:'Ranger',title:'MOONLIT ARCHER',quote:'Every arrow has a name on it.',col:'#a6f56b',cost:120,hp:100,atk:12,spd:250,weapon:'bow',ult:'storm',skills:{q:'volley',e:'trap'},desc:'Piercing arrows from range. Every 4th shot fires a 5-arrow fan.',stats:[2,3,4]},
-  arcanist:{name:'Arcanist',title:'STARFIRE MAGE',quote:'The stars are just mana that learned to wait.',col:'#b48cff',cost:240,hp:110,atk:26,spd:215,weapon:'staff',ult:'hole',skills:{q:'meteor',e:'frost'},desc:'Exploding star orbs. Every 3rd cast erupts in a nova.',stats:[1,5,2]},
-  warden:{name:'Warden',title:'IRONCLAD BULWARK',quote:'I am the wall. Walls do not retreat.',col:'#5cc8ff',cost:360,hp:160,atk:17,spd:195,weapon:'hammer',ult:'quake',skills:{q:'charge',e:'bastion'},armor:0.85,desc:'Crushing hammer smashes with knockback. Takes 15% less damage.',stats:[5,4,1]},
+  ranger:{name:'Ranger',title:'MOONLIT ARCHER',quote:'Every arrow has a name on it.',col:'#a6f56b',cost:120,hp:100,atk:12,spd:250,weapon:'bow',ult:'storm',skills:{q:'volley',e:'trap'},desc:'Long-range arrows that go through enemies. Every 4th shot fires a 5-arrow fan.',stats:[2,3,4]},
+  arcanist:{name:'Arcanist',title:'STARFIRE MAGE',quote:'The stars are just mana that learned to wait.',col:'#b48cff',cost:240,hp:110,atk:26,spd:215,weapon:'staff',ult:'hole',skills:{q:'meteor',e:'frost'},desc:'Exploding star orbs. Every 3rd cast makes a big explosion.',stats:[1,5,2]},
+  warden:{name:'Warden',title:'IRONCLAD BULWARK',quote:'I am the wall. Walls do not retreat.',col:'#5cc8ff',cost:360,hp:160,atk:17,spd:195,weapon:'hammer',ult:'quake',skills:{q:'charge',e:'bastion'},armor:0.85,desc:'Heavy hammer hits that push enemies back. Takes 15% less damage.',stats:[5,4,1]},
   shade:{name:'Shade',title:'TWIN-BLADE ASSASSIN',quote:'Gold first. Glory is for the dead.',col:'#ff5fa2',cost:200,hp:95,atk:13,spd:265,weapon:'sword',ult:'shadow',skills:{q:'tornado',e:'poison'},crit:0.2,desc:'Fast and fragile, with +20% critical chance. Strike first, strike hard.',stats:[2,3,5]},
   valk:{name:'Valkyrie',title:'SKYSPEAR MAIDEN',quote:'The sky keeps a list. Your name is on it.',col:'#ff9f5a',cost:300,hp:125,atk:16,spd:245,weapon:'sword',ult:'skyfall',skills:{q:'chainstorm',e:'totem'},crit:0.1,desc:'Long spear sweeps, lightning and a healing totem. Her ultimate heals her.',stats:[3,4,4]},
   /* heroes added for the Diamond-only Hero Shop: they wear the artwork of the five named army units through `spr` */
   oath:{name:'Oathkeeper',title:'SHIELD OF DAWN',quote:'My oath is older than your war.',col:'#ffd166',cost:0,gem:150,spr:'paladin',hp:175,atk:15,spd:200,weapon:'hammer',ult:'quake',skills:{q:'charge',e:'totem'},armor:0.82,desc:'Holy hammer and heavy armour. Takes 18% less damage and heals allies with a totem.',stats:[5,3,1]},
-  deadeye:{name:'Deadeye',title:'LONGSHOT HUNTER',quote:'One breath. One shot.',col:'#5ce1e6',cost:0,gem:130,spr:'sniper',hp:92,atk:15,spd:240,weapon:'bow',ult:'storm',skills:{q:'volley',e:'timewarp'},crit:0.18,desc:'Piercing shots with +18% critical chance, and a field that slows time.',stats:[1,4,4]},
+  deadeye:{name:'Deadeye',title:'LONGSHOT HUNTER',quote:'One breath. One shot.',col:'#5ce1e6',cost:0,gem:130,spr:'sniper',hp:92,atk:15,spd:240,weapon:'bow',ult:'storm',skills:{q:'volley',e:'timewarp'},crit:0.18,desc:'Shots that go through enemies, with +18% critical chance, and a field that slows time.',stats:[1,4,4]},
   reaver:{name:'Reaver',title:'BLOOD RAIDER',quote:'Pain is just the drum I march to.',col:'#ff5f5f',cost:0,gem:140,spr:'berserker',hp:150,atk:17,spd:245,weapon:'sword',ult:'shock',skills:{q:'tornado',e:'goldrush'},desc:'A brawler with wide swings, a blade tornado and a taste for gold.',stats:[4,4,3]},
   glacia:{name:'Glacia',title:'WINTER WITCH',quote:'Everything stops. Eventually.',col:'#9be8ff',cost:0,gem:160,spr:'frostmage',hp:105,atk:24,spd:215,weapon:'staff',ult:'hole',skills:{q:'frost',e:'golem'},desc:'Freezes whole packs for the shatter, and calls a golem to hold the line.',stats:[2,5,2]},
   pyra:{name:'Pyra',title:'EMBER SORCERESS',quote:'Stand back. Further. Further.',col:'#ff8a3d',cost:0,gem:130,spr:'mage',hp:98,atk:25,spd:220,weapon:'staff',ult:'shock',skills:{q:'meteor',e:'poison'},desc:'Meteors from above and a burning cloud below. Fragile, but nothing survives long.',stats:[1,5,3]},
@@ -1155,18 +1155,18 @@ const CARDS = [
   {id:'speed',icon:'🌀',name:'Swift Strikes',max:5,rar:'common',d:l=>'+15% attack speed.'},
   {id:'reach',icon:'📏',name:'Long Reach',max:4,rar:'common',d:l=>'+18% attack range and area.'},
   {id:'crit',icon:'🎯',name:'Critical Edge',max:5,rar:'common',d:l=>'+8% critical chance.'},
-  {id:'wave',icon:'🌊',name:'Energy Wave',max:5,rar:'rare',d:l=>l===0?'Every attack also fires a piercing energy wave. Heavy attacks fire 4.':'Energy waves deal +35% damage.'},
-  {id:'orbit',icon:'🗡️',name:'Orbiting Blades',max:5,rar:'rare',d:l=>l===0?'2 spectral blades orbit you and cut enemies.':'+1 orbiting blade, +20% blade damage.'},
+  {id:'wave',icon:'🌊',name:'Energy Wave',max:5,rar:'rare',d:l=>l===0?'Every attack also fires an energy wave that goes through enemies. Heavy attacks fire 4.':'Energy waves deal +35% damage.'},
+  {id:'orbit',icon:'🗡️',name:'Orbiting Blades',max:5,rar:'rare',d:l=>l===0?'2 ghost blades spin around you and cut enemies.':'+1 spinning blade, +20% blade damage.'},
   {id:'wolf',icon:'🐺',name:'Spirit Wolf',max:3,rar:'rare',d:l=>l===0?'A spirit wolf hunts enemies for you.':'+1 spirit wolf.'},
   {id:'chain',icon:'⚡',name:'Chain Lightning',max:5,rar:'rare',d:l=>l===0?'Hits have a 15% chance to chain lightning to 3 enemies.':'+5% chance and +1 chain target.'},
   {id:'fire',icon:'🔥',name:'Blazing Dash',max:3,rar:'rare',d:l=>l===0?'Dashing leaves a trail of fire that burns enemies.':'Fire trail burns 50% hotter.'},
   {id:'whirl',icon:'🌪️',name:'Fury',max:1,rar:'epic',d:l=>'Your heavy attack triggers 1 attack sooner.'},
   {id:'vital',icon:'❤️',name:'Vitality',max:5,rar:'common',d:l=>'+30 max HP and heal to full.'},
-  {id:'leech',icon:'🩸',name:'Lifesteal',max:4,rar:'rare',d:l=>'Heal for 2% of the damage your attacks deal.'},
+  {id:'leech',icon:'🩸',name:'Life Drain',max:4,rar:'rare',d:l=>'Heal for 2% of the damage your attacks deal.'},
   {id:'skin',icon:'🪨',name:'Iron Skin',max:4,rar:'common',d:l=>'Take 10% less damage.'},
-  {id:'fort',icon:'🏰',name:'Fortify Gate',max:5,rar:'common',d:l=>'Gate +25% max HP and repair it fully.'},
+  {id:'fort',icon:'🏰',name:'Stronger Gate',max:5,rar:'common',d:l=>'Gate +25% max HP and repair it fully.'},
   {id:'thorn',icon:'🌵',name:'Thorned Gate',max:3,rar:'rare',d:l=>'Enemies hitting the gate take heavy damage back.'},
-  {id:'magnet',icon:'🧲',name:'Magnet',max:4,rar:'common',d:l=>'+40% XP gem pickup radius.'},
+  {id:'magnet',icon:'🧲',name:'Magnet',max:4,rar:'common',d:l=>'+40% XP pickup range.'},
   {id:'greed',icon:'💰',name:'Greed',max:4,rar:'common',d:l=>'+20% gold from kills.'},
   {id:'fleet',icon:'👟',name:'Fleet Foot',max:4,rar:'common',d:l=>'+10% move speed.'},
   {id:'dashcd',icon:'💨',name:'Quick Dash',max:3,rar:'common',d:l=>'−20% dash cooldown.'},
@@ -1176,7 +1176,7 @@ const CARDS = [
   {id:'cdr',icon:'⏱️',name:'Cooldown Rune',max:3,rar:'common',d:l=>'All skills recharge 8% faster.'},
   {id:'shock',icon:'💥',name:'Ultimate Mastery',max:3,rar:'rare',d:l=>'Your ultimate (R) deals +50% damage and grows 20%.'},
   {id:'wisdom',icon:'📘',name:'Wisdom',max:3,rar:'common',d:l=>'+20% XP gained.'},
-  {id:'command',icon:'🎖️',name:'Commander',max:3,rar:'rare',d:l=>'Your recruited units deal +25% damage.'},
+  {id:'command',icon:'🎖️',name:'Commander',max:3,rar:'rare',d:l=>'Your soldiers deal +25% damage.'},
   {id:'reaper',icon:'💀',name:'Corpse Blast',max:3,rar:'epic',d:l=>l===0?'Every 8th kill explodes, damaging everything nearby.':'Corpse explosions trigger 2 kills sooner and hit harder.'},
   {id:'frostbite',icon:'🥶',name:'Frostbite',max:3,rar:'rare',d:l=>'Your hits have +8% chance to freeze enemies solid for 1.5s.'},
   {id:'echo',icon:'👥',name:'Echo Strike',max:3,rar:'epic',d:l=>'+15% chance for every hit to strike a second time.'},
@@ -1184,7 +1184,7 @@ const CARDS = [
   {id:'glass',icon:'🔻',name:'Glass Cannon',max:1,rar:'epic',d:l=>'+70% damage, but −30% max HP.'},
   {id:'hc',icon:'🌀',name:'Blade Dancer',max:3,rar:'epic',req:()=>S.hero==='captain',d:l=>'CAPTAIN — spin attack: +30% radius and +40% damage.'},
   {id:'hr',icon:'🏹',name:'Multishot',max:2,rar:'epic',req:()=>S.hero==='ranger',d:l=>'RANGER — every shot fires 2 extra arrows.'},
-  {id:'ha',icon:'🌟',name:'Supernova',max:3,rar:'epic',req:()=>S.hero==='arcanist',d:l=>'ARCANIST — star orbs explode 35% wider, novas deal +50% damage.'},
+  {id:'ha',icon:'🌟',name:'Supernova',max:3,rar:'epic',req:()=>S.hero==='arcanist',d:l=>'ARCANIST — star orbs explode 35% wider, big explosions deal +50% damage.'},
   {id:'hs',icon:'🩸',name:'Assassinate',max:3,rar:'epic',req:()=>S.hero==='shade',d:l=>'SHADE — critical hits deal +60% damage.'},
   {id:'hw',icon:'🔨',name:'Earthshaker',max:3,rar:'epic',req:()=>S.hero==='warden',d:l=>'WARDEN — hammer smashes are 25% wider and stun 0.3s longer.'},
 ];
@@ -1197,7 +1197,7 @@ const EVOS=[
   {id:'twincast',base:'qm',need:'shock',icon:'🔁',name:'Twin Cast',d:'Your Q skill casts twice and recharges 25% faster.'},
 ];
 const RELICS = [
-  {id:'vamp',icon:'🧛',name:'Vampiric Blade',desc:'+6% lifesteal on your attacks.'},
+  {id:'vamp',icon:'🧛',name:'Vampiric Blade',desc:'+6% of your damage comes back as health.'},
   {id:'thunder',icon:'🌩️',name:'Thunder Combo',desc:'Heavy attacks call lightning on 3 nearby enemies.'},
   {id:'swift',icon:'🪶',name:'Swift Boots',desc:'Dash cooldown −40%.'},
   {id:'edge',icon:'🔪',name:'Keen Edge',desc:'+20% critical chance, crits deal ×2.5.'},
@@ -1206,12 +1206,12 @@ const RELICS = [
   {id:'phoenix',icon:'🪽',name:'Phoenix Feather',desc:'Once per wave, revive instantly at 50% HP when you fall.'},
   {id:'crown',icon:'👑',name:'Crown of Choice',desc:'Level-ups offer 4 cards instead of 3.'},
   {id:'chestr',icon:'💎',name:'War Chest',desc:'+30% gold from kills.'},
-  {id:'discount',icon:'🏷️',name:'Quartermaster',desc:'Recruits cost 20% less.'},
+  {id:'discount',icon:'🏷️',name:'Quartermaster',desc:'Soldiers cost 20% less.'},
   {id:'piggy',icon:'🐷',name:'Piggy Bank',desc:'Interest cap +5 (max 10 per wave).'},
   {id:'gate',icon:'🛡️',name:'Aegis Stone',desc:'Gate +150 max HP and full repair.'},
   {id:'banner',icon:'🚩',name:'Royal Banner',desc:'Soldiers cost 15% less.'},
-  {id:'drum',icon:'🥁',name:'War Drum',desc:'Units attack 20% faster.'},
-  {id:'rations',icon:'🍖',name:'Iron Rations',desc:'Units +25% max HP.'},
+  {id:'drum',icon:'🥁',name:'War Drum',desc:'Soldiers attack 20% faster.'},
+  {id:'rations',icon:'🍖',name:'Iron Rations',desc:'Soldiers +25% max HP.'},
   {id:'quiver',icon:'🏹',name:'Bodkin Arrows',desc:'Archers deal +40% damage.'},
   {id:'focus',icon:'🔮',name:'Arcane Focus',desc:'Mages +35% damage and +25% splash.'},
   {id:'halo',icon:'✨',name:"Saint's Halo",desc:'Clerics heal +50%. Allies regenerate 1% HP/s.'},
@@ -1233,7 +1233,7 @@ const MAPS={
     kit:{pool:['190,120,255','rgba(10,8,30,.7)'],items:[['crystal',26,'#c77dff'],['crystal',18,'#5ce1e6'],['mushroom',18,'#5ce1e6']]}},
   dunes:{name:'Sunscar Dunes',stars:2,law:{t:'Huge swarms of weaker enemies.'},bosses:['sandking','king','plaguewitch'],roster:{goblin:[1,10],bat:[1,5],charger:[2,3.2],wolf:[2,4],bomber:[3,3],scarab:[1,7],sandbrute:[4,2.2]},d:'Quicksand slows everyone · Enemies +25% HP · Shards ×1.35',hp:1,shard:1.35,spawn:1.45,pal:['#6b4a2e','#432b20','#170e10'],grass:'230,190,120',deco:'#5a3d2a',glow:'255,190,110',mus:[5,1.05],gate:'#ffb86b',amb:'embers',unlock:null,bias:{charger:1.8,wolf:1.4},extra:{scarab:[1,5],sandbrute:[5,2]},
     kit:{pool:['214,170,96','rgba(40,24,12,.6)'],items:[['mound',22,'rgba(230,190,120,.2)'],['bones',20],['cactus',30,'#3f7a4a'],['dead',16,'#3a2416']]}},
-  grave:{name:'Bloodmoon Graveyard',stars:4,law:{t:'One in six fallen enemies rises again as a skeleton.',rise:0.16},bosses:['colossus','plaguewitch','witch'],roster:{skel:[1,9],bat:[1,5],shield:[3,2.6],shaman:[4,2.2],charger:[5,2],ghoul:[1,5],boneknight:[3,2.6]},d:'Spirit wells empower you · Enemies +40% HP · Shards ×1.6',hp:1.4,shard:1.6,spawn:1.1,pal:['#4d2a4c','#2e1932','#100814'],grass:'200,140,190',deco:'#463a5e',glow:'255,95,162',mus:[-5,.97],gate:'#ff5fa2',amb:'fireflies',unlock:null,bias:{skel:2,shaman:1.5},extra:{ghoul:[2,4],boneknight:[4,2.4]},
+  grave:{name:'Bloodmoon Graveyard',stars:4,law:{t:'One in six fallen enemies rises again as a skeleton.',rise:0.16},bosses:['colossus','plaguewitch','witch'],roster:{skel:[1,9],bat:[1,5],shield:[3,2.6],shaman:[4,2.2],charger:[5,2],ghoul:[1,5],boneknight:[3,2.6]},d:'Spirit wells make you stronger · Enemies +40% HP · Shards ×1.6',hp:1.4,shard:1.6,spawn:1.1,pal:['#4d2a4c','#2e1932','#100814'],grass:'200,140,190',deco:'#463a5e',glow:'255,95,162',mus:[-5,.97],gate:'#ff5fa2',amb:'fireflies',unlock:null,bias:{skel:2,shaman:1.5},extra:{ghoul:[2,4],boneknight:[4,2.4]},
     kit:{pool:['255,95,162','rgba(16,6,18,.7)'],items:[['bones',14],['tomb',40,'#5a4e78'],['dead',20,'#1c1024'],['arch',10]]}},
   storm:{name:'Stormpeak',stars:4,law:{t:'Enemies are 15% faster.',spd:1.15},bosses:['stormlord','frostwitch','crystalcol'],roster:{bat:[1,7],wolf:[1,6],charger:[2,3.4],shield:[4,2.4],shaman:[5,2],stormhawk:[1,5],thunderer:[4,2]},d:'Charged water shocks enemies · Enemies +45% HP · Shards ×1.75',hp:1.6,shard:1.75,spawn:1.15,pal:['#3e4a68','#273048','#0b0e1a'],grass:'170,200,255',deco:'#39425e',glow:'255,224,102',mus:[2,1.08],gate:'#ffe066',amb:'snow',unlock:null,bias:{bat:1.6,charger:1.5},extra:{stormhawk:[2,4],thunderer:[5,1.8]},
     kit:{pool:['255,221,102','rgba(10,12,26,.7)'],items:[['pine',36,'#2a4466'],['crystal',14,'#ffe066'],['spike',20,'#2a2f48']]}},
@@ -1255,7 +1255,7 @@ const PERM={
   insight:{v:8,u:'% XP',t:'Your hero levels up faster.',icon:'📘',name:'More XP',d:'+8% XP',max:8,base:35,g:1.4},
   swift:{v:4,u:'% speed',t:'Your hero moves faster.',icon:'👟',name:'Move Speed',d:'+4% move speed',max:5,base:40,g:1.45},
   purse:{v:15,u:' gold at the start',t:'Start every run with extra gold.',icon:'👛',name:'Starting Gold',d:'+15 starting gold',max:5,base:30,g:1.5},
-  reroll:{v:1,u:' card change per wave',t:'Swap the cards you are offered on level up.',icon:'🎲',name:'Card Rerolls',d:'+1 card reroll every wave',max:3,base:80,g:1.8},
+  reroll:{v:1,u:' card change per wave',t:'Swap the cards you are offered on level up.',icon:'🎲',name:'Card Changes',d:'+1 card change every wave',max:3,base:80,g:1.8},
 };
 const ACH=[
   {id:'w5',icon:'🛡️',name:'First Stand',d:'Clear wave 5',r:20},
@@ -1265,7 +1265,7 @@ const ACH=[
   {id:'combo100',icon:'🔥',name:'Unstoppable',d:'Reach a 100-kill combo',r:30},
   {id:'combo300',icon:'💀',name:'Godlike',d:'Reach a 300-kill combo',r:60},
   {id:'evo',icon:'🌙',name:'Evolved',d:'Evolve a weapon',r:30},
-  {id:'star3',icon:'⭐',name:'Elite Guard',d:'Merge a ★★★ unit',r:30},
+  {id:'star3',icon:'⭐',name:'Elite Guard',d:'Merge a ★★★ soldier',r:30},
   {id:'kills1k',icon:'⚔️',name:'Thousand Cuts',d:'Kill 1,000 enemies in one run',r:40},
   {id:'lvl25',icon:'📈',name:'Ascendant',d:'Reach level 25',r:40},
   {id:'nohit',icon:'✨',name:'Untouchable',d:'Clear a wave (3+) without taking damage',r:30},
@@ -1278,8 +1278,8 @@ const ACH=[
   {id:'daily',icon:'📅',name:'Daily Grinder',d:'Reach wave 10 in a Daily Challenge',r:40},
   {id:'master5',icon:'🎓',name:'Veteran',d:'Reach Mastery 5 with any hero',r:50},
   {id:'treasure',icon:'💰',name:'Goblin Robber',d:'Catch a Treasure Goblin',r:20},
-  {id:'bounty5',icon:'📜',name:'Bounty Hunter',d:'Complete 5 bounties',r:40},
-  {id:'guards8',icon:'🏯',name:'Fortress',d:'Fill all 8 guard posts around the Gate',r:40},
+  {id:'bounty5',icon:'📜',name:'Quest Hunter',d:'Complete 5 quests',r:40},
+  {id:'guards8',icon:'🏯',name:'Fortress',d:'Fill all 8 guard spots around the Gate',r:40},
   {id:'hire3',icon:'🤝',name:'Band of Heroes',d:'Have 3 hired heroes in your army',r:40},
   {id:'wrath',icon:'⚡',name:'Not Today',d:"Clear a wave in which the Gate's Wrath saved you",r:30},
   {id:'tame10',icon:'🐾',name:'Beast Master',d:'Unlock 10 kinds of monster',r:50},
@@ -1290,12 +1290,12 @@ const ACH=[
 const SKILLS={
   rush:{icon:'⚔️',name:'Blade Rush',cd:6,col:'#3ef2d0',aim:true,desc:'Dash through enemies toward the cursor, slashing everything in your path.'},
   banner:{icon:'🚩',name:'War Banner',cd:14,col:'#ffd166',desc:'Plant a banner for 7s: you and your army deal +40% damage and attack 30% faster near it.'},
-  volley:{icon:'🎯',name:'Volley',cd:5,col:'#a6f56b',aim:true,desc:'Fire a wide fan of 9 piercing arrows.'},
+  volley:{icon:'🎯',name:'Volley',cd:5,col:'#a6f56b',aim:true,desc:'Fire 9 arrows in a wide fan. They go through enemies.'},
   trap:{icon:'❄️',name:'Frost Trap',cd:8,col:'#9be8ff',target:true,r:130,desc:'Throw a trap. When an enemy steps on it, it explodes and freezes everything nearby.'},
   meteor:{icon:'☄️',name:'Meteor',cd:9,col:'#ff7a59',target:true,r:100,desc:'Call down a meteor at the cursor. Heavy area damage.'},
   frost:{icon:'🧊',name:'Frost Nova',cd:13,col:'#9be8ff',target:true,r:140,desc:'Freeze every enemy in an area at the cursor.'},
   charge:{icon:'🛡️',name:'Shield Charge',cd:7,col:'#5cc8ff',aim:true,desc:'Charge forward, smashing enemies aside and stunning them.'},
-  bastion:{icon:'🏰',name:'Iron Bastion',cd:15,col:'#5cc8ff',desc:'Gain a shield worth 40% max HP and taunt nearby enemies away from the Gate for 6s.'},
+  bastion:{icon:'🏰',name:'Iron Bastion',cd:15,col:'#5cc8ff',desc:'Gain a shield worth 40% max HP and make nearby enemies attack you instead of the Gate for 6s.'},
   chainstorm:{icon:'⚡',name:'Chain Storm',cd:10,col:'#9be8ff',target:true,r:260,desc:'8 lightning bolts strike enemies around the cursor.'},
   totem:{icon:'🌿',name:'Healing Totem',cd:18,col:'#7ff3e1',desc:'Place a totem that heals you, your army and the Gate for 8s.'},
   golem:{icon:'🗿',name:'Spirit Golem',cd:22,col:'#b48cff',desc:'Summon a stone golem that smashes enemies for 14s.'},
@@ -1306,7 +1306,7 @@ const SKILLS={
 };
 const POOL=['chainstorm','totem','golem','poison','tornado','goldrush','timewarp','meteor','frost'];
 const MASTERY_XP=[0,250,700,1400,2400,3800,5600,8000,11000,15000];
-const MASTERY_REW=['','+5% damage','Crimson skin','+10% max HP','+1 card reroll each wave','Shadow skin','+5% damage','Start every run with a relic','+10% max HP','Golden skin'];
+const MASTERY_REW=['','+5% damage','Crimson skin','+10% max HP','+1 card change each wave','Shadow skin','+5% damage','Start every run with a relic','+10% max HP','Golden skin'];
 const SKINS={default:{name:'Classic',f:'',lv:1,col:'#8f98c9'},crimson:{name:'Crimson',f:'hue-rotate(140deg) saturate(1.25)',lv:3,col:'#ff5f7a'},shadow:{name:'Shadow',f:'saturate(.3) brightness(.78) contrast(1.25)',lv:6,col:'#4a4f6e'},golden:{name:'Golden',f:'sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.08)',lv:10,col:'#ffd166'},
  neon:{name:'Neon',f:'hue-rotate(95deg) saturate(1.9) brightness(1.12)',lv:99,gem:60,col:'#7dff9a'},ember:{name:'Ember',f:'hue-rotate(-150deg) saturate(1.9) brightness(1.1)',lv:99,gem:60,col:'#ff7a59'},
  glacier:{name:'Glacier',f:'hue-rotate(35deg) saturate(1.3) brightness(1.3)',lv:99,gem:80,col:'#9be8ff'},royal:{name:'Royal',f:'hue-rotate(-95deg) saturate(1.6)',lv:99,gem:80,col:'#b48cff'},
@@ -1432,27 +1432,27 @@ function showGems(){MENU='gems';P.own=P.own||{};
   <div class="howTabs">${tab('skins','SKINS')}${tab('bundles','BUNDLES')}</div>${GEMTAB==='bundles'?packs:skins}
   <div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
 
-const ASC=['Normal','Enemies +15% HP','Elites appear twice as often','Gate −20% max HP','Enemies move 12% faster','Bosses attack 25% more often','Recruits cost 20% more','Enemies deal +20% damage','Fewer treasure chests','Your regeneration is halved','Enemies +25% HP'];
+const ASC=['Normal','Enemies +15% HP','Elites appear twice as often','Gate −20% max HP','Enemies move 12% faster','Bosses attack 25% more often','Soldiers cost 20% more','Enemies deal +20% damage','Fewer treasure chests','You heal half as fast','Enemies +25% HP'];
 const DAILY_MODS={
   glass:{icon:'🗡️',name:'Glass Cannon',d:'+60% hero damage, −40% hero max HP'},
   swarm:{icon:'🐜',name:'Swarm',d:'40% more enemies, but −25% HP'},
   elites:{icon:'💎',name:'Elite Hunt',d:'Elites 3× more common, +50% gold'},
   haste:{icon:'⚡',name:'Haste',d:'Enemies and your hero move 20% faster'},
-  golden:{icon:'💰',name:'Golden Age',d:'+100% gold, recruits cost 50% more'},
+  golden:{icon:'💰',name:'Golden Age',d:'+100% gold, soldiers cost 50% more'},
   chain:{icon:'💥',name:'Chain Reaction',d:'Enemies explode on death, hurting nearby enemies'},
   giants:{icon:'🦣',name:'Giants',d:'Enemies +50% HP and +60% XP'},
   spells:{icon:'🔮',name:'Spellstorm',d:'Skills recharge 40% faster'},
 };
 const QUEST_T=[
-  {t:'kills',n:[600,1200,2000],r:[30,50,80],d:n=>`Slay ${n} enemies`},
-  {t:'herokills',n:[400,900],r:[35,60],hero:true,d:(n,h)=>`Slay ${n} enemies as ${HEROES[h].name}`},
+  {t:'kills',n:[600,1200,2000],r:[30,50,80],d:n=>`Kill ${n} enemies`},
+  {t:'herokills',n:[400,900],r:[35,60],hero:true,d:(n,h)=>`Kill ${n} enemies as ${HEROES[h].name}`},
   {t:'wave',n:[8,12,16],r:[30,50,80],d:n=>`Reach wave ${n} in one run`},
   {t:'elites',n:[10,20],r:[35,60],d:n=>`Defeat ${n} elites`},
   {t:'bosses',n:[2,4],r:[40,70],d:n=>`Defeat ${n} bosses`},
   {t:'combo',n:[150,300],r:[30,60],d:n=>`Reach a ${n}-kill combo`},
   {t:'casts',n:[50,120],r:[30,55],d:n=>`Cast skills ${n} times`},
   {t:'evo',n:[1],r:[60],d:()=>`Evolve a weapon`},
-  {t:'star3',n:[1],r:[45],d:()=>`Merge a ★★★ unit`},
+  {t:'star3',n:[1],r:[45],d:()=>`Merge a ★★★ soldier`},
   {t:'gold',n:[1500,3000],r:[30,55],d:n=>`Earn ${n} gold in one run`},
   {t:'treasure',n:[1,3],r:[30,60],d:n=>`Catch ${n} Treasure Goblin${n>1?'s':''}`},
 ];
@@ -1645,7 +1645,7 @@ function unitCost(t){let c=UNIT[t].cost*(1+0.06*S.wave)*armyTax();if(has('banner
 const sellValue = u => u.paid!==undefined?u.paid:Math.round(UNIT[u.type].cost*(1+0.06*S.wave))*[1,3,9][u.star-1];
 const repairCost = () => 12+3*S.wave;
 const EARLY_A=1.5,EARLY_B=0.3;
-const DIFFS={easy:{name:'EASY',col:'#3ef2d0',d:'Fewer and weaker enemies · the Gate survives two killing blows · Shards ×0.8',hp:0.85,sh:0.8,ls:2},normal:{name:'NORMAL',col:'#cfd4ff',d:'Gentle first waves · the Gate survives one killing blow',hp:1,sh:1,ls:1},hard:{name:'HARD',col:'#ff5fa2',d:'Full hordes from wave 1 · tougher enemies · no second chance · Shards ×1.25',hp:1.1,sh:1.25,ls:0}},DIFF_KEYS=['easy','normal','hard'];
+const DIFFS={easy:{name:'EASY',col:'#3ef2d0',d:'Fewer and weaker enemies · the Gate survives two killing blows · Shards ×0.8',hp:0.85,sh:0.8,ls:2},normal:{name:'NORMAL',col:'#cfd4ff',d:'Easier first waves · the Gate survives one deadly hit',hp:1,sh:1,ls:1},hard:{name:'HARD',col:'#ff5fa2',d:'Full hordes from wave 1 · tougher enemies · no second chance · Shards ×1.25',hp:1.1,sh:1.25,ls:0}},DIFF_KEYS=['easy','normal','hard'];
 const diffK = () => (S.asc>0||S.daily)?null:(DIFFS[S.diff]?S.diff:'normal');
 const ease = w => {const k=diffK();return !k||k==='hard'?1:k==='easy'?clamp(0.32+0.04*w,0.32,0.75):clamp(0.38+0.05*w,0.38,1);};
 /* the hero takes less damage in the early waves on Easy and Normal, and bosses are softer until wave 10 */
@@ -2872,7 +2872,7 @@ function moveTo(e,tx,ty,h,m=1){const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(
 function coreDist(e){return Math.hypot(e.x-CORE.x,(e.y-CORE.y)*1.5)-CORE.r;}
 
 /* ================= spawning ================= */
-const THEMES={bat:'Bat swarm — they dive straight at you!',wolf:'Wolf packs are hunting you!',slime:'Slime tide — they split when slain.',skel:'Bone archers — close the distance!',bomber:'Boomshrooms — pop them away from the Gate!',brute:'Orc warband — heavy hitters incoming.',charger:'Tusker stampede — sidestep the charge!',shield:'Shield wall — strike them from behind.',shaman:'Hex coven — kill the healers first!'};
+const THEMES={bat:'Bat swarm — they dive straight at you!',wolf:'Wolf packs are hunting you!',slime:'Slime tide — they split when killed.',skel:'Bone archers — get close to them!',bomber:'Boomshrooms — pop them away from the Gate!',brute:'Orc warband — heavy hitters incoming.',charger:'Tusker stampede — dodge them!',shield:'Shield wall — strike them from behind.',shaman:'Hex coven — kill the healers first!'};
 function basePool(w){return {goblin:10,bat:w>=2?5:3,slime:w>=2?3:0,wolf:w>=3?4.5:w>=2?2.5:0,skel:w>=3?4:0,bomber:w>=3?2.6:0,brute:w>=4?2+w*0.1:0,charger:w>=5?1.8:0,shield:w>=6?2.2:0,shaman:w>=7?1.4:0};}
 function spawnPool(w){const R=MAPS[S.map].roster;if(R){const q={};for(const k in R)if(w>=R[k][0])q[k]=R[k][1]*(k==='brute'?1+w*0.04:1);if(WV&&WV.theme&&q[WV.theme])q[WV.theme]=q[WV.theme]*3+4;return q;}
   const p=basePool(w),b=MAPS[S.map].bias;if(b)for(const k in b)if(p[k])p[k]*=b[k];const ex=MAPS[S.map].extra;if(ex)for(const k in ex)if(w>=ex[k][0])p[k]=ex[k][1];if(WV&&WV.theme&&p[WV.theme])p[WV.theme]=p[WV.theme]*3+4;return p;}
@@ -2918,9 +2918,9 @@ function spawnTick(h){
     else if(ek===0){const p=edgePoint(Math.random()<0.5?0.1:0.5);spawnEnemy('tgoblin',p.x<CORE.x?CORE.x-760:CORE.x+760,clamp(p.y,AR.y0+40,AR.y1-40));banner('TREASURE GOBLIN!','Catch it before it escapes — it carries a chest!','#ffd166');AU.coin();AU.warn();}
     else if(ek===1){const side=Math.random()<0.5?0.1:0.5, p=edgePoint(side), n=w<2?8:Math.round(12+w*1.2), kind=w>=6&&Math.random()<0.5?'wolf':'bat';
       for(let i=0;i<n;i++)spawnEnemy(kind,p.x+rand(-60,60),clamp(p.y+rand(-120,120),AR.y0,AR.y1));
-      banner('AMBUSH!',`A ${kind==='bat'?'swarm of bats':'wolf pack'} attacks from the ${p.x<CORE.x?'west':'east'}!`,'#ff5fa2');AU.horn();
+      banner('SURPRISE ATTACK!',`A ${kind==='bat'?'swarm of bats':'wolf pack'} attacks from the ${p.x<CORE.x?'west':'east'}!`,'#ff5fa2');AU.horn();
     }else{const p=edgePoint(),pool=spawnPool(w);delete pool.bat;const k=wpick(pool)||'goblin';const e=spawnEnemy(k,p.x,clamp(p.y,AR.y0,AR.y1),{elite:true,guaranteed:true});
-      banner('ELITE INCOMING',`${AFFIX[e.affix].lbl} ${ED[k].name} — slay it for a treasure chest!`,AFFIX[e.affix].col);AU.warn();}
+      banner('ELITE INCOMING',`${AFFIX[e.affix].lbl} ${ED[k].name} — kill it for a treasure chest!`,AFFIX[e.affix].col);AU.warn();}
   }
 }
 
@@ -3233,13 +3233,13 @@ function updateAmbient(h){
 function inPool(x,y){for(const p of POOLS){const dx=(x-p.x)/p.rx,dy=(y-p.y)/p.ry;if(dx*dx+dy*dy<1)return p;}return null;}
 function pushOut(e,rr){for(const o of OBST){const dx=e.x-o.x,dy=(e.y-o.y)*1.6,R=o.r+rr;if(dx>R||dx<-R||dy>R||dy<-R)continue;const d2=dx*dx+dy*dy;if(d2<R*R){const d=Math.sqrt(d2)||0.01,k=(R-d)/d;e.x+=dx*k;e.y+=dy*k/1.6;}}}
 function freeSpot(dMin,dMax){for(let i=0;i<40;i++){const a=rand(0,Math.PI*2),d=rand(dMin,dMax),p={x:clamp(CORE.x+Math.cos(a)*d,AR.x0+60,AR.x1-60),y:clamp(CORE.y+Math.sin(a)*d*0.62,AR.y0+60,AR.y1-60)};if(inPool(p.x,p.y))continue;pushOut(p,34);return p;}return {x:CORE.x+520,y:CORE.y};}
-const SHRINES={fury:{icon:'⚔️',name:'SHRINE OF FURY',d:'+60% damage for 25 seconds',col:'#ff5fa2'},haste:{icon:'💨',name:'SHRINE OF HASTE',d:'+35% move and attack speed for 25 seconds',col:'#5cc8ff'},mend:{icon:'💚',name:'SHRINE OF MENDING',d:'Hero fully healed · Gate repaired 15%',col:'#7ff3e1'},fortune:{icon:'💰',name:'SHRINE OF FORTUNE',d:'A pile of gold!',col:'#ffd166'}};
+const SHRINES={fury:{icon:'⚔️',name:'SHRINE OF POWER',d:'+60% damage for 25 seconds',col:'#ff5fa2'},haste:{icon:'💨',name:'SHRINE OF SPEED',d:'+35% move and attack speed for 25 seconds',col:'#5cc8ff'},mend:{icon:'💚',name:'SHRINE OF HEALING',d:'Hero fully healed · Gate repaired 15%',col:'#7ff3e1'},fortune:{icon:'💰',name:'SHRINE OF GOLD',d:'A pile of gold!',col:'#ffd166'}};
 const BOSS_LINE={king:'"Your Gate will make a fine throne."',colossus:'"Bones remember. Bones return."',witch:'"I have seen your Gate fall in every future."',demon:'"I was sealed behind that Gate. Open it."',crystalcol:'"The deep stone remembers you."',frostwitch:'"Winter does not bargain."',sandking:'"The dunes swallow every wall."',plaguewitch:'"Breathe deep, little warden."',stormlord:'"I am the thunder before the fall."'};
 function spawnWorld(){
   const w=S.wave;F.orbs=[];F.orbTip=0;F.shrines=[];F.buff={};F.onIce=false;F.poolT=0;F.turT=1;
   const ks=shuffle(Object.keys(SHRINES));for(let i=0;i<2;i++){const p=freeSpot(520,1250);F.shrines.push({x:p.x,y:p.y,k:ks[i],t:rand(0,6)});}
   if(bossFor(w)||modeIs('siege'))return;
-  if(w>=3){const n=w>=9?2:1;for(let i=0;i<n;i++){const p=freeSpot(700,1000);spawnEnemy('nest',p.x,p.y);}setTimeout(()=>{if(S.phase==='battle'&&S.wave===w)toast('An enemy nest appeared — destroy it to thin the horde','bad');},2600);}
+  if(w>=3){const n=w>=9?2:1;for(let i=0;i<n;i++){const p=freeSpot(700,1000);spawnEnemy('nest',p.x,p.y);}setTimeout(()=>{if(S.phase==='battle'&&S.wave===w)toast('An enemy nest appeared — destroy it to get fewer enemies','bad');},2600);}
   if(w>=2&&Math.random()<0.4){const p=freeSpot(850,1400);F.chests.push({x:p.x,y:p.y,legend:false,t:0,far:true});setTimeout(()=>{if(S.phase==='battle'&&S.wave===w)toast('A lost chest appeared — check the minimap','good');},4200);}
 }
 function nestAI(e,h){e.moving=false;e.nT=(e.nT===undefined?3:e.nT)-h;if(e.nT<=0&&F.enemies.length<140){e.nT=2.6;const k=wpick(spawnPool(S.wave))||'goblin';const s=spawnEnemy(k,e.x+rand(-34,34),e.y+rand(12,34));s.stun=0.3;e.atkAnim=1;burst(e.x,e.y-30,'#ff5fa2',6,120);}}
@@ -3258,7 +3258,7 @@ const BARK={
  arcanist:{start:['The stars are restless tonight.','Fascinating. More test subjects.','Stand behind me.'],low:['My wards are failing!','This was not in the books…'],boss:['Remarkable specimen.','Let us see how it burns.'],elite:['As calculated.','Ashes, as predicted.'],shrine:['Ah. Raw mana.'],win:['The heavens approve.']},
  warden:{start:['I am the wall.','They shall not pass.','Come. Break upon me.'],low:['The wall… holds.','Cracked. Not broken.'],boss:['Finally. A worthy weight.','Bigger walls have fallen. Not this one.'],elite:['Rubble.','Stand down.'],shrine:['Strength for the wall.'],win:['The wall stands.']}
 };
-const UBARK={knight:['Shield wall!','Behind me!'],archer:['Loosing!','Arrows ready.'],rogue:['Easy coin.','Stab first.'],mage:['Burn!','Stand clear.'],cleric:['Light mend you.','Hold on, I am here.'],guard:['None shall pass.','Brace!'],
+const UBARK={knight:['Shield wall!','Behind me!'],archer:['Firing!','Arrows ready.'],rogue:['Easy coin.','Stab first.'],mage:['Burn!','Stand clear.'],cleric:['Light mend you.','Hold on, I am here.'],guard:['None shall pass.','Brace!'],
  paladin:['Strike me. I dare you.','By oath and steel!'],sniper:['Target marked.','One shot.'],berserker:['MORE! MORE!','Blood makes me faster!'],frostmage:['Freeze.','Winter comes with me.'],warpriest:['Be blessed. Now fight!','Faith hits harder.']};
 const UNAMES=['Aldric','Brenna','Corwin','Dalia','Edric','Faye','Garrick','Hilde','Ivo','Jora','Kael','Lysa','Marek','Nessa','Orin','Petra','Quill','Rhea','Soren','Tilda','Ulric','Vanya','Wren','Yara','Bram','Cyra','Doran','Elsa','Finn','Greta','Hale','Isolde'];
 function unitName(){const used=new Set((S.army||[]).map(u=>u.nm));const free=UNAMES.filter(n=>!used.has(n));const L=free.length?free:UNAMES;return L[Math.floor(Math.random()*L.length)];}
@@ -3317,7 +3317,7 @@ function worldTick(h){
     if(best){F.turT=1.3-0.2*tl;F.bolts.push({x1:CORE.x,y1:CORE.y-78,x2:best.x,y2:best.y-best.h*best.sc*0.5,life:.2,max:.2});hitEnemy(best,hs().atk*(0.9+0.6*(tl-1)),'bolt',{});}else F.turT=0.25;}}
 }
 /* power orbs: dropped by some kills, picked up by walking over them. They give the player a reason to move, not only to hit. */
-const ORBS={fury:{icon:'⚔️',col:'#ff5fa2',txt:'FURY! +60% DAMAGE'},haste:{icon:'💨',col:'#5cc8ff',txt:'HASTE! FASTER'},mend:{icon:'💚',col:'#7dffb0',txt:'+30% HEALTH'},coin:{icon:'💰',col:'#ffd166',txt:'GOLD!'}};
+const ORBS={fury:{icon:'⚔️',col:'#ff5fa2',txt:'POWER! +60% DAMAGE'},haste:{icon:'💨',col:'#5cc8ff',txt:'SPEED UP!'},mend:{icon:'💚',col:'#7dffb0',txt:'+30% HEALTH'},coin:{icon:'💰',col:'#ffd166',txt:'GOLD!'}};
 function dropOrb(x,y,sure){if(TEST.turbo||S.phase!=='battle')return;F.orbs=F.orbs||[];if(F.orbs.length>=4||(!sure&&Math.random()>0.045))return;const K=Object.keys(ORBS);F.orbs.push({x,y,k:K[Math.floor(Math.random()*K.length)],life:14,t:Math.random()*6});if(!P.tips.orb&&!F.orbTip){F.orbTip=1;toast('A power orb dropped. Walk over it to grab it!','good');}}
 function drawOrbs(c){for(const o of F.orbs||[]){const O=ORBS[o.k],bob=Math.sin(F.t*4+o.t)*5,a=o.life<3?0.35+0.65*Math.abs(Math.sin(F.t*9)):1;c.save();c.globalAlpha=a*0.35;c.fillStyle=O.col;c.beginPath();c.arc(o.x,o.y-24+bob,22+Math.sin(F.t*5+o.t)*3,0,7);c.fill();c.globalAlpha=a;c.strokeStyle=O.col;c.lineWidth=3;c.beginPath();c.arc(o.x,o.y-24+bob,15,0,7);c.stroke();c.fillStyle='rgba(8,10,34,.85)';c.fill();c.font='17px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(O.icon,o.x,o.y-23+bob);c.globalAlpha=a*0.5;c.strokeStyle=O.col;c.lineWidth=2;c.beginPath();c.ellipse(o.x,o.y+2,16,6,0,0,7);c.stroke();c.restore();}}
 function drawShrines(c){drawOrbs(c);for(const s of F.shrines||[]){const D=SHRINES[s.k],bob=Math.sin(F.t*3+s.t)*5;
@@ -3333,9 +3333,9 @@ function showIntro(){MENU='intro';overlay(`<div class="modal" style="width:820px
 const bestWave=()=>Math.max(0,...Object.values(P.best||{}));
 const UNLOCKS=[
   {id:'frostbite',need:()=>P.stats.runs>=1,txt:'Finish your first run'},
-  {id:'reaper',need:()=>P.stats.kills>=300,txt:'Slay 300 enemies in total'},
+  {id:'reaper',need:()=>P.stats.kills>=300,txt:'Kill 300 enemies in total'},
   {id:'turret',need:()=>bestWave()>=5,txt:'Reach wave 5'},
-  {id:'echo',need:()=>P.stats.kills>=1500,txt:'Slay 1,500 enemies in total'},
+  {id:'echo',need:()=>P.stats.kills>=1500,txt:'Kill 1,500 enemies in total'},
   {id:'glass',need:()=>bestWave()>=10,txt:'Reach wave 10'},
   {id:'hc',need:()=>mLevel('captain')>=2,txt:'Reach Captain Mastery 2'},
   {id:'hr',need:()=>mLevel('ranger')>=2,txt:'Reach Ranger Mastery 2'},
@@ -3385,16 +3385,16 @@ function showMissions(){MENU='missions';ensureQuests();const li=loginInfo(),di=d
    <div class="msMods">${di.mods.map(m=>`<div><i>${DAILY_MODS[m].icon}</i><b>${DAILY_MODS[m].name}</b><span>${DAILY_MODS[m].d}</span></div>`).join('')}</div>
    <div class="msStats"><div><small>GOAL</small><b>Wave 10</b></div><div><small>REWARD</small><b>${ICON_SHARD} 100</b></div><div><small>BEST TODAY</small><b>Wave ${best}</b></div></div>
    <button class="btn mbtn pink" data-act="daily">PLAY DAILY ▶</button></div>
-  <div class="msBount"><div class="msTag">📜 BOUNTIES <em>${P.bounties||0} completed</em></div>${q}<div class="msNote">Bounties fill up while you play any mode. A new one replaces each finished one.</div></div></div>
+  <div class="msBount"><div class="msTag">📜 QUESTS <em>${P.bounties||0} completed</em></div>${q}<div class="msNote">Quests fill up while you play any mode. A new one replaces each finished one.</div></div></div>
   <div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
 /* ================= pacts, training checklist ================= */
 function openPact(){const ch=shuffle(Object.keys(DAILY_MODS).filter(m=>!S.mods.includes(m))).slice(0,2);if(!ch.length){S.pactWave=S.wave;openShop();return;}
   S.modal='pact';S.pactCh=ch;AU.levelup();
-  overlay(`<div class="modal" style="width:960px;background:linear-gradient(180deg,rgba(52,30,96,.94),rgba(16,22,66,.96))"><div class="lvTitle" style="color:#d4c2ff">A PACT IS OFFERED</div><p>The boss is dead. Something in the dark offers you a bargain for the rest of this run.</p>
-  <div class="pactRow">${ch.map((m,i)=>`<div class="card" style="--rc:#b48cff;animation-delay:${i*0.06}s" data-act="pact" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">PACT</span><div class="ci">${DAILY_MODS[m].icon}</div><div class="cn">${DAILY_MODS[m].name}</div><div class="cl">+40 GOLD NOW</div><div class="cd">${DAILY_MODS[m].d}</div></div>`).join('')}
+  overlay(`<div class="modal" style="width:960px;background:linear-gradient(180deg,rgba(52,30,96,.94),rgba(16,22,66,.96))"><div class="lvTitle" style="color:#d4c2ff">A DEAL IS OFFERED</div><p>The boss is dead. Something in the dark offers you a deal for the rest of this run.</p>
+  <div class="pactRow">${ch.map((m,i)=>`<div class="card" style="--rc:#b48cff;animation-delay:${i*0.06}s" data-act="pact" data-arg="${i}"><span class="ck">${i+1}</span><span class="cr">DEAL</span><div class="ci">${DAILY_MODS[m].icon}</div><div class="cn">${DAILY_MODS[m].name}</div><div class="cl">+40 GOLD NOW</div><div class="cd">${DAILY_MODS[m].d}</div></div>`).join('')}
   <div class="card" style="--rc:#8f98c9;animation-delay:.12s" data-act="pact" data-arg="2"><span class="ck">3</span><span class="cr">REFUSE</span><div class="ci">🚪</div><div class="cn">Walk Away</div><div class="cl">NO CHANGE</div><div class="cd">Keep the run exactly as it is.</div></div></div></div>`);}
 function pickPact(i){if(S.modal!=='pact')return;const m=S.pactCh[i];S.pactWave=S.wave;S.modal=null;hideOverlay();
-  if(m){S.mods.push(m);S.gold+=40;HSC=null;refreshHero(false);AU.evo();toast(`Pact sealed: ${DAILY_MODS[m].name}`,'good');}
+  if(m){S.mods.push(m);S.gold+=40;HSC=null;refreshHero(false);AU.evo();toast(`Deal accepted: ${DAILY_MODS[m].name}`,'good');}
   renderBuild();openShop();}
 const TUT=[['move','Move',()=>TOUCH?'drag the left side':'W A S D'],['atk','Defeat an enemy',()=>TOUCH?'automatic when close':'hold click or SPACE'],['dash','Dash',()=>TOUCH?'tap the dash button':'SHIFT'],['skill','Use a skill',()=>TOUCH?'tap a skill button':'Q · E · R'],['shrine','Step on a shrine',()=>'◆ on the minimap'],['shop','Open the shop',()=>TOUCH?'tap SHOP':'B']];
 function tutTick(hr){const t=F.tut;if(hr&&hr.moving)t.move=1;if(S.stats.heroKills>0)t.atk=1;if(S.cd.dash>0)t.dash=1;if(S.stats.casts>0)t.skill=1;if(F.shrineUsed)t.shrine=1;
@@ -3534,7 +3534,7 @@ function drawEndFx(c){const fx=F.endFx;if(!fx||(S.phase!=='over'&&S.phase!=='vic
     const gx=CORE.x-CAM.x,gy=CORE.y-CAM.y,pg=c.createLinearGradient(gx-80,0,gx+80,0);pg.addColorStop(0,'rgba(255,255,255,0)');pg.addColorStop(.5,`rgba(190,255,240,${0.5*a})`);pg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=pg;c.fillRect(gx-80,0,160,Math.max(0,gy-40));}
   const txt=lose?'THE GATE HAS FALLEN':(DEMO&&S.wave<20?'DEMO COMPLETE':'THE GATE STANDS'),sc=1+Math.max(0,0.5-t)*1.2;
   c.globalAlpha=a;c.translate(VW/2,330);c.scale(sc,sc);c.font='700 76px Outfit, system-ui, sans-serif';c.textAlign='center';c.lineWidth=10;c.strokeStyle='rgba(5,8,26,.9)';c.strokeText(txt,0,0);c.shadowColor=lose?'#ff5fa2':'#3ef2d0';c.shadowBlur=30;c.fillStyle=lose?'#ff9cc2':'#b8fff0';c.fillText(txt,0,0);c.shadowBlur=0;
-  c.font='700 20px Outfit, system-ui, sans-serif';c.lineWidth=6;const sub=lose?`${HEROES[S.hero].name.toUpperCase()} HELD THE LINE FOR ${S.wave} WAVE${S.wave===1?'':'S'}`:`${S.stats.kills} ENEMIES SLAIN · ${S.wave} WAVES HELD`;c.strokeText(sub,0,54);c.fillStyle='#fff';c.fillText(sub,0,54);c.restore();}
+  c.font='700 20px Outfit, system-ui, sans-serif';c.lineWidth=6;const sub=lose?`${HEROES[S.hero].name.toUpperCase()} HELD THE LINE FOR ${S.wave} WAVE${S.wave===1?'':'S'}`:`${S.stats.kills} ENEMIES KILLED · ${S.wave} WAVES HELD`;c.strokeText(sub,0,54);c.fillStyle='#fff';c.fillText(sub,0,54);c.restore();}
 function update(h){updateCam(h);if(F.endFx)endTick(h);if(F.castFlash>0)F.castFlash-=h;
   F.t+=h;F.shake=Math.max(0,F.shake-h*30);F.coreFlash=Math.max(0,F.coreFlash-h);
   if(F.comboT>0){F.comboT-=h;if(F.comboT<=0)F.combo=0;}
@@ -3800,7 +3800,7 @@ function drawMini(c){
   c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1;c.strokeRect(x+CAM.x*kx+.5,y+CAM.y*ky+.5,VW*kx-1,VH*ky-1);
   const hr=F.hero;if(hr&&hr.alive){c.fillStyle='#fff';circ(c,x+hr.x*kx,y+hr.y*ky,3.4);c.fill();c.strokeStyle='#04161c';c.lineWidth=1;c.stroke();}
   c.restore();
-  {let by=238;c.font='700 12px Outfit, system-ui, sans-serif';c.textAlign='right';const bf=F.buff||{};for(const [t,lbl,col] of [[bf.fury,'FURY +60% DMG','#ff5fa2'],[bf.haste,'HASTE +35% SPEED','#5cc8ff'],[F.onIce?1:0,'ICE · +30% SPEED','#9be8ff'],[F.heroSlow>0?1:0,'ISLOWED · −35% SPEED','#c9a0ff'],[F.inWell?1:0,'ISPIRIT WELL · +30% DMG','#ff9cc2']]){if(!(t>0))continue;const fl=t===1&&lbl[0]==='I',tx=(lbl.startsWith('IS')?lbl.slice(1):lbl)+(fl?'':' · '+Math.ceil(t)+'s');c.lineWidth=4;c.strokeStyle='rgba(5,8,26,.85)';c.strokeText(tx,VW-18,by);c.fillStyle=col;c.fillText(tx,VW-18,by);by+=20;}}
+  {let by=238;c.font='700 12px Outfit, system-ui, sans-serif';c.textAlign='right';const bf=F.buff||{};for(const [t,lbl,col] of [[bf.fury,'POWER +60% DMG','#ff5fa2'],[bf.haste,'SPEED +35% SPEED','#5cc8ff'],[F.onIce?1:0,'ICE · +30% SPEED','#9be8ff'],[F.heroSlow>0?1:0,'ISLOWED · −35% SPEED','#c9a0ff'],[F.inWell?1:0,'ISPIRIT WELL · +30% DMG','#ff9cc2']]){if(!(t>0))continue;const fl=t===1&&lbl[0]==='I',tx=(lbl.startsWith('IS')?lbl.slice(1):lbl)+(fl?'':' · '+Math.ceil(t)+'s');c.lineWidth=4;c.strokeStyle='rgba(5,8,26,.85)';c.strokeText(tx,VW-18,by);c.fillStyle=col;c.fillText(tx,VW-18,by);by+=20;}}
   const sx=CORE.x-CAM.x,sy=CORE.y-CAM.y;
   if(S.phase==='battle'&&(sx<0||sx>VW||sy<70||sy>VH)){
     const cx=VW/2,cy=470,a=Math.atan2(sy-cy,sx-cx),R=Math.min((VW/2-80)/Math.max(1e-6,Math.abs(Math.cos(a))),(VH/2-130)/Math.max(1e-6,Math.abs(Math.sin(a)))),ax=cx+Math.cos(a)*R,ay=cy+Math.sin(a)*R,hot=F.coreFlash>0;
@@ -3892,7 +3892,7 @@ function render(){
   if(WV&&WV.bossEnt&&WV.bossEnt.alive&&S.phase==='battle'){
     const b=WV.bossEnt,w=620,x=VW/2-w/2,y=118;
     c.fillStyle='rgba(8,10,34,.88)';rr(c,x-10,y-22,w+20,40,10);c.fill();c.strokeStyle=b.enraged?'rgba(255,59,92,.9)':'rgba(255,95,162,.55)';c.lineWidth=1.5;c.stroke();
-    c.font='700 13px Outfit, system-ui, sans-serif';c.textAlign='left';c.fillStyle='#ffb3cf';c.fillText(ED[b.type].name+(b.enraged?' · ENRAGED':''),x,y-6);
+    c.font='700 13px Outfit, system-ui, sans-serif';c.textAlign='left';c.fillStyle='#ffb3cf';c.fillText(ED[b.type].name+(b.enraged?' · ANGRY':''),x,y-6);
     c.textAlign='right';c.fillStyle='#fff';c.fillText(Math.ceil(b.hp)+' / '+Math.ceil(b.maxHp),x+w,y-6);
     c.fillStyle='rgba(255,255,255,.08)';rr(c,x,y,w,10,5);c.fill();
     const gg=c.createLinearGradient(x,0,x+w,0);gg.addColorStop(0,'#ff5fa2');gg.addColorStop(1,'#8b6cff');c.fillStyle=gg;rr(c,x,y,Math.max(2,w*clamp(b.hp/b.maxHp,0,1)),10,5);c.fill();
@@ -4011,7 +4011,7 @@ function recPick(kind,ids){
       if(id==='phoenix'&&heroLow)sc+=20;}
     else if(kind==='gate'){const b=GP[id]||[45,w];sc=b[0];w=b[1];
       if(id==='heart'){sc=coreLow?100:46;w=coreLow?'Your Gate is hurting — it repairs itself':'The Gate keeps repairing itself';}
-      if(id==='forge'){sc=28+8*guards;w=guards?`Empowers your ${guards} guards and their keepers`:'Stronger guards';}
+      if(id==='forge'){sc=28+8*guards;w=guards?`Makes stronger: your ${guards} guards and their fighters`:'Stronger guards';}
       if(id==='time'&&coreLow)sc+=12;}
     if(sc>best){best=sc;bi=i;why=w;}});
   return {i:bi,why};
@@ -4041,7 +4041,7 @@ function renderLevelUp(){
   REC=recPick(sk?'skill':'card',S.choices);
   overlay(`<div class="modal" style="width:${S.choices.length>3?1060:880}px;background:linear-gradient(180deg,rgba(34,42,112,.92),rgba(16,22,66,.95))"><div class="lvTitle">${sk?'NEW SKILL!':lv===1?'STARTING POWER':`LEVEL ${lv}!`}</div><p>${sk?'Pick a new skill for your F slot — it stays for the whole run':lv===1?'Choose the power that shapes this run':'Choose an upgrade'}${S.pending>1?` · ${S.pending-1} more after this`:''}</p>
   <div class="cards" style="grid-template-columns:repeat(${S.choices.length},1fr)">${S.choices.map(cardHTML).join('')}</div>
-  <div class="mbtns"><button class="btn mbtn ghost small" data-act="cardReroll" ${S.cardReroll>0?'':'disabled'}>REROLL (${S.cardReroll}) · R</button></div></div>`);
+  <div class="mbtns"><button class="btn mbtn ghost small" data-act="cardReroll" ${S.cardReroll>0?'':'disabled'}>NEW CARDS (${S.cardReroll}) · R</button></div></div>`);
 }
 function pickCard(i){
   if(S.modal!=='levelup')return;const id=S.choices[i];if(!id)return;
@@ -4150,7 +4150,7 @@ function endHTML(sh){
   const rh=unlockHTML()+retainHTML();let h=shardHTML(sh)+rh;
   if(S.mxpGain>0){const lv=mLevel(S.hero),x=P.hxp[S.hero]||0,cur=MASTERY_XP[lv-1]||0,nx=MASTERY_XP[lv]||cur,pc=lv>=10?100:Math.round((x-cur)/(nx-cur)*100);
     h+=`<div class="mastery" style="max-width:560px;margin:12px auto 0"><img src="${IMG[S.hero]}" style="width:40px;height:40px"><div class="mb2"><div class="ml" style="color:${HEROES[S.hero].col}">${HEROES[S.hero].name.toUpperCase()} MASTERY ${lv} · +${S.mxpGain} XP</div><div class="qbar"><i style="width:${pc}%"></i></div><div class="mt">${S.mLvUp?`LEVEL UP! Unlocked: ${MASTERY_REW[S.mLvUp-1]}`:lv<10?`Next (LV ${lv+1}): ${MASTERY_REW[lv]}`:'MAX MASTERY'}</div></div></div>`;}
-  if(S.questsDone&&S.questsDone.length)h+=`<div style="margin-top:10px">${S.questsDone.map(q=>`<div class="shardLine" style="margin-top:6px;background:rgba(62,242,208,.1);border-color:rgba(62,242,208,.45);color:#b8fff0">📜 Bounty complete: ${questText(q)} · +${q.r}</div>`).join('')}</div>`;
+  if(S.questsDone&&S.questsDone.length)h+=`<div style="margin-top:10px">${S.questsDone.map(q=>`<div class="shardLine" style="margin-top:6px;background:rgba(62,242,208,.1);border-color:rgba(62,242,208,.45);color:#b8fff0">📜 Quest complete: ${questText(q)} · +${q.r}</div>`).join('')}</div>`;
   if(S.ascUnlocked)h+=`<div class="shardLine" style="margin-top:8px;background:rgba(255,95,122,.12);border-color:rgba(255,95,122,.5);color:#ffc2cf">🔺 ASCENSION ${S.ascUnlocked} unlocked on ${MAPS[S.map].name}</div>`;
   if(S.dailyReward)h+=`<div class="shardLine" style="margin-top:8px">📅 Daily reward +${S.dailyReward} shards</div>`;
   return h;
@@ -4201,7 +4201,7 @@ function endWave(){
 }
 /* ---------- Gate powers: the Gate fights back and the player shapes it ---------- */
 const GATE_POW={laser:{icon:'🔆',name:'Prism Beam',col:'#3ef2d0',d:'The Gate fires a beam at the nearest enemy every second.'},storm:{icon:'⚡',name:'Storm Crown',col:'#ffd166',d:'Every 6 seconds lightning strikes four enemies near the Gate.'},time:{icon:'⏳',name:'Time Ward',col:'#9be8ff',d:'Enemies close to the Gate are slowed.'},
- pulse:{icon:'💥',name:'Wrath Pulse',col:'#ff5fa2',d:'Every 9 seconds a shockwave hurts and throws back everything around the Gate.'},heart:{icon:'💗',name:'Living Heart',col:'#7dffb0',d:'The Gate heals 1% per second and its ring heals you and your army twice as fast.'},forge:{icon:'⚒️',name:'War Forge',col:'#b48cff',d:'Guards and their keepers deal 35% more damage.'},
+ pulse:{icon:'💥',name:'Wrath Pulse',col:'#ff5fa2',d:'Every 9 seconds a shockwave hurts and throws back everything around the Gate.'},heart:{icon:'💗',name:'Living Heart',col:'#7dffb0',d:'The Gate heals 1% per second and its ring heals you and your army twice as fast.'},forge:{icon:'⚒️',name:'War Forge',col:'#b48cff',d:'Guards and their fighters deal 35% more damage.'},
  thorn:{icon:'🪞',name:'Mirror Wards',col:'#9be8ff',d:'Every enemy that strikes the Gate is struck back at once.'},mint:{icon:'🪙',name:'Golden Vein',col:'#ffd166',d:'Every 10 seconds of battle the Gate gives you gold.'}};
 const GP_WAVES=[2,5,10,15];
 const gpHas = k => !!(S.gatePow&&S.gatePow.includes(k));
@@ -4241,7 +4241,7 @@ function swapHero(uid){const hr=F.hero;if(S.phase!=='battle'||!hr||!hr.alive||S.
 /* ---------- rally, wave challenges, road events ---------- */
 const RALLY_R=235,RALLY=1.15;
 function mkChal(){if(S.wave<2||!WV||WV.boss||S.daily)return null;const w=S.wave,k=['kills','gate','combo'][Math.floor(Math.random()*3)],rew=Math.round(10+2.2*w);
-  if(k==='kills'){const n=Math.round(10+2.5*w);return {k,goal:n,T:25,base:S.stats.kills,rew,txt:`Slay ${n} enemies in 25s`,t:0};}
+  if(k==='kills'){const n=Math.round(10+2.5*w);return {k,goal:n,T:25,base:S.stats.kills,rew,txt:`Kill ${n} enemies in 25s`,t:0};}
   if(k==='gate')return {k,T:35,rew,txt:'Keep the Gate untouched for 35s',t:0};
   const n=Math.round(20+2*w);return {k,goal:n,T:0,rew,txt:`Reach a ${n}-kill combo`,t:0};}
 function chalTick(h){const c=WV&&WV.ch;if(!c||S.phase!=='battle')return;if(c.end){c.endT-=h;if(c.endT<=0)WV.ch=null;return;}c.t+=h;
@@ -4261,14 +4261,14 @@ const EVENTS=[
  {id:'altar',icon:'🩸',name:'Blood Altar',txt:'An old altar hums. It wants something from the Gate.',o:[
   {n:'Offer blood',l:'GATE −30% HEALTH',d:'Your hero deals +16% damage for the rest of the run.',can:()=>S.core.hp>S.core.max*0.4,f:()=>{S.core.hp-=S.core.max*0.3;S.train.atk+=2;HSC=null;toast('The altar accepts. +16% hero damage','good');}},
   {n:'Leave it alone',l:'NO CHANGE',d:'Some doors are better left shut.',f:()=>{}}]},
- {id:'deserter',icon:'🏳️',name:'A Deserter',txt:'A soldier from a fallen fort begs to join you, or to buy passage.',o:[
-  {n:'Take them in',l:'FREE RECRUIT',d:'A random soldier joins your army.',can:()=>S.army.length<ARMY_HARD,f:()=>{const k=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest'][Math.floor(Math.random()*10)];summon(k,1,0);syncField(true);toast(`${UNIT[k].name} joined your army`,'good');}},
+ {id:'deserter',icon:'🏳️',name:'A Lost Soldier',txt:'A soldier from a fallen fort asks to join you, or to pay and pass.',o:[
+  {n:'Take them in',l:'FREE SOLDIER',d:'A random soldier joins your army.',can:()=>S.army.length<ARMY_HARD,f:()=>{const k=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest'][Math.floor(Math.random()*10)];summon(k,1,0);syncField(true);toast(`${UNIT[k].name} joined your army`,'good');}},
   {n:'Take their gold',l:'+35 GOLD',d:'They pay and walk on.',f:()=>{S.gold+=35;}}]},
  {id:'engineer',icon:'🛠️',name:'Old Engineer',txt:'A grey-haired builder looks over your defenses and tuts.',o:[
   {n:'Upgrade a guard',l:'+1 LEVEL',d:'One random guard below level 3 is upgraded.',can:()=>(S.towers||[]).some(t=>t.guard&&t.lv<3),f:()=>{const L=S.towers.filter(t=>t.guard&&t.lv<3),t=L[Math.floor(Math.random()*L.length)];t.lv++;t.maxHp=towerHp(t.k,t.lv);t.hp=t.maxHp;toast(`${GUARD_NAME[t.k]} upgraded to level ${t.lv}`,'good');}},
   {n:'Repair everything',l:'FULL REPAIR',d:'All defenses to full health and the Gate +25%.',f:()=>{for(const t of S.towers||[]){t.maxHp=towerHp(t.k,t.lv);t.hp=t.maxHp;}S.core.hp=Math.min(S.core.max,S.core.hp+S.core.max*0.25);}}]},
  {id:'gambler',icon:'🎲',name:'The Gambler',txt:'"Double or nothing, Warden? The dice like you today."',o:[
-  {n:'Bet 30 gold',l:'50% · WIN 90',d:'Win 90 gold or lose your stake.',can:()=>S.gold>=30,f:()=>{S.gold-=30;if(Math.random()<0.5){S.gold+=90;toast('The dice love you: +90 gold','good');AU.chest();}else{toast('Snake eyes. The gambler grins.','bad');AU.err();}}},
+  {n:'Bet 30 gold',l:'50% · WIN 90',d:'Win 90 gold or lose your bet.',can:()=>S.gold>=30,f:()=>{S.gold-=30;if(Math.random()<0.5){S.gold+=90;toast('The dice love you: +90 gold','good');AU.chest();}else{toast('Snake eyes. The gambler grins.','bad');AU.err();}}},
   {n:'Walk away',l:'NO CHANGE',d:'Keep your purse closed.',f:()=>{}}]},
  {id:'stars',icon:'🌠',name:'Shrine of Stars',txt:'Starlight pools in a broken shrine. It offers one gift.',o:[
   {n:'Study the stars',l:'+1 LEVEL',d:'Gain a level and pick a card right now.',f:()=>{S.level++;S.pending++;}},
@@ -4312,9 +4312,9 @@ function openShop(){
   saveRun();renderShop();renderAll();syncMusic();
 }
 let SHOPSEL=null;
-const UINFO={knight:['ARMORED GUARD','🛡️','Takes 20% less damage'],archer:['LONG-RANGE SHOOTER','🏹','Shoots from far away'],rogue:['FAST STRIKER','⚡','25% critical hits'],mage:['AREA CASTER','💥','Orbs hit a whole group'],cleric:['HEALER','💚','Heals the most wounded ally'],
+const UINFO={knight:['ARMORED GUARD','🛡️','Takes 20% less damage'],archer:['LONG-RANGE SHOOTER','🏹','Shoots from far away'],rogue:['FAST STRIKER','⚡','25% critical hits'],mage:['AREA CASTER','💥','Orbs hit a whole group'],cleric:['HEALER','💚','Heals the most hurt ally'],
  paladin:['HOLY GUARD','✨','Reflects 40% of damage'],sniper:['MARKSMAN','🎯','Double damage to elites and bosses'],berserker:['BRAWLER','🩸','Faster when hurt, heals on hit'],frostmage:['ICE CASTER','❄️','Splash that slows enemies'],warpriest:['BATTLE HEALER','🚩','Heals and gives +25% damage'],dragon:['LEGENDARY BEAST','🔥','Fire breath burns groups'],
- xvalk:['SKYSPEAR MAIDEN','🪽','Long spear, 15% critical hits'],xoath:['SHIELD OF DAWN','🛡️','Huge health, reflects 35%'],xdeadeye:['LONGSHOT HUNTER','🎯','Double damage to elites and bosses'],xreaver:['BLOOD RAIDER','🩸','Faster when hurt, heals on hit'],xglacia:['WINTER WITCH','❄️','Wide ice splash that slows'],xpyra:['EMBER SORCERESS','🔥','Fire orbs with a very wide blast'],xseraph:['BATTLE PRIEST','✨','Heals and blesses allies'],xcaptain:['BLADE OF THE GATE','⚔️','Armoured, 20% critical hits'],xranger:['MOONLIT ARCHER','🏹','Fast shots, +50% to elites and bosses'],xshade:['TWIN-BLADE ASSASSIN','🗡️','35% crit, heals on every hit'],xarcanist:['STARFIRE MAGE','🌟','Huge splash that slows'],xwarden:['IRONCLAD BULWARK','🛡️','Massive health, reflects 30%']};
+ xvalk:['SKYSPEAR MAIDEN','🪽','Long spear, 15% critical hits'],xoath:['SHIELD OF DAWN','🛡️','Huge health, reflects 35%'],xdeadeye:['LONGSHOT HUNTER','🎯','Double damage to elites and bosses'],xreaver:['BLOOD RAIDER','🩸','Faster when hurt, heals on hit'],xglacia:['WINTER WITCH','❄️','Wide ice splash that slows'],xpyra:['EMBER SORCERESS','🔥','Fire orbs with a very wide blast'],xseraph:['BATTLE PRIEST','✨','Heals and blesses allies'],xcaptain:['BLADE OF THE GATE','⚔️','Armoured, 20% critical hits'],xranger:['MOONLIT ARCHER','🏹','Fast shots, +50% to elites and bosses'],xshade:['TWIN-BLADE ASSASSIN','🗡️','35% crit, heals on every hit'],xarcanist:['STARFIRE MAGE','🌟','Huge splash that slows'],xwarden:['IRONCLAD BULWARK','🛡️','Huge health, reflects 30%']};
 function unitBars(d){const v=[clamp(d.hp/330,0.08,1),clamp((d.atk/d.cd)/48,0.08,1),clamp(d.range/420,0.08,1)];return ['HP','DMG','RNG'].map((n,i)=>`<div class="sbar"><span>${n}</span><i><b style="width:${Math.round(v[i]*100)}%"></b></i></div>`).join('');}
 function renderShop(){
   if(modeIs('solo')&&!(S.offers||[]).some(o=>!o.sold)&&!S.army.some(u=>UNIT[u.type]&&UNIT[u.type].hero)){const o=rollOffers();if(o.length)S.offers=o;}
@@ -4324,7 +4324,7 @@ function renderShop(){
   const FS=S.modal==='fshop',[bonus,intr]=S.lastBonus||[0,0], next=S.wave+1, nb=bossFor(next), H=HEROES[S.hero];
   const offers=S.offers.map((o,i)=>{const U=UNIT[o.t],d=UDEF[o.t],c=unitCost(o.t),own1=S.army.filter(u=>u.type===o.t&&u.star===1).length,full=!canRecruit(o.t);
     const nOwn=S.army.filter(u=>u.type===o.t).length,ro=(own1===2?'<b style="color:#ffd166">Buy → merges into ★★!</b><br>':nOwn?`<b style="color:#dfe3ff">You own ${nOwn}</b> · `:'')+U.desc;
-    const I=UINFO[o.t]||(U.mon?[ED[U.mon].boss?'BOSS ALLY':'MONSTER ALLY','🐾',ED[U.mon].boss?'Enormous health, crushing blows':ED[U.mon].heal?'Heals your army':ED[U.mon].fly?'Swift flier, now on your side':'Fights for the Gate now']:[U.role,'',U.desc]),own=own1===2?'<div class="rown mg2">BUY → MERGES INTO ★★</div>':nOwn?`<div class="rown">YOU OWN ${nOwn}</div>`:'<div class="rown">&nbsp;</div>';
+    const I=UINFO[o.t]||(U.mon?[ED[U.mon].boss?'BOSS ALLY':'MONSTER ALLY','🐾',ED[U.mon].boss?'Huge health, very strong hits':ED[U.mon].heal?'Heals your army':ED[U.mon].fly?'Swift flier, now on your side':'Fights for the Gate now']:[U.role,'',U.desc]),own=own1===2?'<div class="rown mg2">BUY → MERGES INTO ★★</div>':nOwn?`<div class="rown">YOU OWN ${nOwn}</div>`:'<div class="rown">&nbsp;</div>';
     return `<div class="rcard rc2 ${U.hero?'hire':''} ${o.sold?'sold':''} ${S.gold<c?'cant':''} ${full?'full':''} ${i===shopRec()?'srecC':''}" style="--hc:${U.col}" data-act="buy" data-arg="${i}" data-tip="${esc(U.name+' — '+U.desc)}"><span class="kb">${i+1}</span><span class="role" style="color:${U.col}">${U.role}</span><img src="${IMG[o.t]}"><div class="rn">${U.name}</div><div class="rt">${I[0]}</div>${unitBars(d)}<div class="rk"><span>${I[1]}</span>${I[2]}</div>${own}<div class="rbuy">${o.sold?'BOUGHT ✓':full?'ARMY FULL':ICON_COIN+c}</div></div>`;}).join('');
   const AN=S.army.length,acls=AN<=10?'':AN<=24?'am8':'am10';
   let army='';for(let i=0;i<Math.max(AN,AN>5?10:5);i++){const u=S.army[i];
@@ -4333,11 +4333,11 @@ function renderShop(){
     army+=`<div class="ucard r${u.star} ${SHOPSEL===u.uid?'usel':''}" data-act="usel" data-arg="${u.uid}" data-tip="${esc(`${u.nm?u.nm+' the ':''}${UNIT[u.type].name} ${'★'.repeat(u.star)}\nHP ${Math.round(s.hp)} · ATK ${Math.round(s.atk)}\n${UNIT[u.type].desc}\nClick to sell for ${sellValue(u)} gold`)}">${UNIT[u.type].hero?'<div class="mg" style="color:#ff9cc2">HERO</div>':u.star<3?`<div class="mg">${same}/3</div>`:''}<img src="${IMG[u.type]}"><div class="nm">${UNIT[u.type].name}</div><div class="st">${'★'.repeat(u.star)}<span style="opacity:.22">${'★'.repeat(3-u.star)}</span></div></div>`;}
   const syn=SYN.map(s=>{const c=synCount(s.k),tier=c>=4?2:c>=2?1:0;return `<div class="syn ${tier?'on':''}" style="${tier?`color:${UNIT[s.k].col}`:''}"><b>${s.name.toUpperCase()}</b>${c}/${tier>=1?4:2} · ${tier?s.t[tier-1]:s.t[0]}</div>`;}).join('');
   const ev=evoReady().length?'<span class="chip" style="color:#ff7a59;border-color:rgba(255,122,89,.6)">EVOLUTION READY — next level-up!</span>':'';
-  overlay(`<div class="modal shop"><div class="shopHead"><div>${FS?'<h2>FIELD SHOP</h2><p>The battle is paused. Buy what you need, then go back to the fight.</p>':`<h2>WAVE ${S.wave} CLEARED</h2><p>You earned <b>+${bonus} gold</b> for the wave and <b>+${intr}</b> interest. Gold you do not spend earns interest every wave. Progress saved.</p>`}</div><div class="stat">${ICON_COIN}${S.gold}</div></div>
+  overlay(`<div class="modal shop"><div class="shopHead"><div>${FS?'<h2>FIELD SHOP</h2><p>The battle is paused. Buy what you need, then go back to the fight.</p>':`<h2>WAVE ${S.wave} CLEARED</h2><p>You earned <b>+${bonus} gold</b> for the wave and <b>+${intr}</b> bonus gold. Gold you keep earns extra gold every wave. Progress saved.</p>`}</div><div class="stat">${ICON_COIN}${S.gold}</div></div>
   <div class="shopGrid"><div>${shopCoach()}<div class="sec"><i>1</i>${modeIs('solo')?'HIRE HEROES <span>Each hero fights beside you. One of each.</span>':'BUY SOLDIERS <span>Buy 3 of the same and they merge into one stronger soldier</span>'}</div><div class="offers">${offers}</div>
   
   <div class="sec" style="margin-top:14px"><i>2</i>POWER UP <span>Makes your hero and Gate stronger for this whole run</span></div><div class="trainRow">${Object.entries(TRAIN).map(([k,t])=>`<button class="tbtn" data-act="train" data-arg="${k}" ${S.gold>=trainCost(k)?'':'disabled'}><span class="ti">${t.icon}</span><span class="tt"><b>${t.name}</b> <i>LV ${S.train[k]}</i><br><small>${t.d}</small></span><span class="tc">${ICON_COIN}${trainCost(k)}</span></button>`).join('')}</div>
-  <div class="sec" style="margin-top:12px"><i>3</i>GUARD THE GATE <span>Guards fight for you and heal allies near them · ${(S.towers||[]).filter(t=>t.guard).length} of ${GUARD_SLOTS} placed</span></div><div class="guardRow">${GUARD_KEYS.map(k=>{const g=guardInfo(k),T=TOWERS[k];return `<button class="gcard" data-act="guard" data-arg="${k}" data-tip="${esc(T.d+'\nRange '+guardRange(k,g&&g.up?g.up.lv+1:1)+(g&&g.up?'\nAll posts are taken: this upgrades one to level '+(g.up.lv+1)+'.':'\nIts range ring shows for a few seconds after you buy it.'))}" ${g&&S.gold>=g.c?'':'disabled'}><img src="${timg(k)}"><span class="gn">${GUARD_NAME[k]}<i>${g?(g.up?'UPGRADE':'NEW'):'MAX'}</i></span><span class="tc">${g?ICON_COIN+g.c:'—'}</span></button>`;}).join('')}</div>${(S.towers||[]).some(t=>t.guard)?`<div class="gList"><span>POSTED · CLICK TO SELL${(S.fallen||[]).length?` · ${S.fallen.length} FALLEN, BACK NEXT WAVE`:''}</span>${S.towers.filter(t=>t.guard).sort((a,b)=>a.slot-b.slot).map(t=>`<button class="gchip" data-act="gsell" data-arg="${t.slot}" data-tip="${esc(GUARD_NAME[t.k]+' · level '+t.lv+' · '+Math.round(100*(t.hp===undefined?1:t.hp/t.maxHp))+'% health\n'+(guardRefund(t)?'Click to sell for '+guardRefund(t)+' gold (the price you paid) and free the post.':'A free guard. Click to dismiss it for now.')+('\nIf it falls it is rebuilt at the start of the next wave.'))}"><img src="${timg(t.k)}"><b>${t.lv}</b><i>×</i></button>`).join('')}</div>`:''}</div>
+  <div class="sec" style="margin-top:12px"><i>3</i>GUARD THE GATE <span>Guards fight for you and heal allies near them · ${(S.towers||[]).filter(t=>t.guard).length} of ${GUARD_SLOTS} placed</span></div><div class="guardRow">${GUARD_KEYS.map(k=>{const g=guardInfo(k),T=TOWERS[k];return `<button class="gcard" data-act="guard" data-arg="${k}" data-tip="${esc(T.d+'\nRange '+guardRange(k,g&&g.up?g.up.lv+1:1)+(g&&g.up?'\nAll posts are taken: this upgrades one to level '+(g.up.lv+1)+'.':'\nIts range ring shows for a few seconds after you buy it.'))}" ${g&&S.gold>=g.c?'':'disabled'}><img src="${timg(k)}"><span class="gn">${GUARD_NAME[k]}<i>${g?(g.up?'UPGRADE':'NEW'):'MAX'}</i></span><span class="tc">${g?ICON_COIN+g.c:'—'}</span></button>`;}).join('')}</div>${(S.towers||[]).some(t=>t.guard)?`<div class="gList"><span>PLACED · CLICK TO SELL${(S.fallen||[]).length?` · ${S.fallen.length} DESTROYED, BACK NEXT WAVE`:''}</span>${S.towers.filter(t=>t.guard).sort((a,b)=>a.slot-b.slot).map(t=>`<button class="gchip" data-act="gsell" data-arg="${t.slot}" data-tip="${esc(GUARD_NAME[t.k]+' · level '+t.lv+' · '+Math.round(100*(t.hp===undefined?1:t.hp/t.maxHp))+'% health\n'+(guardRefund(t)?'Click to sell for '+guardRefund(t)+' gold (the price you paid) and free the post.':'A free guard. Click to dismiss it for now.')+('\nIf it falls it is rebuilt at the start of the next wave.'))}"><img src="${timg(t.k)}"><b>${t.lv}</b><i>×</i></button>`).join('')}</div>`:''}</div>
   <div><div style="display:contents"><div class="sec">YOUR ARMY <span>${AN} ${modeIs('solo')?'hero':'soldier'}${AN===1?'':modeIs('solo')?'es':'s'} · click one to sell it${AN>=ARMY_FREE?` · the next one costs +${Math.round((armyTax()-1)*100)}%`:''}</span></div><div class="armyMini ${acls}">${army}</div>${sellBar}<div class="sec" style="margin-top:${su?10:18}px">TEAM BONUS <span>Own 2 or 4 of the same class to switch it on</span></div><div class="syns">${syn}</div></div><div class="sec" style="margin-top:18px">THIS RUN</div><div class="statLine" style="margin-top:0"><span class="chip">GATE <b>${Math.ceil(S.core.hp)}/${S.core.max}</b></span><span class="chip">${H.name.toUpperCase()} DMG <b>${Math.round(hs().atk)}</b></span><span class="chip">HP <b>${Math.round(hs().maxHp)}</b></span><span class="chip">CARDS <b>${Object.values(S.cards).reduce((a,b)=>a+b,0)}</b></span><span class="chip">RELICS <b>${S.relics.length}</b></span>${(S.gatePow||[]).length?`<span class="chip" data-tip="${esc(S.gatePow.map(k=>GATE_POW[k].name+": "+GATE_POW[k].d).join("\n"))}">GATE <b>${S.gatePow.map(k=>GATE_POW[k].icon).join(" ")}</b></span>`:""}${ev}</div></div></div>
   ${FS?'<div class="mbtns"><button class="btn mbtn primary" data-act="fshop">BACK TO BATTLE ▶<span class="contInfo">B · ESC</span></button></div>':`${S.routeOpts&&!P.tips.route?'<p style="text-align:center;margin-top:16px;color:#b8fff0;font-size:14px"><b>NEW — choose your road.</b> Take the safe road, or the dangerous one for more gold and a chance at a chest.</p>':''}<div class="mbtns"${S.routeOpts&&!P.tips.route?' style="margin-top:8px;padding-top:10px"':''}><button class="btn mbtn ghost" data-act="pauseMenu">MENU</button>${(S.routeOpts||[{k:S.map}]).map((o,i)=>{const bz=bossFor(next);return `<button class="btn mbtn ${o.danger?'pink':'primary'} routeBtn" data-act="next" data-arg="${i}">${bz?'BOSS: '+ED[bz].name.toUpperCase():'WAVE '+next}${S.routeOpts?(o.danger?' · DANGEROUS ROAD':' · SAFE ROAD'):''} ▶<span class="contInfo">${o.danger?'Enemies +35% HP, +15% damage · +40% gold · 50% bonus chest':S.routeOpts?'Normal enemies, normal rewards':''}</span></button>`;}).join('')}</div>`}</div>`);
 }
@@ -4375,9 +4375,9 @@ function showKingdom(){MENU='kingdom';const K=KG(),N=MAP_ORDER.concat('final');i
   const nodes=N.map((k,i)=>{const o=!!K.own[k],op=kOpen(k),rd=K.raid===k,fin=k==='final';
     return `<div class="kn ${o?'own':op?'open':'lock'}${rd?' raid':''}${KSEL===k?' sel':''}${fin?' fin':''}" style="--lc:${KC[k]||'#3ef2d0'};left:${pos[i][0]}%;top:${pos[i][1]}%" data-act="ksel" data-arg="${k}"><div class="knI" style="background-image:url(${fin?(EIMG.demon||''):(MAPIMG[k]||'')})"></div><b>${fin?'Demon Fortress':MAPS[k].name}</b><span>${rd?'⚠ UNDER ATTACK':o?'✓ YOURS':op?'⚔ ATTACK':'🔒 LOCKED'}</span></div>`;}).join('');
   const k=KSEL,fin=k==='final',o=!!K.own[k],op=kOpen(k),rd=K.raid===k,M=fin?MAPS.hell:MAPS[k],boss=fin?'demon':(M.bosses||[])[2],prev=fin?'all eight lands':MAPS[MAP_ORDER[Math.max(0,MAP_ORDER.indexOf(k)-1)]].name;
-  const btn=rd?'<button class="btn mbtn pink" data-act="kgo">DEFEND IT ▶<span class="contInfo">Hold the Gate for 5 waves</span></button>':o?'<button class="btn mbtn ghost" disabled>✓ THIS LAND IS YOURS</button>':op?'<button class="btn mbtn primary" data-act="kgo">ATTACK ▶<span class="contInfo">4 war camps, then the boss</span></button>':`<button class="btn mbtn ghost" disabled>🔒 CONQUER ${prev.toUpperCase()} FIRST</button>`;
+  const btn=rd?'<button class="btn mbtn pink" data-act="kgo">DEFEND IT ▶<span class="contInfo">Hold the Gate for 5 waves</span></button>':o?'<button class="btn mbtn ghost" disabled>✓ THIS LAND IS YOURS</button>':op?'<button class="btn mbtn primary" data-act="kgo">ATTACK ▶<span class="contInfo">4 war camps, then the boss</span></button>':`<button class="btn mbtn ghost" disabled>🔒 WIN ${prev.toUpperCase()} FIRST</button>`;
   const act=MAP_ORDER.filter(m=>K.own[m]&&K.raid!==m).map(m=>`<span class="kchip">${KBON[m].t}</span>`).join('')||'<span class="kchip off">No land bonus yet</span>';
-  overlay(`<div class="modal kingM" style="width:1240px;max-width:97%"><h2>KINGDOM</h2><p>Take the eight lands one by one, then storm the Demon Fortress. Every land you own gives a bonus in every run.</p><div class="kProg"><b>🗺️ ${own} / ${N.length} CONQUERED</b><span><i style="width:${Math.round(own/N.length*100)}%"></i></span></div>
+  overlay(`<div class="modal kingM" style="width:1240px;max-width:97%"><h2>KINGDOM</h2><p>Take the eight lands one by one, then attack the Demon Fortress. Every land you own gives a bonus in every run.</p><div class="kProg"><b>🗺️ ${own} / ${N.length} LANDS OWNED</b><span><i style="width:${Math.round(own/N.length*100)}%"></i></span></div>
   <div class="ksteps"><div><i>1</i><b>Attack a land</b><span>Destroy its war camps, then its boss.</span></div><div><i>2</i><b>It becomes yours</b><span>You keep its bonus in every run.</span></div><div><i>3</i><b>Defend it</b><span>If enemies strike back, win 5 waves there.</span></div></div>
   <div class="kmap k2"><div class="kStars"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pos.map(q=>q[0]+','+q[1]).join(' ')}"/><polyline class="kWon" points="${pos.slice(0,reach+1).map(q=>q[0]+','+q[1]).join(' ')}"/></svg>${nodes}</div>
   <div class="kinfo k2" style="--lc:${KC[k]||'#3ef2d0'}"><div class="kiPic" style="background-image:url(${fin?(EIMG.demon||''):(MAPIMG[k]||'')})"></div><div class="kiL"><div class="kiN">${fin?'Demon Fortress':M.name} <span>${'★'.repeat(fin?5:M.stars||1)}</span></div><div class="kiT">${rd?'Enemies are attacking this land. Its bonus is off until you defend it.':fin?'The last battle. The Demon Lord waits behind his war camps.':(M.law&&M.law.t)||''}</div>
@@ -4390,7 +4390,7 @@ const CITY={might:['⚒️','Armory'],vigor:['🏥','Infirmary'],fortress:['🏰
 /* Gate City buildings are drawn live and change with every upgrade: each level adds height and a lit window; the look moves through
    five stages (empty lot, wooden, stone, fortified, royal) with its own colours and animation; an upgrade plays a pop and a burst. */
 const CITYCOL={might:'#ff5f5f',vigor:'#ff7ab8',fortress:'#3ef2d0',fortune:'#ffd166',insight:'#5c9dff',swift:'#ff8a3d',purse:'#f6c64b',reroll:'#b48cff'};
-const CITYST=['Empty lot','Wooden','Stone','Fortified','Royal'],CITYSC=['#8f98c9','#d9a06b','#aab4e0','#7de8ff','#ffd166'];
+const CITYST=['Empty lot','Wooden','Stone','Castle','Royal'],CITYSC=['#8f98c9','#d9a06b','#aab4e0','#7de8ff','#ffd166'];
 const cityStage=(lv,max)=>lv<=0?0:lv>=max?4:lv/max>=0.67?3:lv/max>=0.34?2:1;
 let CITYPOP=null,CITYRUN=false;
 function drawCityB(c,W,H,k,lv,max,t,pop){
@@ -4426,7 +4426,7 @@ function modePic(k){const im=(src,h,x,fl)=>src?`<img src="${src}" style="height:
   const art=k==='rush'?im(EIMG[bs[0]]||EIMG.king,78,26)+im(EIMG.demon,104,52)+im(EIMG[bs[1]]||EIMG.witch,78,78):k==='horde'?['goblin','slime','skel','bat','wolf','goblin'].map((e,i)=>im(EIMG[e],i%2?50:62,12+i*15)).join(''):k==='siege'?im(IMG[HSEL],84,22,1)+im(EIMG.nest,66,52)+im(EIMG[bs[2]]||EIMG.king,84,80):k==='solo'?im(IMG[HSEL],96,50,1):im(IMG.archer,60,24,1)+im(IMG[HSEL],88,50,1)+im(IMG.knight,60,76);
   return `<div class="mpic" style="background-image:linear-gradient(180deg,rgba(10,14,40,.05),rgba(10,14,40,.6)),url(${MAPIMG[MODE_SCENE[k]||MSEL]||''})">${art}</div>`;}
 function showModes(){MENU='modes';const cur=MODES[P.last.mode]?P.last.mode:'classic';overlay(`<div class="modal" style="width:1420px;max-width:97%"><h2>CHOOSE A MODE</h2><p>Every mode plays differently and has its own battlefield. Pick one to start.</p><div class="modeRow">${Object.keys(MODES).filter(k=>!MODES[k].hid).map((k,i)=>{const M=MODES[k],b=k==='classic'?(P.best[MSEL]||0):((P.mbest||{})[k]||0);return `<div class="modeCard${k===cur?' on':''}" style="--rc:${M.col}" data-act="mode" data-arg="${k}">${modePic(k)}<span class="ck">${i+1}</span><div class="mt">${M.tag}</div><div class="mn">${M.name}</div><div class="mp">📍 ${MAPS[MODE_SCENE[k]||MSEL].name}</div><div class="md">${M.d}</div><div class="mb">${b?'BEST: WAVE '+b:'NOT PLAYED YET'}</div><div class="mgo">PLAY ▶</div></div>`;}).join('')}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="play">BACK</button></div></div>`);}
-function showVictory(){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">THE GATE STANDS</h1><p>All 20 waves cleared on ${MAPS[S.map].name}. The Demon Lord is slain.</p>${statsHTML()}${endHTML(S.shardsEarned||0)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">ENDLESS MODE</button><button class="btn mbtn primary" data-act="again">NEW RUN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
+function showVictory(){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">THE GATE STANDS</h1><p>All 20 waves cleared on ${MAPS[S.map].name}. The Demon Lord is dead.</p>${statsHTML()}${endHTML(S.shardsEarned||0)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">ENDLESS MODE</button><button class="btn mbtn primary" data-act="again">NEW RUN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
 function wishBtn(cls){return `<button class="btn mbtn ${cls||'pink'}" data-act="wishlist">${STEAM_URL?'★ WISHLIST ON STEAM':'COMING SOON TO STEAM'}</button>`;}
 function nextLand(){return MAP_ORDER[(MAP_ORDER.indexOf(S.map)+1)%MAP_ORDER.length];}
 function showDemoEnd(sh){const nl=nextLand();overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">YOU HELD THE GATE!</h1><p>You held the Gate for ${S.wave} waves. Keep going with this army and see how far you get, or take your hero to a harder land.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">KEEP GOING ▶<span class="contInfo">Endless mode: wave ${S.wave+1} and beyond</span></button><button class="btn mbtn primary" data-act="nextland">NEXT LAND ▶<span class="contInfo">${MAPS[nl].name} ${'★'.repeat(MAPS[nl].stars||1)}</span></button><button class="btn mbtn ghost" data-act="again">PLAY AGAIN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
@@ -4528,12 +4528,12 @@ function showTitle(){
     <button class="btn mbtn ghost" data-act="sanctum">🏰 GATE CITY</button>
     <button class="btn mbtn ghost" data-act="missions">MISSIONS</button>
     <button class="btn mbtn ghost" data-act="achievements">AWARDS <span style="opacity:.6">${Object.keys(P.ach).length}/${ACH.length}</span></button>
-    <button class="btn mbtn ghost" data-act="beast">BESTIARY <span style="opacity:.6">${Object.keys(P.tame||{}).length}/${MONS.length}</span></button>
+    <button class="btn mbtn ghost" data-act="beast">MONSTERS <span style="opacity:.6">${Object.keys(P.tame||{}).length}/${MONS.length}</span></button>
     <button class="btn mbtn ghost" data-act="board">🏆 RANKING</button>
    </div>
    <div class="tmGrid"><button class="btn mbtn ghost kingBtn" data-act="kingdom">🗺️ KINGDOM <span style="opacity:.7">${MAP_ORDER.concat("final").filter(k=>KG().own[k]).length}/9</span>${KG().raid?' <span style="color:#ff5fa2">●</span>':''}</button><button class="btn mbtn ghost passBtn" data-act="pass">SEASON PASS <span>LV ${passLv()}</span>${passReady()?'<span style="color:#ff5fa2">● CLAIM</span>':''}</button></div>
    ${loginInfo().ready?'<div class="tmGrid">':''}<button class="btn mbtn ghost gemBtn" data-act="gems">${GEM} DIAMOND SHOP <span style="opacity:.7">${P.gems||0}</span></button>${loginInfo().ready?`<button class="btn mbtn ghost loginBtn" data-act="login">🎁 DAILY BONUS +${loginInfo().reward}</button></div>`:''}
-   ${((P.stats&&P.stats.runs)||0)<1?'<div class="nvHint">Play your first battle to open Missions, Awards, Bestiary, Ranking, the Season Pass and the Kingdom.</div>':''}
+   ${((P.stats&&P.stats.runs)||0)<1?'<div class="nvHint">Play your first battle to open Missions, Awards, Monsters, Ranking, the Season Pass and the Kingdom.</div>':''}
    <div class="tmRow">
     <button class="btn mbtn ghost" data-act="settings">SETTINGS</button>
     <button class="btn mbtn ghost" data-act="how">HELP</button>
@@ -4551,7 +4551,7 @@ function sideHTML(force){
   <div style="display:flex;gap:10px;align-items:center"><img src="${IMG[di.hero]}" style="width:44px;height:44px"><div style="font-size:13px;color:#cfd4ff"><b style="color:${HEROES[di.hero].col}">${HEROES[di.hero].name}</b> · ${MAPS[di.map].name}<br><span style="color:var(--muted);font-size:12px">Ascension 2 · Best today: wave ${best}</span></div></div>
   <div class="dmods">${di.mods.map(m=>`<div class="dmod">${DAILY_MODS[m].icon} <b>${DAILY_MODS[m].name}</b> — ${DAILY_MODS[m].d}</div>`).join('')}</div>
   <button class="btn mbtn pink" data-act="daily">PLAY DAILY ▶</button></div>
-  <div class="panel"><h3>📜 BOUNTIES <small>${P.bounties||0} COMPLETED</small></h3>${q}</div></div>`;
+  <div class="panel"><h3>📜 QUESTS <small>${P.bounties||0} COMPLETED</small></h3>${q}</div></div>`;
 }
 function startDaily(){const di=dailyInfo();newRun(di.hero,di.map,{daily:true,mods:di.mods});banner('DAILY CHALLENGE',di.mods.map(m=>DAILY_MODS[m].name).join(' + '),'#ff5fa2');}
 function heroStatBars(H){return ['HP','DMG','SPD'].map((n,i)=>`<div class="sbar"><span>${n}</span><i><b style="width:${H.stats[i]*20}%"></b></i></div>`).join('');}
@@ -4597,11 +4597,11 @@ function showBeast(){MENU='beast';const keys=MONS.map(m=>UNIT[m].mon),n=keys.fil
   const det=`<div class="bzD ${got?'got':''} ${d.boss?'boss':''}"><div class="bzStage"><canvas class="bzCv" width="440" height="330" data-k="${k}" data-big="1"></canvas><i class="bzTag">${d.boss?'👑 BOSS':'MONSTER'}</i></div><div class="bzN">${U.name}</div>
    ${got?`<div class="bzOk">✓ UNLOCKED · joins your army for 🪙 ${U.cost} gold</div>`:`<div class="bzPr"><div><span>Defeat ${MON_NEED[k]} to unlock it</span><b>${c} / ${MON_NEED[k]}</b></div><span class="pb"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></span></div>`}
    <div class="bzSt"><div><small>HEALTH</small><b>${D.hp}</b></div><div><small>ATTACK</small><b>${D.atk}</b></div><div><small>STYLE</small><b>${D.role==='back'?'Ranged':'Melee'}</b></div></div>
-   <div class="bzRow"><small>FOUND IN</small><span>${lands.length?lands.join(' · '):'Mid-wave ambushes on every land'}</span></div>
+   <div class="bzRow"><small>FOUND IN</small><span>${lands.length?lands.join(' · '):'Surprise attacks on every land'}</span></div>
    ${mv?`<div class="bzRow"><small>SPECIAL MOVE</small><span><b>${mv[0]}</b> — ${mv[1]}</span></div>`:''}
    <div class="bzHint">${got?(d.boss?'Unlocked bosses appear in the shop from wave 6.':'Unlocked monsters appear in shop slot 4.'):'Stats shown are for the one that joins you.'}</div></div>`;
   BPOP=performance.now();
-  overlay(`<div class="modal bzM"><div class="axHead"><div class="axRing" style="--p:${pct}"><b>${pct}%</b></div><div class="axHT"><h2>BESTIARY</h2><span>${n} of ${keys.length} unlocked · defeat enough of a monster and it joins your side</span></div></div>
+  overlay(`<div class="modal bzM"><div class="axHead"><div class="axRing" style="--p:${pct}"><b>${pct}%</b></div><div class="axHT"><h2>MONSTERS</h2><span>${n} of ${keys.length} unlocked · defeat enough of a monster and it joins your side</span></div></div>
   <div class="bzWrap"><div class="bzGrid">${tiles}</div>${det}</div><div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);
   if(!BRUN){BRUN=true;requestAnimationFrame(beastAnim);}}
 let HSHOP=null;
