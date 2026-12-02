@@ -796,6 +796,8 @@ html:not(.touch) #towerBar{right:16px;bottom:16px}
 .gkTabs{margin:12px 0 12px;gap:7px}.gkTab{flex-direction:row;justify-content:flex-start;gap:8px;padding:5px 10px;text-align:left;display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:8px;row-gap:0;align-items:center}.gkTab img{width:36px;height:36px;grid-row:1 / 3}.gkTab b{font-size:13.5px;line-height:1.15;align-self:end}.gkTab span{align-self:start}
 html:not(.touch) .gemM .gkPic,html:not(.touch) .gemM .gkCv{width:128px;height:128px}html:not(.touch) .gemM .gkCard{padding:12px 16px 12px}html:not(.touch) .gemM .gkFx{margin:2px 0 6px}
 .touch .gkTab{grid-template-columns:24px 1fr;padding:3px 5px;column-gap:5px}.touch .gkTab img{width:24px;height:24px}.touch .gkTab b{font-size:10.5px}.touch .gkTab span{font-size:8.5px}
+/* HUD overlap pass: combo sits above the BUILD button, the big banner sits below the toast stack, LEVEL UP clears the skill bar on phones */
+#comboBox{bottom:70px!important}#banner{top:282px}.touch #banner{top:222px}.touch #comboBox{bottom:62px!important;right:16px}.touch #lvBtn{bottom:calc(96px + 12px)}
 </style>
 </head>
 <body>
