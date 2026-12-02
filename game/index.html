@@ -672,6 +672,26 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .modeCard .mpic img{position:absolute;bottom:6px;transform:translateX(-50%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));pointer-events:none}
 .modeCard .ck{position:absolute;top:8px;left:10px;z-index:2}.modeCard .mt{margin-top:12px}.modeCard .mp{margin-top:5px;font:700 13.5px 'Outfit',sans-serif;color:var(--rc)}
 .touch .modeCard .mpic{height:74px}.touch .modeCard .mpic img{max-height:62px}.touch .modeCard{padding-bottom:8px}
+.modeRow{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kmap{position:relative;height:300px;margin-top:14px;border-radius:18px;border:1.5px solid var(--line2);background:radial-gradient(ellipse at 50% 50%,rgba(62,242,208,.10),rgba(8,12,36,.75) 70%);overflow:hidden}
+.kmap svg{position:absolute;inset:0;width:100%;height:100%}.kmap polyline{fill:none;stroke:rgba(184,255,240,.45);stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.kn{pointer-events:auto;cursor:pointer;position:absolute;transform:translate(-50%,-50%);width:118px;text-align:center}.kn .knI{width:70px;height:70px;margin:0 auto;border-radius:50%;border:3px solid #5d679e;background-size:cover;background-position:center;background-color:#141a44;transition:transform .12s}
+.kn b{display:block;margin-top:5px;font:800 13px 'Outfit',sans-serif;color:#fff;line-height:1.15}.kn span{display:block;font:700 11px 'Outfit',sans-serif;color:#8f98c9;letter-spacing:.4px}
+.kn.own .knI{border-color:#3ef2d0;box-shadow:0 0 18px -4px #3ef2d0}.kn.own span{color:#3ef2d0}.kn.open .knI{border-color:#ffd166;animation:knP 1.4s ease-in-out infinite}.kn.open span{color:#ffd166}
+.kn.lock .knI{filter:grayscale(1) brightness(.55)}.kn.raid .knI{border-color:#ff5fa2;box-shadow:0 0 20px -2px #ff5fa2;animation:knP 1s ease-in-out infinite}.kn.raid span{color:#ff9cc2}.kn.sel .knI,.kn:hover .knI{transform:scale(1.14)}.kn.sel b{color:#b8fff0}
+.kn.fin .knI{background-size:70%;background-repeat:no-repeat;background-color:#3a1030}
+@keyframes knP{50%{transform:scale(1.08)}}
+.kinfo{display:flex;gap:18px;align-items:center;margin-top:12px;padding:14px 18px;border-radius:16px;border:1.5px solid var(--line2);background:rgba(255,255,255,.04);text-align:left}.kiL{flex:1;min-width:0}
+.kiN{font:800 22px 'Outfit',sans-serif;color:#fff}.kiN span{color:#ffd166;font-size:16px;margin-left:6px}.kiT{margin-top:3px;font:500 14.5px 'Outfit',sans-serif;color:#c9cef0}
+.kiR{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:8px;font:600 13.5px 'Outfit',sans-serif}.kiR span{color:#8f98c9;letter-spacing:.8px;font-size:11.5px;font-weight:800;align-self:center}.kiR b{color:#b8fff0}
+.kiB .mbtn{min-width:270px}.kact{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px}.kactT{font:800 11.5px 'Outfit',sans-serif;color:#8f98c9;letter-spacing:1px;margin-right:4px}
+.kchip{padding:4px 11px;border-radius:999px;border:1.5px solid rgba(62,242,208,.5);background:rgba(62,242,208,.1);color:#b8fff0;font:700 12.5px 'Outfit',sans-serif}.kchip.off{border-color:var(--line2);background:none;color:#8f98c9}
+.kwin{display:inline-block;margin-top:10px;padding:8px 18px;border-radius:999px;border:2px solid #ffd166;background:rgba(255,209,102,.12);color:#ffe9a8;font:800 15px 'Outfit',sans-serif;letter-spacing:.6px}
+.city{margin-top:12px;padding:10px 14px 8px;border-radius:16px;border:1.5px solid var(--line2);background:linear-gradient(180deg,rgba(62,242,208,.07),rgba(10,14,40,.5))}
+.cRow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;border-bottom:3px solid rgba(184,255,240,.25);padding-bottom:4px}.cb{text-align:center}.cb i{font-style:normal;display:block;line-height:1.1}.cb b{display:block;font:800 12px 'Outfit',sans-serif;color:#fff}.cb span{font:700 10.5px 'Outfit',sans-serif;color:#3ef2d0;letter-spacing:.5px}
+.cb.off i{filter:grayscale(1) brightness(.5)}.cb.off span{color:#8f98c9}.cPpl{display:flex;justify-content:center;gap:4px;height:40px;margin-top:4px}.cPpl img{height:40px}.cPpl img.cm{height:32px;align-self:flex-end}
+.pnS{font-size:11.5px;font-weight:700;color:#8f98c9;margin-left:4px}
+.touch .kmap{height:210px}.touch .kn{width:86px}.touch .kn .knI{width:46px;height:46px}.touch .kn b{font-size:10.5px}.touch .kn span{font-size:9px}.touch .kinfo{padding:8px 10px;gap:8px}.touch .kiB .mbtn{min-width:150px}.touch .city .cPpl{display:none}.touch .cb i{font-size:20px!important}
 </style>
 </head>
 <body>
@@ -1099,7 +1119,7 @@ const HERO_SRC=new Set(['hero','blade','wolf','bolt','wave','meteor','shock','fi
 
 /* ================= persistent save ================= */
 const SAVE_KEY='gatewarden.save.v1';
-function defaultP(){return {ts:0,acc:'',mbest:{},beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
+function defaultP(){return {king:{own:{},raid:'',rday:''},ts:0,acc:'',mbest:{},beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
   gems:0,own:{},pass:{season:'',xp:0,free:{},prem:{},premium:false},title:'',settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
 function readRaw(){if(NATIVE){try{return NATIVE.loadSave()||null;}catch(e){return null;}}try{return localStorage.getItem(SAVE_KEY);}catch(e){return null;}}
 function loadP(){const d=defaultP();try{const s=JSON.parse(readRaw()||'null');if(s){for(const k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&s[k]&&typeof s[k]==='object')d[k]=Object.assign(d[k],s[k]);else d[k]=s[k];}}}catch(e){}return d;}
@@ -1245,8 +1265,18 @@ const modOn = id => !!(S&&S.mods&&S.mods.includes(id));
 const MODES={classic:{icon:'🏰',col:'#3ef2d0',name:'Hold the Gate',tag:'CLASSIC',d:'The main campaign. A boss every 5 waves, then the Demon Lord.'},
  rush:{icon:'👑',col:'#ff5fa2',name:'Boss Rush',tag:'8 BOSSES',d:'A boss in every wave. Eight fights, each one bigger than the last.'},
  horde:{icon:'🐜',col:'#ffd166',name:'Horde Night',tag:'10 WAVES',d:'Twice as many enemies, and they explode when they die.'},
- solo:{icon:'🗡️',col:'#b48cff',name:'Lone Hero',tag:'10 WAVES',d:'No soldiers. Your hero is far stronger and skills recharge much faster.'}};
-const MODE_SCENE={rush:'arena',horde:'fields',solo:'summit'},MODE_W={rush:8,horde:10,solo:10},RUSH_T=[0,0,0,1,1,2,2,3],RUSH_H=[0.35,0.5,0.65,0.7,0.8,0.75,0.85,0.55];
+ solo:{icon:'🗡️',col:'#b48cff',name:'Lone Hero',tag:'10 WAVES',d:'No soldiers. Your hero is far stronger and skills recharge much faster.'},
+ siege:{icon:'⚔️',col:'#ff9a4d',name:'Assault',tag:'YOU ATTACK',d:'Leave the Gate, destroy the enemy war camps, then kill their boss.'},
+ defend:{hid:1,icon:'🛡️',col:'#3ef2d0',name:'Defend the Land',tag:'5 WAVES',d:'Your land is under attack. Hold the Gate for 5 waves.'}};
+/* ---- Kingdom: the eight lands are conquered one by one with Assault battles; each owned land gives a bonus in every run ---- */
+const KBON={ruins:{t:'+8% hero health',hp:.08},cave:{t:'+15 starting gold',sg:15},frost:{t:'+6% hero damage',dmg:.06},dunes:{t:'+10% gold',gold:.1},marsh:{t:'+12% Gate health',gate:.12},grave:{t:'+10% XP',xp:.1},storm:{t:'Skills recharge 8% faster',cd:.08},hell:{t:'+10% Soul Shards',sh:.1}};
+function KG(){if(!P.king||typeof P.king!=='object')P.king={own:{},raid:'',rday:''};if(!P.king.own)P.king.own={};return P.king;}
+function kb(f){if(typeof P==='undefined'||!P)return 0;const K=KG();let v=0;for(const k in KBON)if(K.own[k]&&K.raid!==k&&KBON[k][f])v+=KBON[k][f];return v;}
+function kOpen(k){if(k==='final')return MAP_ORDER.every(m=>KG().own[m]);const i=MAP_ORDER.indexOf(k);return i===0||!!KG().own[MAP_ORDER[i-1]];}
+function kingTick(){const K=KG(),d=dayKey(new Date());if(K.rday===d)return;K.rday=d;const o=MAP_ORDER.filter(k=>K.own[k]);if(!K.raid&&o.length>=2&&Math.random()<0.6)K.raid=o[Math.floor(Math.random()*o.length)];saveP();}
+function siegeCamps(){const w=S.wave,n=w>=3?2:1;WV.campN=n;for(let i=0;i<n;i++){const q=freeSpot(880,1250),e=spawnEnemy('nest',q.x,q.y);e.camp=true;e.hp=e.maxHp=e.maxHp*(4+1.2*w);e.r*=1.25;}
+  if(!TEST.turbo)setTimeout(()=>{if(S.phase==='battle'&&S.wave===w)banner(n>1?'DESTROY BOTH WAR CAMPS':'DESTROY THE WAR CAMP','Leave the Gate and find it on the minimap. Your army follows you.','#ff9a4d');},1000);}
+const MODE_SCENE={rush:'arena',horde:'fields',solo:'summit'},MODE_W={rush:8,horde:10,solo:10,siege:5,defend:5},RUSH_T=[0,0,0,1,1,2,2,3],RUSH_H=[0.35,0.5,0.65,0.7,0.8,0.75,0.85,0.55];
 const modeIs = k => !!(S&&S.mode===k);
 function rushList(map){const L=(MAPS[map].bosses||[]).slice(0,3),o=shuffle(Object.keys(ED).filter(k=>ED[k].boss&&ED[k].tier!==undefined&&k!=='demon'&&!L.includes(k)));return L.concat(o).slice(0,7).concat('demon');}
 const skillOf = k => k==='q'?HEROES[S.hero].skills.q:k==='e'?HEROES[S.hero].skills.e:k==='f'?S.fskill:null;
@@ -1257,9 +1287,9 @@ const interestCap = () => 5 + (has('piggy')?5:0);
 const LAND_BOSS={ruins:'king',cave:'crystalcol',frost:'frostwitch',dunes:'sandking',marsh:'plaguewitch',grave:'colossus',storm:'stormlord',hell:'witch'};
 const sceneAt = w => MAP_ORDER[(MAP_ORDER.indexOf(S.map)+w-1)%MAP_ORDER.length];
 const LAW = () => (MAPS[S.map]&&MAPS[S.map].law)||{};
-const bossFor = w => modeIs('rush') ? (S.rushB||[])[(w-1)%8]||'king' : (w===5||w===10||w===15) ? (MAPS[S.map].bosses||[])[w/5-1]||LAND_BOSS[S.map] : BOSS_BY_WAVE[w] || (w>20 && w%5===0 ? BOSS_CYCLE[((w/5)-1)%4] : null);
+const bossFor = w => modeIs('rush') ? (S.rushB||[])[(w-1)%8]||'king' : modeIs('siege') ? (w===5?(S.kfinal?'demon':(MAPS[S.map].bosses||[])[2]||'king'):null) : (w===5||w===10||w===15) ? (MAPS[S.map].bosses||[])[w/5-1]||LAND_BOSS[S.map] : BOSS_BY_WAVE[w] || (w>20 && w%5===0 ? BOSS_CYCLE[((w/5)-1)%4] : null);
 const synCount = k => S.army.filter(u=>ucls(u.type)===k).length;
-const coreMax = () => Math.round((350*(1+0.25*cl('fort'))+(has('gate')?150:0)+40*S.train.gate+30*P.perm.fortress)*(S.asc>=3?0.8:1));
+const coreMax = () => Math.round((350*(1+0.25*cl('fort'))+(has('gate')?150:0)+40*S.train.gate+30*P.perm.fortress)*(S.asc>=3?0.8:1)*(1+kb('gate')));
 const TRAIN={atk:{icon:'🗡️',name:'Hero Damage',d:'+8% hero damage',base:25,g:1.35},hp:{icon:'💪',name:'Hero Health',d:'+15 hero health',base:20,g:1.33},gate:{icon:'🧱',name:'Gate Health',d:'+40 Gate health',base:30,g:1.38}};
 const trainCost = k => Math.round(TRAIN[k].base*Math.pow(TRAIN[k].g,S.train[k]));
 const ARMY_FREE=8,ARMY_STEP=0.3,ARMY_HORDE=0.09,ARMY_HARD=40;
@@ -1276,11 +1306,11 @@ const ease = w => {const k=diffK();return !k||k==='hard'?1:k==='easy'?clamp(0.32
 const heroEase = () => {const k=diffK(),w=S.wave;return !k||k==='hard'?1:k==='easy'?clamp(0.45+0.035*w,0.45,0.8):clamp(0.55+0.045*w,0.55,1);};
 const bossEase = w => 0.45+0.55*ease(w);
 const waveDur = w => Math.min(60,30+2*(w-1));
-const goldMult = () => (1+0.2*cl('greed'))*(has('chestr')?1.3:1)*(1+0.08*P.perm.fortune)*(modOn('golden')?2:1)*(modOn('elites')?1.5:1)*(F.goldRushT>0?2:1)*(S.danger?1.4:1)*(LAW().gold||1);
-const xpMult = () => (1+0.2*cl('wisdom'))*(1+0.08*P.perm.insight)*(modOn('giants')?1.6:1);
+const goldMult = () => (1+0.2*cl('greed'))*(has('chestr')?1.3:1)*(1+0.08*P.perm.fortune)*(modOn('golden')?2:1)*(modOn('elites')?1.5:1)*(F.goldRushT>0?2:1)*(S.danger?1.4:1)*(LAW().gold||1)*(1+kb('gold'));
+const xpMult = () => (1+kb('xp'))*(1+0.2*cl('wisdom'))*(1+0.08*P.perm.insight)*(modOn('giants')?1.6:1);
 function abilCd(k){
   if(k==='dash')return 1.8*Math.pow(0.8,cl('dashcd'))*(has('swift')?0.6:1);
-  const g=(1-0.08*cl('cdr'))*(modOn('spells')?0.6:1)*(modeIs('solo')?0.65:1);
+  const g=(1-0.08*cl('cdr'))*(modOn('spells')?0.6:1)*(modeIs('solo')?0.65:1)*(1-kb('cd'));
   if(k==='shock')return ULTS[HEROES[S.hero].ult].cd*g*SK_CD;
   const id=skillOf(k);if(!id)return 1;
   return SKILLS[id].cd*SK_CD*(1-0.15*cl(k+'m'))*g*(k==='q'&&evo('twincast')?0.75:1);
@@ -1312,8 +1342,8 @@ function hs(){
   if(HSC&&HSC.t===F.t)return HSC.v;
   const H=HEROES[S.hero], hr=F.hero, pm=P.perm, W=WEAP[H.weapon];
   const ml=mLevel(S.hero);
-  let maxHp=(H.hp+30*cl('vital')+15*S.train.hp+12*pm.vigor)*(has('giant')?1.5:1)*(1+(ml>=4?0.1:0)+(ml>=9?0.1:0))*(modOn('glass')?0.6:1)*(modeIs('solo')?1.8:1)*(cl('glass')?0.7:1)*(1+skinBonus(S.hero).hp);
-  let atk=(1+skinBonus(S.hero).dmg)*H.atk*(1+0.2*cl('blade'))*(1+0.03*Math.max(0,S.wave-1))*(1+0.08*S.train.atk)*(1+0.06*pm.might)*(1+(ml>=2?0.05:0)+(ml>=7?0.05:0))*(modOn('glass')?1.6:1)*(modeIs('solo')?1.9:1)*(cl('glass')?1.7:1)*(F.buff&&F.buff.fury>0?1.6:1)*(F.inWell?1.3:1);
+  let maxHp=(H.hp+30*cl('vital')+15*S.train.hp+12*pm.vigor)*(has('giant')?1.5:1)*(1+(ml>=4?0.1:0)+(ml>=9?0.1:0))*(modOn('glass')?0.6:1)*(modeIs('solo')?1.8:1)*(1+kb('hp'))*(cl('glass')?0.7:1)*(1+skinBonus(S.hero).hp);
+  let atk=(1+skinBonus(S.hero).dmg)*H.atk*(1+0.2*cl('blade'))*(1+0.03*Math.max(0,S.wave-1))*(1+0.08*S.train.atk)*(1+0.06*pm.might)*(1+(ml>=2?0.05:0)+(ml>=7?0.05:0))*(modOn('glass')?1.6:1)*(modeIs('solo')?1.9:1)*(1+kb('dmg'))*(cl('glass')?1.7:1)*(F.buff&&F.buff.fury>0?1.6:1)*(F.inWell?1.3:1);
   let bp=0;if(hr&&F.banners)for(const b of F.banners)if(Math.hypot(hr.x-b.x,(hr.y-b.y)*1.3)<b.r)bp=Math.max(bp,b.pow);
   const buffed=bp>0;atk*=1+bp;
   if(has('berserk')&&hr&&hr.hp<hr.maxHp*0.5)atk*=1.35;
@@ -2433,7 +2463,7 @@ function killEnemy(e,src,silent){
   const sp=SPR[e.type];addPart({type:'corpse',key:e.type,x:e.x,y:e.y,face:e.face,es:e.elite?1.35:1,vx:0,vy:0,life:.32,max:.32});
   burst(e.x,e.y-18*e.sc,e.boss?'#ff5fa2':e.elite?AFFIX[e.affix].col:'#a6f56b',e.boss?50:e.elite?24:14,e.boss?280:190);
   if(silent)return;
-  if(d.nest){if(WV)WV.nestKill=(WV.nestKill||0)+1;banner('NEST DESTROYED','Fewer enemies for the rest of this wave','#3ef2d0');ring(e.x,e.y-20,'#3ef2d0',140,.6);if(Math.random()<0.4)F.chests.push({x:e.x,y:e.y,legend:false,t:0});}
+  if(d.nest){if(WV)WV.nestKill=(WV.nestKill||0)+1;banner(e.camp?'WAR CAMP DESTROYED':'NEST DESTROYED',e.camp?'The enemy line is breaking':'Fewer enemies for the rest of this wave','#3ef2d0');ring(e.x,e.y-20,'#3ef2d0',140,.6);if(Math.random()<0.4)F.chests.push({x:e.x,y:e.y,legend:false,t:0});}
   if(cl('reaper')){S.reapN=(S.reapN||0)+1;if(S.reapN>=10-2*cl('reaper')){S.reapN=0;F.tele.push({kind:'circle',x:e.x,y:e.y,r:120,t:0.01,max:0.01,dmg:0,foeDmg:hs().atk*(1.5+0.5*cl('reaper')),col:'#b48cff'});ring(e.x,e.y-10,'#b48cff',120,.4);}}
   if(HERO_SRC.has(src)){shake(e.elite?8:2.5);if(e.elite)F.hitStop=Math.max(F.hitStop,0.09);}
   let g=d.gold*m*goldMult()*comboMult();
@@ -2512,15 +2542,15 @@ function spawnEnemy(key,x,y,opts){
   const e={side:'e',id:F.eid++,type:key,x,y,r:d.r*(d.boss?1.1:1.25)*(d.sc||1),sc:sprScale(key),h:d.h,hp:d.hp*hm,maxHp:d.hp*hm,atk:d.atk*atkMult(w),
     cdT:rand(0,.6),range:d.range,spd:d.spd*rand(.9,1.1),alive:true,flash:0,atkAnim:0,anim:rand(0,6),face:x<CORE.x?1:-1,boss:!!d.boss,moving:true,frozen:0,stun:0,elite:false,oc:0,
     patT:2.5,patI:0,busy:0,chT:rand(1,2.5),state:null,slowT:0,taunt:0,wander:rand(0,Math.PI*2),life:d.treasure?14:0};
-  if(d.boss&&w<=20&&d.tier!==undefined){const R=modeIs('rush'),ri=Math.min(w-1,7),t=R?RUSH_T[ri]:clamp(Math.round(w/5)-1,0,3),BH=[900,2300,3300,7400],BA=[1,1.3,1.6,2];e.hp=e.maxHp=BH[t]*hm*bossEase(w)*(R?RUSH_H[ri]*(w>8?1+0.2*(w-8):1):1);e.atk=d.atk*BA[t]/BA[d.tier]*atkMult(w)*bossEase(w);}
+  if(d.boss&&w<=20&&d.tier!==undefined){const R=modeIs('rush'),ri=Math.min(w-1,7),t=R?RUSH_T[ri]:clamp(Math.round(w/5)-1,0,3),BH=[900,2300,3300,7400],BA=[1,1.3,1.6,2];e.hp=e.maxHp=BH[t]*hm*bossEase(w)*(R?RUSH_H[ri]*(w>8?1+0.2*(w-8):1):1)*(S.kfinal?2.2:1);e.atk=d.atk*BA[t]/BA[d.tier]*atkMult(w)*bossEase(w);}
   e.spd*=(S.asc>=4?1.12:1)*(modOn('haste')?1.2:1)*(d.boss?1:(LAW().spd||1));
   if(opts&&opts.elite){e.elite=true;e.hp*=5;e.maxHp*=5;e.atk*=1.5;e.r*=1.3;e.affix=w>=3?['swift','armored','explosive','vampiric'][Math.floor(Math.random()*4)]:'swift';if(e.affix==='swift')e.spd*=1.6;if(opts.guaranteed)e.guaranteed=true;}
   if(d.boss){WV.bossEnt=e;AU.boss();banner(d.name,BOSS_LINE[key]||'has entered the arena','#ff5fa2');shake(10);}
   F.enemies.push(e);return e;
 }
 function spawnTick(h){
-  const w=S.wave, prog=WV.boss?0.5:WV.t/WV.dur;
-  let rate=(1.0+0.33*w+prog*0.27*w+Math.max(0,EARLY_A-EARLY_B*w))*MAPS[S.map].spawn*(modOn('swarm')?1.4:1)*(modeIs('horde')?1.35:1)*ease(w);if(WV.boss)rate*=0.45;if(WV.nestKill)rate*=Math.pow(0.8,WV.nestKill);
+  const w=S.wave, prog=WV.boss?0.5:Math.min(1,WV.t/WV.dur);
+  let rate=(1.0+0.33*w+prog*0.27*w+Math.max(0,EARLY_A-EARLY_B*w))*MAPS[S.map].spawn*(modOn('swarm')?1.4:1)*(modeIs('horde')?1.35:1)*ease(w);if(WV.boss)rate*=0.45;if(WV.siege)rate*=0.6;if(WV.nestKill)rate*=Math.pow(0.8,WV.nestKill);
   WV.acc+=h*rate;
   const alive=F.enemies.length;
   if(alive>=150){WV.acc=Math.min(WV.acc,2);return;}
@@ -2655,7 +2685,8 @@ function separation(al,foes){
 
 /* ================= battle update ================= */
 function updateBattle(h){
-  if(!WV.boss){WV.t+=h;if(WV.t>=WV.dur){endWave();return;}}
+  if(WV.siege){WV.t+=h;if(!F.enemies.some(e=>e.alive&&e.camp)){if(!WV.sdT)WV.sdT=WV.t;if(WV.t-WV.sdT>0.9){endWave();return;}}}
+  else if(!WV.boss){WV.t+=h;if(WV.t>=WV.dur){endWave();return;}}
   else if(WV.bossEnt&&!WV.bossEnt.alive){WV.t+=h;if(!WV.bossDeadT)WV.bossDeadT=WV.t;if(WV.t-WV.bossDeadT>0.9){endWave();return;}}
   else WV.t+=h;
   if(!(WV.boss&&WV.bossEnt&&!WV.bossEnt.alive))spawnTick(h);
@@ -2857,7 +2888,7 @@ const BOSS_LINE={king:'"Your Gate will make a fine throne."',colossus:'"Bones re
 function spawnWorld(){
   const w=S.wave;F.orbs=[];F.orbTip=0;F.shrines=[];F.buff={};F.onIce=false;F.poolT=0;F.turT=1;
   const ks=shuffle(Object.keys(SHRINES));for(let i=0;i<2;i++){const p=freeSpot(520,1250);F.shrines.push({x:p.x,y:p.y,k:ks[i],t:rand(0,6)});}
-  if(bossFor(w))return;
+  if(bossFor(w)||modeIs('siege'))return;
   if(w>=3){const n=w>=9?2:1;for(let i=0;i<n;i++){const p=freeSpot(700,1000);spawnEnemy('nest',p.x,p.y);}setTimeout(()=>{if(S.phase==='battle'&&S.wave===w)toast('An enemy nest appeared — destroy it to thin the horde','bad');},2600);}
   if(w>=2&&Math.random()<0.4){const p=freeSpot(850,1400);F.chests.push({x:p.x,y:p.y,legend:false,t:0,far:true});setTimeout(()=>{if(S.phase==='battle'&&S.wave===w)toast('A lost chest appeared — check the minimap','good');},4200);}
 }
@@ -3373,6 +3404,10 @@ function drawSkillFX(c){
     rr(c,t.x-8,t.y-50,16,50,4);fs(c,'#5a3b2a');c.fillStyle='#7ff3e1';const gs=glowSpr('#7ff3e1',10);c.drawImage(gs,t.x-gs.width/2,t.y-58-gs.height/2);drawStar(c,t.x,t.y-58,7,'#e9fffb');}
   for(const t of F.tornados){c.save();c.translate(t.x,t.y);for(let i=0;i<6;i++){const y=-i*16,w=18+i*9,an=F.t*12+i;c.strokeStyle=`rgba(226,232,255,${0.55-i*0.06})`;c.lineWidth=3;c.beginPath();c.ellipse(Math.sin(an)*4,y,w,w*0.28,0,0,Math.PI*2);c.stroke();}c.restore();}
 }
+function drawCampArrow(c){if(!WV||!WV.siege||S.phase!=='battle')return;const hr=F.hero;if(!hr||!hr.alive)return;let b=null,bd=1e9;for(const e of F.enemies){if(!e.alive||!e.camp)continue;const d=Math.hypot(e.x-hr.x,e.y-hr.y);if(d<bd){bd=d;b=e;}}
+  if(!b||bd<330)return;const a=Math.atan2(b.y-hr.y,b.x-hr.x),x=hr.x-CAM.x+Math.cos(a)*150,y=hr.y-CAM.y-30+Math.sin(a)*150,pu=1+Math.sin(F.t*6)*0.12;
+  c.save();c.translate(x,y);c.rotate(a);c.scale(pu,pu);c.fillStyle='#ff9a4d';c.strokeStyle='#04161c';c.lineWidth=3;c.beginPath();c.moveTo(22,0);c.lineTo(-10,-14);c.lineTo(-3,0);c.lineTo(-10,14);c.closePath();c.fill();c.stroke();c.restore();
+  c.font="800 13px 'Outfit',sans-serif";c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(4,10,30,.85)';const t=`WAR CAMP · ${Math.round(bd/10)}m`;c.strokeText(t,x,y+34);c.fillStyle='#ffd9b0';c.fillText(t,x,y+34);}
 function drawMini(c){
   if(S.phase==='title')return;
   const w=220,h=124,x=VW-16-w,y=86,kx=w/WW,ky=h/WH;
@@ -3476,7 +3511,7 @@ function render(){
   if(F.warpT>0&&S.phase==='battle'){const a=Math.min(1,F.warpT)*0.16;c.fillStyle=`rgba(120,90,255,${a})`;c.fillRect(0,0,VW,VH);}
   if(F.goldRushT>0&&S.phase==='battle'){const a=Math.min(1,F.goldRushT)*(0.25+0.1*Math.sin(F.t*6));const g=c.createRadialGradient(VW/2,VH/2,380,VW/2,VH/2,VW*0.6);g.addColorStop(0,'rgba(255,209,102,0)');g.addColorStop(1,`rgba(255,209,102,${a})`);c.fillStyle=g;c.fillRect(0,0,VW,VH);}
   if(F.castFlash>0){c.fillStyle=hexA(F.castCol||'#ffffff',Math.min(.13,F.castFlash*0.4));c.fillRect(0,0,VW,VH);}
-  drawMini(c);drawTouch(c);drawTut(c);drawChal(c);drawEndFx(c);
+  drawMini(c);drawCampArrow(c);drawTouch(c);drawTut(c);drawChal(c);drawEndFx(c);
   if(WV&&WV.bossEnt&&WV.bossEnt.alive&&S.phase==='battle'){
     const b=WV.bossEnt,w=620,x=VW/2-w/2,y=118;
     c.fillStyle='rgba(8,10,34,.88)';rr(c,x-10,y-22,w+20,40,10);c.fill();c.strokeStyle=b.enraged?'rgba(255,59,92,.9)':'rgba(255,95,162,.55)';c.lineWidth=1.5;c.stroke();
@@ -3675,7 +3710,7 @@ function unlockAch(id){
 function checkHeroAch(){if(HERO_ORDER.every(k=>P.heroes[k]))unlockAch('allheroes');}
 function runShards(won){
   const s=S.stats;let v=S.wave*4+Math.floor(s.kills/25)+s.bosses*15+s.elites*2+(won?60:0);
-  return Math.round(v*MAPS[S.map].shard*(1+0.2*S.asc)*(S.daily?1.25:1)*(diffK()?DIFFS[diffK()].sh:1));
+  return Math.round(v*MAPS[S.map].shard*(1+0.2*S.asc)*(S.daily?1.25:1)*(diffK()?DIFFS[diffK()].sh:1)*(1+kb('sh')));
 }
 function finishRun(won){
   if(won&&!S.won){S.won=true;P.stats.wins++;if(!S.mode)addGems(10,'for the victory');}
@@ -3771,7 +3806,7 @@ function startWave(pick){
   barkLater(WV.boss?2.2:1.1,()=>barkHero(WV.boss?'boss':'start'));barkLater(WV.boss?4.6:3.4,barkUnit);
   S.core.max=coreMax();S.core.hp=Math.min(S.core.max,S.core.hp+S.core.max*0.1);
   S.cd.q=S.cd.e=S.cd.shock=S.cd.f=0;if(armed)setArmed(null);clearSkillFX();if(F.hero){F.hero.sdash=null;F.hero.shield=0;}
-  towersNewWave();spawnWorld();renderTowerBar();
+  towersNewWave();spawnWorld();if(modeIs('siege')&&!WV.boss){WV.siege=1;siegeCamps();}renderTowerBar();
   hideOverlay();AU.horn();
   const b=bossFor(S.wave);
   if(b){spawnEnemy(b,CORE.x+900,CORE.y);toast(`The battle moves to ${MAPS[scn()].name}`,'good');}
@@ -3950,11 +3985,35 @@ function gameOver(){
   const sh=finishRun(false);syncMusic();
   setTimeout(()=>{overlay(`<div class="modal endLose"><div class="endIcon">💔</div><h1 style="color:#ff9cc2">THE GATE HAS FALLEN</h1><p>${HEROES[S.hero].name} held ${MAPS[S.map].name} until wave ${S.wave}.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn primary" data-act="again">TRY AGAIN</button><button class="btn mbtn ghost" data-act="sanctum">UPGRADES</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);},TEST.fast||TEST.turbo?20:3000);
 }
-function showModeWin(sh){const M=MODES[S.mode];overlay(`<div class="modal endWin"><div class="endIcon">${M.icon}</div><h1 style="color:var(--teal)">${M.name.toUpperCase()} CLEARED!</h1><p>You beat this mode with ${HEROES[S.hero].name}. Keep going, or try another mode from the menu.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">KEEP GOING ▶</button><button class="btn mbtn primary" data-act="again">PLAY AGAIN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
+function showModeWin(sh){const M=MODES[S.mode],K=KG();let km='';
+  if(!S.kdone&&S.mode==='siege'&&S.kland){S.kdone=1;if(S.kfinal){if(!K.own.final){K.own.final=1;P.shards+=300;addGems(30,'for the kingdom');km='THE DEMON FORTRESS HAS FALLEN · +300 SHARDS';}}else if(!K.own[S.kland]){K.own[S.kland]=1;P.shards+=60;km=`${MAPS[S.kland].name.toUpperCase()} IS YOURS · +60 SHARDS`;}saveP();S.kmsg=km;}
+  if(!S.kdone&&S.mode==='defend'&&K.raid===S.map){S.kdone=1;K.raid='';P.shards+=40;saveP();S.kmsg=`${MAPS[S.map].name.toUpperCase()} IS SAFE AGAIN · +40 SHARDS`;}
+  km=S.kmsg||'';const bon=S.mode==='siege'&&S.kland&&KBON[S.kland]?`<p style="margin-top:6px;color:#b8fff0">Land bonus in every run: <b>${KBON[S.kland].t}</b></p>`:'';
+  overlay(`<div class="modal endWin"><div class="endIcon">${M.icon}</div><h1 style="color:var(--teal)">${M.name.toUpperCase()} CLEARED!</h1><p>You beat this mode with ${HEROES[S.hero].name}. Keep going, or try another mode from the menu.</p>${km?`<div class="kwin">🗺️ ${km}</div>${bon}`:''}${statsHTML()}${endHTML(sh)}<div class="mbtns">${km||S.kland?'<button class="btn mbtn pink" data-act="kingdom">🗺️ KINGDOM</button>':'<button class="btn mbtn pink" data-act="endless">KEEP GOING ▶</button>'}<button class="btn mbtn primary" data-act="again">PLAY AGAIN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
+let KSEL='';
+function showKingdom(){MENU='kingdom';const K=KG(),N=MAP_ORDER.concat('final');if(!N.includes(KSEL))KSEL=N.find(k=>K.raid===k)||N.find(k=>!K.own[k]&&kOpen(k))||'ruins';
+  const pos=[[6,66],[17,32],[28,66],[39,32],[50,66],[61,32],[72,66],[83,32],[94,64]],own=N.filter(k=>K.own[k]).length;
+  const nodes=N.map((k,i)=>{const o=!!K.own[k],op=kOpen(k),rd=K.raid===k,fin=k==='final';
+    return `<div class="kn ${o?'own':op?'open':'lock'}${rd?' raid':''}${KSEL===k?' sel':''}${fin?' fin':''}" style="left:${pos[i][0]}%;top:${pos[i][1]}%" data-act="ksel" data-arg="${k}"><div class="knI" style="background-image:url(${fin?(EIMG.demon||''):(MAPIMG[k]||'')})"></div><b>${fin?'Demon Fortress':MAPS[k].name}</b><span>${rd?'⚠ UNDER ATTACK':o?'✓ YOURS':op?'⚔ ATTACK':'🔒 LOCKED'}</span></div>`;}).join('');
+  const k=KSEL,fin=k==='final',o=!!K.own[k],op=kOpen(k),rd=K.raid===k,M=fin?MAPS.hell:MAPS[k],boss=fin?'demon':(M.bosses||[])[2],prev=fin?'all eight lands':MAPS[MAP_ORDER[Math.max(0,MAP_ORDER.indexOf(k)-1)]].name;
+  const btn=rd?'<button class="btn mbtn pink" data-act="kgo">DEFEND IT ▶<span class="contInfo">Hold the Gate for 5 waves</span></button>':o?'<button class="btn mbtn ghost" disabled>✓ THIS LAND IS YOURS</button>':op?'<button class="btn mbtn primary" data-act="kgo">ATTACK ▶<span class="contInfo">4 war camps, then the boss</span></button>':`<button class="btn mbtn ghost" disabled>🔒 CONQUER ${prev.toUpperCase()} FIRST</button>`;
+  const act=MAP_ORDER.filter(m=>K.own[m]&&K.raid!==m).map(m=>`<span class="kchip">${KBON[m].t}</span>`).join('')||'<span class="kchip off">No land bonus yet</span>';
+  overlay(`<div class="modal kingM" style="width:1240px;max-width:97%"><h2>KINGDOM</h2><p>Take the eight lands one by one, then storm the Demon Fortress. Every land you own gives a bonus in every run.</p><div class="shardLine">🗺️ ${own} / ${N.length} CONQUERED</div>
+  <div class="kmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pos.map(q=>q[0]+','+q[1]).join(' ')}"/></svg>${nodes}</div>
+  <div class="kinfo"><div class="kiL"><div class="kiN">${fin?'Demon Fortress':M.name} <span>${'★'.repeat(fin?5:M.stars||1)}</span></div><div class="kiT">${rd?'Enemies are attacking this land. Its bonus is off until you defend it.':fin?'The last battle. The Demon Lord waits behind his war camps.':(M.law&&M.law.t)||''}</div>
+   <div class="kiR"><span>BOSS</span><b>${boss&&ED[boss]?ED[boss].name:'?'}</b><span>REWARD</span><b>${fin?'300 Soul Shards + 30 Diamonds':KBON[k].t+' in every run'}</b><span>YOUR HERO</span><b>${HEROES[P.heroes[P.last.hero]?P.last.hero:'captain'].name}</b></div></div><div class="kiB">${btn}</div></div>
+  <div class="kact"><span class="kactT">ACTIVE BONUSES</span>${act}</div>
+  <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button></div></div>`);}
+function kingGo(){const K=KG(),k=KSEL,h=P.heroes[P.last.hero]?P.last.hero:'captain';if(k==='final'){if(kOpen('final')&&!K.own.final)newRun(h,'hell',{mode:'siege',kland:'final',kfinal:1});return;}
+  if(K.own[k]){if(K.raid===k)newRun(h,k,{mode:'defend'});return;}if(kOpen(k))newRun(h,k,{mode:'siege',kland:k});}
+const CITY={might:['⚒️','Armory'],vigor:['🏥','Infirmary'],fortress:['🏰','Gate Works'],fortune:['🏪','Market'],insight:['📚','Library'],swift:['🐎','Stables'],purse:['🏦','Treasury'],reroll:['🔮','Oracle']};
+function cityHTML(){const b=Object.keys(PERM).map(k=>{const lv=P.perm[k]||0,c=CITY[k]||['🏠',PERM[k].name];return `<div class="cb${lv?'':' off'}"><i style="font-size:${26+lv*4}px">${c[0]}</i><b>${c[1]}</b><span>${lv?'LV '+lv:'EMPTY LOT'}</span></div>`;}).join('');
+  const ppl=HERO_ORDER.filter(h=>P.heroes[h]).map(h=>`<img src="${IMG[h]||''}">`).concat(Object.keys(P.tame||{}).filter(m=>EIMG[m]).slice(0,7).map(m=>`<img class="cm" src="${EIMG[m]}">`)).join('');
+  return `<div class="city"><div class="cRow">${b}</div><div class="cPpl">${ppl}</div></div>`;}
 function modePic(k){const im=(src,h,x,fl)=>src?`<img src="${src}" style="height:${h}px;left:${x}%${fl?';transform:translateX(-50%) scaleX(-1)':''}">`:'',bs=(MAPS[MSEL].bosses||[]);
-  const art=k==='rush'?im(EIMG[bs[0]]||EIMG.king,78,26)+im(EIMG.demon,104,52)+im(EIMG[bs[1]]||EIMG.witch,78,78):k==='horde'?['goblin','slime','skel','bat','wolf','goblin'].map((e,i)=>im(EIMG[e],i%2?50:62,12+i*15)).join(''):k==='solo'?im(IMG[HSEL],96,50,1):im(IMG.archer,60,24,1)+im(IMG[HSEL],88,50,1)+im(IMG.knight,60,76);
+  const art=k==='rush'?im(EIMG[bs[0]]||EIMG.king,78,26)+im(EIMG.demon,104,52)+im(EIMG[bs[1]]||EIMG.witch,78,78):k==='horde'?['goblin','slime','skel','bat','wolf','goblin'].map((e,i)=>im(EIMG[e],i%2?50:62,12+i*15)).join(''):k==='siege'?im(IMG[HSEL],84,22,1)+im(EIMG.nest,66,52)+im(EIMG[bs[2]]||EIMG.king,84,80):k==='solo'?im(IMG[HSEL],96,50,1):im(IMG.archer,60,24,1)+im(IMG[HSEL],88,50,1)+im(IMG.knight,60,76);
   return `<div class="mpic" style="background-image:linear-gradient(180deg,rgba(10,14,40,.05),rgba(10,14,40,.6)),url(${MAPIMG[MODE_SCENE[k]||MSEL]||''})">${art}</div>`;}
-function showModes(){MENU='modes';const cur=MODES[P.last.mode]?P.last.mode:'classic';overlay(`<div class="modal" style="width:1180px"><h2>CHOOSE A MODE</h2><p>Every mode plays differently and has its own battlefield. Pick one to start.</p><div class="modeRow">${Object.keys(MODES).map((k,i)=>{const M=MODES[k],b=k==='classic'?(P.best[MSEL]||0):((P.mbest||{})[k]||0);return `<div class="modeCard${k===cur?' on':''}" style="--rc:${M.col}" data-act="mode" data-arg="${k}">${modePic(k)}<span class="ck">${i+1}</span><div class="mt">${M.tag}</div><div class="mn">${M.name}</div><div class="mp">📍 ${MAPS[MODE_SCENE[k]||MSEL].name}</div><div class="md">${M.d}</div><div class="mb">${b?'BEST: WAVE '+b:'NOT PLAYED YET'}</div><div class="mgo">PLAY ▶</div></div>`;}).join('')}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="play">BACK</button></div></div>`);}
+function showModes(){MENU='modes';const cur=MODES[P.last.mode]?P.last.mode:'classic';overlay(`<div class="modal" style="width:1420px;max-width:97%"><h2>CHOOSE A MODE</h2><p>Every mode plays differently and has its own battlefield. Pick one to start.</p><div class="modeRow">${Object.keys(MODES).filter(k=>!MODES[k].hid).map((k,i)=>{const M=MODES[k],b=k==='classic'?(P.best[MSEL]||0):((P.mbest||{})[k]||0);return `<div class="modeCard${k===cur?' on':''}" style="--rc:${M.col}" data-act="mode" data-arg="${k}">${modePic(k)}<span class="ck">${i+1}</span><div class="mt">${M.tag}</div><div class="mn">${M.name}</div><div class="mp">📍 ${MAPS[MODE_SCENE[k]||MSEL].name}</div><div class="md">${M.d}</div><div class="mb">${b?'BEST: WAVE '+b:'NOT PLAYED YET'}</div><div class="mgo">PLAY ▶</div></div>`;}).join('')}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="play">BACK</button></div></div>`);}
 function showVictory(){overlay(`<div class="modal endWin"><div class="endIcon">🏆</div><h1 style="color:var(--teal)">THE GATE STANDS</h1><p>All 20 waves cleared on ${MAPS[S.map].name}. The Demon Lord is slain.</p>${statsHTML()}${endHTML(S.shardsEarned||0)}<div class="mbtns"><button class="btn mbtn pink" data-act="endless">ENDLESS MODE</button><button class="btn mbtn primary" data-act="again">NEW RUN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
 function shardHTML(sh){return `<div class="shardLine">${ICON_SHARD} +${sh} SOUL SHARDS · total ${P.shards}</div>${dblHTML(sh)}<p style="font-size:13px;margin-top:8px">Spend Soul Shards on permanent upgrades (UPGRADES) and new heroes (HERO SHOP).</p>`;}
 function statsHTML(){const s=S.stats;return `<div class="statsRow">${[['WAVE',S.wave],['LEVEL',S.level],['KILLS',s.kills],['BEST COMBO',s.maxCombo],['ELITES',s.elites],['BOSSES',s.bosses]].map(([k,v])=>`<div class="sbox"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('')}</div><p style="margin-top:12px;font-size:13px">Best on ${MAPS[S.map].name}: wave ${P.best[S.map]||0}</p>`;}
@@ -3963,9 +4022,9 @@ function newRun(hero,map,opt){
   if(!opt.daily){if(!P.heroes[hero])hero='captain';if(!P.maps[map])map='ruins';P.last={hero,map,mode:MODE_W[opt.mode]?opt.mode:'classic'};}
   P.run=null;saveP();
   S=newState(hero,map);S.prevBest=P.best[map]||0;S.speed=sp;HSC=null;resetField();buildBG(map);
-  S.asc=opt.daily?2:Math.min(P.ascSel[map]||0,P.asc[map]||0);S.daily=!!opt.daily;S.mods=opt.mods||[];S.mode=(!opt.daily&&MODE_W[opt.mode])?opt.mode:'';if(S.mode==='horde')S.mods=S.mods.concat(['swarm','chain']);if(S.mode==='rush')S.rushB=rushList(map);if(S.mode){S.scene=MODE_SCENE[S.mode];buildBG(S.scene);}if(S.mode&&!TEST.turbo)setTimeout(()=>toast(`${MODES[S.mode].icon} ${MODES[S.mode].name}: ${MODES[S.mode].d}`,'good'),1200);S.diff=DIFFS[P.settings.diff]?P.settings.diff:'normal';
+  S.asc=opt.daily?2:Math.min(P.ascSel[map]||0,P.asc[map]||0);S.daily=!!opt.daily;S.mods=opt.mods||[];S.mode=(!opt.daily&&MODE_W[opt.mode])?opt.mode:'';if(S.mode==='horde')S.mods=S.mods.concat(['swarm','chain']);if(S.mode==='rush')S.rushB=rushList(map);if(S.mode){S.scene=MODE_SCENE[S.mode]||map;buildBG(S.scene);}S.kland=opt.kland||'';S.kfinal=!!opt.kfinal;if(S.mode==='siege')S.formation='follow';if(S.mode&&!TEST.turbo)setTimeout(()=>toast(`${MODES[S.mode].icon} ${MODES[S.mode].name}: ${MODES[S.mode].d}`,'good'),1200);S.diff=DIFFS[P.settings.diff]?P.settings.diff:'normal';
   F.hero=makeHero();S.pending=1;F.shrineUsed=0;F.endFx=null;F.tut=(P.tips.tut||opt.daily)?null:{};
-  S.gold=30+15*P.perm.purse;S.army=[];if(S.mode!=='solo'){summon('knight',1);summon('archer',1);}if(P.settings.diff!=='hard'){if(S.mode!=='solo')summon('cleric',1);S.gold+=20;}if(S.mode==='rush')S.gold+=60;S.lastNew=0;freeGuards();
+  S.gold=30+15*P.perm.purse;S.army=[];if(S.mode!=='solo'){summon('knight',1);summon('archer',1);}if(P.settings.diff!=='hard'){if(S.mode!=='solo')summon('cleric',1);S.gold+=20;}if(S.mode==='rush')S.gold+=60;S.gold+=kb('sg');S.lastNew=0;freeGuards();
   S.cardReroll=1+P.perm.reroll+(mLevel(hero)>=5?1:0);
   if(mLevel(hero)>=8){const r=RELICS[Math.floor(Math.random()*RELICS.length)];S.relics.push(r.id);if(r.id==='banner')S.armyMax++;setTimeout(()=>toast(`Mastery relic: ${r.icon} ${r.name}`,'good'),600);}
   S.core.max=coreMax();S.core.hp=S.core.max;
@@ -4037,7 +4096,7 @@ function showPass(){MENU='pass';const p=passGet(),lv=passLv(),d=new Date(),end=n
 /* what makes a land its own: difficulty, its rule, the enemies that live there and its three bosses (hero select) */
 function landHTML(k){const M=MAPS[k],R=Object.keys(M.roster||{});return `<div class="landBox"><span class="lbStars" title="Difficulty">${'★'.repeat(M.stars||1)}<i>${'★'.repeat(5-(M.stars||1))}</i></span><span class="lbLaw"><b>LAND RULE</b>${M.law?M.law.t:''}</span><span class="lbFoes"><b>ENEMIES</b><span>${R.map(t=>EIMG[t]?`<img src="${EIMG[t]}" alt="" data-tip="${esc(ED[t].name)}">`:'').join('')}</span></span><span class="lbBoss"><b>BOSSES</b>${(M.bosses||[]).map(b=>ED[b].name).join(' · ')}</span><span class="lbRew"><b>REWARD</b>Shards ×${M.shard}</span></div>`;}
 function showTitle(){
-  accCheck();if(accGate()){showAccount();return;}
+  accCheck();kingTick();if(accGate()){showAccount();return;}
   MENU='main';RESETARM=false;
   const r=P.run;
   overlay(`<div class="titleWrap"><div class="modal menu" style="background:linear-gradient(180deg,rgba(30,38,104,.86),rgba(16,22,66,.9))">
@@ -4048,13 +4107,13 @@ function showTitle(){
    <button class="btn mbtn ${r?'ghost':'primary'}" data-act="play">${r?'NEW RUN':'PLAY'}</button>
    <div class="tmGrid">
     <button class="btn mbtn ghost" data-act="heroshop">HERO SHOP${HERO_ORDER.some(k=>!P.heroes[k]&&P.shards>=HEROES[k].cost)?' <span style="color:#ff5fa2">●</span>':''}</button>
-    <button class="btn mbtn ghost" data-act="sanctum">UPGRADES</button>
+    <button class="btn mbtn ghost" data-act="sanctum">🏰 GATE CITY</button>
     <button class="btn mbtn ghost" data-act="missions">MISSIONS</button>
     <button class="btn mbtn ghost" data-act="achievements">AWARDS <span style="opacity:.6">${Object.keys(P.ach).length}/${ACH.length}</span></button>
     <button class="btn mbtn ghost" data-act="beast">BESTIARY <span style="opacity:.6">${Object.keys(P.tame||{}).length}/${MONS.length}</span></button>
     <button class="btn mbtn ghost" data-act="board">🏆 RANKING</button>
    </div>
-   <button class="btn mbtn ghost passBtn" data-act="pass">SEASON PASS <span>LV ${passLv()}</span>${passReady()?'<span style="color:#ff5fa2">● CLAIM</span>':''}</button>
+   <div class="tmGrid"><button class="btn mbtn ghost kingBtn" data-act="kingdom">🗺️ KINGDOM <span style="opacity:.7">${MAP_ORDER.concat("final").filter(k=>KG().own[k]).length}/9</span>${KG().raid?' <span style="color:#ff5fa2">●</span>':''}</button><button class="btn mbtn ghost passBtn" data-act="pass">SEASON PASS <span>LV ${passLv()}</span>${passReady()?'<span style="color:#ff5fa2">● CLAIM</span>':''}</button></div>
    ${loginInfo().ready?'<div class="tmGrid">':''}<button class="btn mbtn ghost gemBtn" data-act="gems">${GEM} DIAMOND SHOP <span style="opacity:.7">${P.gems||0}</span></button>${loginInfo().ready?`<button class="btn mbtn ghost loginBtn" data-act="login">🎁 DAILY BONUS +${loginInfo().reward}</button></div>`:''}
    <div class="tmRow">
     <button class="btn mbtn ghost" data-act="settings">SETTINGS</button>
@@ -4115,11 +4174,11 @@ function unlockHero(k){
 function showSanctum(){
   MENU='sanctum';
   const cards=Object.entries(PERM).map(([k,p])=>{const lv=P.perm[k],max=lv>=p.max,c=permCost(k),can=P.shards>=c;
-    return `<div class="pcard pc2 ${max?'maxed':''}"><div class="pTop"><div class="pi">${p.icon}</div><div><div class="pn">${p.name}</div><div class="pd">${p.t}</div></div></div>
+    return `<div class="pcard pc2 ${max?'maxed':''}"><div class="pTop"><div class="pi">${(CITY[k]||[p.icon])[0]}</div><div><div class="pn">${(CITY[k]||[0,p.name])[1]} <span class="pnS">${p.name}</span></div><div class="pd">${p.t}</div></div></div>
       <div class="pLv"><span>LEVEL ${lv} / ${p.max}</span><div class="pips">${Array.from({length:p.max},(_,i)=>`<div class="pip ${i<lv?'on':''}"></div>`).join('')}</div></div>
       <div class="pNow"><span>Now</span><b>${lv?'+'+lv*p.v+p.u:'No bonus yet'}</b></div>${max?'':`<div class="pNow nx"><span>Next level</span><b>+${(lv+1)*p.v}${p.u}</b></div>`}
       <button class="pbuy" data-act="perm" data-arg="${k}" ${max||!can?'disabled':''}>${max?'MAX LEVEL ✓':can?`UPGRADE · ${ICON_SHARD} ${c}`:`NEED ${ICON_SHARD} ${c}`}</button></div>`;}).join('');
-  overlay(`<div class="modal" style="width:1120px"><h2>PERMANENT UPGRADES</h2><p>Buy an upgrade once and keep it forever, in every run. You pay with Soul Shards, which you earn by playing.</p><div class="shardLine">YOU HAVE ${ICON_SHARD} ${P.shards} SOUL SHARDS</div>
+  overlay(`<div class="modal" style="width:1120px"><h2>GATE CITY</h2><p>Your city behind the Gate. Every building gives a bonus forever, in every run. Build with Soul Shards.</p>${cityHTML()}<div class="shardLine">YOU HAVE ${ICON_SHARD} ${P.shards} SOUL SHARDS</div>
   <div class="permGrid" style="margin-top:16px">${cards}</div>
   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button><button class="btn mbtn primary" data-act="play">PLAY ▶</button></div></div>`);
 }
@@ -4234,6 +4293,7 @@ function renderHUD(){
   $('#waveLbl').textContent=`WAVE ${Math.max(1,S.wave)}`+(S.endless?' · ENDLESS':' / '+(S.mode?MODE_W[S.mode]:20));
   const tf=$('#timerFill');
   if(WV&&WV.boss&&WV.bossEnt&&S.phase==='battle'){tf.classList.add('boss');tf.style.width=clamp(WV.bossEnt.hp/WV.bossEnt.maxHp,0,1)*100+'%';$('#timerTxt').textContent='DEFEAT THE BOSS';}
+  else if(WV&&WV.siege&&S.phase==='battle'){const n=F.enemies.filter(e=>e.alive&&e.camp).length;tf.classList.add('boss');tf.style.width=clamp(n/(WV.campN||1),0,1)*100+'%';$('#timerTxt').textContent=n>1?`DESTROY THE WAR CAMPS · ${n} LEFT`:'DESTROY THE WAR CAMP';}
   else if(WV&&S.phase==='battle'){tf.classList.remove('boss');tf.style.width=clamp(1-WV.t/WV.dur,0,1)*100+'%';$('#timerTxt').textContent=`${Math.ceil(WV.dur-WV.t)}s LEFT · ${F.enemies.length} ENEMIES`;}
   else{tf.style.width='0%';$('#timerTxt').textContent=S.phase==='shop'?'SHOP':S.phase==='over'?'GATE DESTROYED':S.phase==='victory'?'VICTORY':'WAVE CLEARED';}
   if(S.gold!==prevGold){$('#goldStat').innerHTML=ICON_COIN+`<span>${S.gold}</span>`;if(prevGold!==null&&S.gold>prevGold)bump('#goldStat');prevGold=S.gold;}
@@ -4293,6 +4353,9 @@ function doAct(a,arg){
   else if(a==='tog'){P.settings[arg]=!P.settings[arg];saveP();showSettings();}
   else if(a==='fullscreen')toggleFS();
   else if(a==='board')showBoard();
+  else if(a==='kingdom'){if(S.phase!=='title')toTitle();showKingdom();}
+  else if(a==='ksel'){KSEL=arg;AU.click();showKingdom();}
+  else if(a==='kgo')kingGo();
   else if(a==='boardTab'){BOARDTAB=arg==='all'?'all':'week';showBoard();}
   else if(a==='pass')showPass();
   else if(a==='passClaim')passClaim();
@@ -4384,7 +4447,7 @@ document.addEventListener('keydown',e=>{
   if(S.modal==='gatepow'){if(/^Digit[1-3]$/.test(e.code))pickGatePower(+e.code.slice(5)-1);return;}
   if(S.modal==='fshop'){if(/^Digit[1-5]$/.test(e.code))buyOffer(+e.code.slice(5)-1);else if(e.code==='KeyB'||e.code==='Escape'||e.code==='Enter')toggleFieldShop();return;}
   if(S.phase==='shop'&&!S.paused){if(/^Digit[1-5]$/.test(e.code))buyOffer(+e.code.slice(5)-1);else if(e.code==='Enter')startWave();else if(e.code==='KeyG')toggleFormation();else if(e.code==='Escape')togglePause();return;}
-  if(S.phase==='title'&&MENU==='modes'){if(/^Digit[1-4]$/.test(e.code))doAct('mode',Object.keys(MODES)[+e.code.slice(5)-1]);else if(e.code==='Enter')doAct('mode',MODES[P.last.mode]?P.last.mode:'classic');else if(e.code==='Escape')showSelect();return;}
+  if(S.phase==='title'&&MENU==='modes'){if(/^Digit[1-5]$/.test(e.code))doAct('mode',Object.keys(MODES)[+e.code.slice(5)-1]);else if(e.code==='Enter')doAct('mode',MODES[P.last.mode]?P.last.mode:'classic');else if(e.code==='Escape')showSelect();return;}
   if(S.phase==='title'){if(e.code==='Escape'&&MENU!=='main')showTitle();return;}
   if(e.code==='F11'&&!NATIVE){e.preventDefault();toggleFS();return;}
   const ec=keyCanon(e.code);const k=KMAP[ec]||(ec==='Unbound'?null:KMAP[e.code]&&e.code.startsWith('Arrow')?KMAP[e.code]:null);
@@ -4512,7 +4575,7 @@ function boot(){ensureQuests();fit();initTouch();if(!P.gift){P.gift=1;P.shards+=
 const fontsReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 fontsReady.then(boot);
 initLang();
-window.__G={setLang,LANGS,gameOver,showVictory,LDUMP(){const out=new Set(),seen=new Set(),walk=(o,d)=>{if(o==null||d>5)return;if(typeof o==='string'){if(o.length<160&&/[A-Za-z]{2}/.test(o)&&!/^[#.]|^[a-z_]+$|\(|rgba|^M[0-9 -]/.test(o))out.add(o);return;}if(typeof o==='function'){for(const l of [0,1]){try{const r=o(l,'Captain');if(typeof r==='string')out.add(r);}catch(e){}}return;}if(typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k in o){if(['col','tint','base','pats','kit','icon','id','cls','proj','tgt','role2','summon','mus','bias','extra','gate','hero','mon','spr'].includes(k))continue;walk(o[k],d+1);}};for(const t of [BARK,UBARK,BIND_NAME,CARDS,RELICS,SKILLS,UNIT,UINFO,HEROES,ACH,GATE_POW,EVENTS,DAILY_MODS,MAPS,PERM,TOWERS,EVOS,SHRINES,THEMES,TUT,QUEST_T,TRAIN,ASC,BOSS_LINE,KEEPER,GUARD_NAME,UNLOCKS,RAR,BOSS_MOVE,LAND_BOSS])walk(t,0);for(const k in ED)out.add(ED[k].name);return [...out];},drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,pickGatePower,openGatePower,swapHero,syncField,pickSwap,coreDamage,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
+window.__G={hitEnemy,setLang,LANGS,gameOver,showVictory,LDUMP(){const out=new Set(),seen=new Set(),walk=(o,d)=>{if(o==null||d>5)return;if(typeof o==='string'){if(o.length<160&&/[A-Za-z]{2}/.test(o)&&!/^[#.]|^[a-z_]+$|\(|rgba|^M[0-9 -]/.test(o))out.add(o);return;}if(typeof o==='function'){for(const l of [0,1]){try{const r=o(l,'Captain');if(typeof r==='string')out.add(r);}catch(e){}}return;}if(typeof o!=='object'||seen.has(o))return;seen.add(o);for(const k in o){if(['col','tint','base','pats','kit','icon','id','cls','proj','tgt','role2','summon','mus','bias','extra','gate','hero','mon','spr'].includes(k))continue;walk(o[k],d+1);}};for(const t of [BARK,UBARK,BIND_NAME,CARDS,RELICS,SKILLS,UNIT,UINFO,HEROES,ACH,GATE_POW,EVENTS,DAILY_MODS,MAPS,PERM,TOWERS,EVOS,SHRINES,THEMES,TUT,QUEST_T,TRAIN,ASC,BOSS_LINE,KEEPER,GUARD_NAME,UNLOCKS,RAR,BOSS_MOVE,LAND_BOSS])walk(t,0);for(const k in ED)out.add(ED[k].name);return [...out];},drawHero,drawEnemy,IMG,HEROES,ACH,update,render,tryAttack,startDaily,dailyInfo,ensureQuests,buyTrain,trainCost,get S(){return S;},get P(){return P;},F,get WV(){return WV;},TEST,PERF,newRun,continueRun,startWave,pickCard,pickRelic,pickPact,pickEvent,openEvent,pickGatePower,openGatePower,swapHero,syncField,pickSwap,coreDamage,buildTower,buyGuard,sellGuard,buyOffer,rerollShop,repairGate,unitCost,canRecruit,castAbility,setSpeed:n=>{S.speed=n;},spawnEnemy,endWave,toTitle,showSelect,showHeroShop,toggleFieldShop,showSanctum,showAch,showSettings,unlockHero,buyPerm,saveP,evoReady,doAct,toggleFormation,openChest};
 })();
 </script>
 </body>
