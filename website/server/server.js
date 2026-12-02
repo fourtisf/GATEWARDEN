@@ -127,7 +127,7 @@ const PAY_ON = !!PAY.key || PP_ON;
 // The launch sale runs until GW_SALE_UNTIL (default 2026-12-31, Jakarta time; "off" = no sale). Each product has its normal
 // price (usd) and its sale price (sale); the sale price is what is charged while the sale runs.
 const SALE = { until: (process.env.GW_SALE_UNTIL || '').trim().toLowerCase() === 'off' ? 0 : (Date.parse((process.env.GW_SALE_UNTIL || '2026-12-31').trim() + 'T23:59:59+07:00') || 0) };
-const ALL = ['captain', 'ranger', 'shade', 'arcanist', 'warden'];
+const ALL = ['captain', 'ranger', 'shade', 'arcanist', 'warden', 'valk', 'oath', 'deadeye', 'reaver', 'glacia', 'seraph', 'pyra'];
 const PRODUCTS = [
   { id: 'd100', name: 'Diamond Pouch', gems: 250, usd: 5.99, sale: 3.99, tier: 0, heroes: [] },
   { id: 's', name: 'Starter Bundle', gems: 600, usd: 9.99, sale: 6.99, tier: 0, heroes: ['captain', 'ranger'] },
@@ -198,15 +198,27 @@ function audit(u, s) {                         // returns what had to be correct
   if (!u.save && !w.seeded) { w.seeded = 1; for (const h of OLD_SHARD_HEROES) if (s.heroes && s.heroes[h]) w.base += HERO_GEM[h]; }   // first save from a browser that played before accounts
   const allowed = w.base + w.credit + FREE_START + FREE_DAY * Math.ceil((now - w.t0) / 864e5), have = worth(s);
   if (have > allowed + 0.5) { fix.gems = Math.max(0, Math.floor(+s.gems || 0) - Math.ceil(have - allowed)); console.error('audit: ' + u.id + ' had ' + Math.round(have) + ' Diamonds worth, allowed ' + Math.round(allowed) + '; balance set to ' + fix.gems); s.gems = fix.gems; w.flags = (w.flags || 0) + 1; }
+  if (worth(s) > allowed + 0.5) {              // even with no Diamonds left the save owns more than the account can have:
+    let prev = null; try { prev = u.save ? JSON.parse(u.save) : null; } catch (e) {}   // take back what was added since the last accepted save, dearest first
+    const C = [];
+    for (const h in HERO_GEM) if (s.heroes && s.heroes[h] && !(prev && prev.heroes && prev.heroes[h])) C.push({ k: 'h:' + h, v: HERO_GEM[h] });
+    for (const k in (s.own || {})) { const a = k.split(':'), i = (SKIN_KEYS[a[0]] || []).indexOf(a[1]); if (i >= 0 && s.own[k] && !(prev && prev.own && prev.own[k])) C.push({ k: 's:' + k, v: SKIN_GEM[i] * 0.8 }); }
+    if (s.pass && s.pass.premium && !(prev && prev.pass && prev.pass.premium && prev.pass.season === s.pass.season)) C.push({ k: 'pass', v: PASS_GEM });
+    C.sort((a, b) => b.v - a.v); fix.drop = [];
+    for (const c of C) { if (worth(s) <= allowed + 0.5) break;
+      if (c.k === 'pass') s.pass.premium = false; else if (c.k[0] === 'h') delete s.heroes[c.k.slice(2)]; else { delete s.own[c.k.slice(2)]; const a = c.k.slice(2).split(':'); if (s.skin && s.skin[a[0]] === a[1]) s.skin[a[0]] = 'default'; }
+      fix.drop.push(c.k); }
+    if (fix.drop.length) console.error('audit: ' + u.id + ' unpaid items removed: ' + fix.drop.join(', ')); else delete fix.drop;
+  }
   const vipWait = (u.grants || []).reduce((n, g) => n + (!g.claimed && g.vip ? g.vip * 864e5 : 0), 0);   // bought, not collected yet
   if (s.vip && +s.vip.until > Math.max(w.vip || 0, now) + vipWait + 36e5 && +s.vip.until > now) { fix.vip = w.vip || 0; console.error('audit: ' + u.id + ' membership end corrected'); s.vip.until = fix.vip; }
-  return fix.gems != null || fix.vip != null ? fix : null;
+  return fix.gems != null || fix.vip != null || fix.drop ? fix : null;
 }
 
 const DOMAINS = (process.env.GW_EMAIL_DOMAINS || 'gmail.com,googlemail.com').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
 
 /* ---------- mail: a minimal SMTP client over TLS (AUTH LOGIN) ---------- */
-function sendMail(to, subject, text) {
+function sendMail(to, subject, text, att) {      // att (optional): { name, data: Buffer } sent as an attachment
   return new Promise((resolve, reject) => {
     const sock = tls.connect({ host: SMTP.host, port: SMTP.port, servername: SMTP.host });
     let buf = '', step = 0, done = false;
@@ -214,15 +226,21 @@ function sendMail(to, subject, text) {
     const body = [
       `From: ${SMTP.name} <${SMTP.user}>`, `To: <${to}>`, `Subject: ${subject}`,
       `Date: ${new Date().toUTCString()}`, `Message-ID: <${crypto.randomBytes(12).toString('hex')}@${SMTP.user.split('@')[1] || 'gatewarden'}>`,
-      'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '',
+      'MIME-Version: 1.0'
+    ].concat(att ? (() => { const bd = 'gw' + crypto.randomBytes(10).toString('hex'); return [
+      `Content-Type: multipart/mixed; boundary="${bd}"`, '', '--' + bd,
+      'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', (b64(text).match(/.{1,76}/g) || []).join('\r\n'), '--' + bd,
+      `Content-Type: application/gzip; name="${att.name}"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename="${att.name}"`, '',
+      (att.data.toString('base64').match(/.{1,76}/g) || []).join('\r\n'), '--' + bd + '--']; })() : [
+      'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '',
       (b64(text).match(/.{1,76}/g) || []).join('\r\n')
-    ].join('\r\n');
+    ]).join('\r\n');
     const script = [
       [220, () => `EHLO gatewarden`], [250, () => 'AUTH LOGIN'], [334, () => b64(SMTP.user)], [334, () => b64(SMTP.pass)],
       [235, () => `MAIL FROM:<${SMTP.user}>`], [250, () => `RCPT TO:<${to}>`], [250, () => 'DATA'], [354, () => body + '\r\n.'], [250, () => 'QUIT']
     ];
     const fail = m => { if (done) return; done = true; sock.destroy(); reject(new Error(m)); };
-    sock.setTimeout(15000, () => fail('mail server timed out'));
+    sock.setTimeout(att ? 90000 : 15000, () => fail('mail server timed out'));
     sock.on('error', e => fail(e.message));
     sock.on('close', () => fail('mail server closed the connection'));
     sock.on('data', d => {
@@ -555,13 +573,26 @@ const server = http.createServer(async (req, res) => {
     return send(res, e.message === 'too large' ? 413 : 400, { error: e.message === 'too large' ? 'Request too large' : 'Bad request' });
   }
 });
+/* Off-server copy: once a day the new backup file is gzipped and emailed to GW_BACKUP_TO (default: the sending mailbox itself; "off" = no email),
+   so the accounts survive the loss of this machine. Files over 18 MB zipped are not sent (the log says so). */
+const BACKUP_TO = (process.env.GW_BACKUP_TO || SMTP.user || '').trim();
+function mailBackup(file, day) {
+  if (!MAIL_ON || !BACKUP_TO || BACKUP_TO.toLowerCase() === 'off') return;
+  try {
+    const gz = require('zlib').gzipSync(fs.readFileSync(file));
+    if (gz.length > 18 * 1024 * 1024) { console.error('backup email skipped: ' + Math.round(gz.length / 1048576) + ' MB is too large for email'); return; }
+    const n = Object.keys(DB.users).length, paid = Object.values(DB.orders || {}).filter(o => o.status === 'paid').length;
+    sendMail(BACKUP_TO, 'Gatewarden backup ' + day + ' (' + n + ' accounts)', ['Daily copy of the Gatewarden account data.', '', 'Accounts: ' + n, 'Paid orders: ' + paid, 'File: users-' + day + '.json.gz (' + Math.round(gz.length / 1024) + ' KB)', '', 'Keep this email. To restore: unzip the file and put it on the server as /var/lib/gatewarden/users.json while the service is stopped.', 'Do not forward it: it contains player email addresses.'].join('\n'), { name: 'users-' + day + '.json.gz', data: gz })
+      .then(() => console.log('backup emailed to ' + BACKUP_TO)).catch(e => console.error('backup email failed:', e.message));
+  } catch (e) { console.error('backup email failed:', e.message); }
+}
 /* Daily backup: users.json is copied to <data>/backups/users-YYYY-MM-DD.json (the first save of each day wins, the last 14 days are kept). */
 function backup() {
   try {
     if (!fs.existsSync(FILE)) return;
     const dir = path.join(DIR, 'backups'); fs.mkdirSync(dir, { recursive: true });
     const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), out = path.join(dir, `users-${day}.json`);
-    if (!fs.existsSync(out)) fs.copyFileSync(FILE, out);
+    if (!fs.existsSync(out)) { fs.copyFileSync(FILE, out); mailBackup(out, day); }
     const old = fs.readdirSync(dir).filter(f => /^users-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
     while (old.length > 14) fs.unlinkSync(path.join(dir, old.shift()));
   } catch (e) { console.error('backup failed:', e.message); }
