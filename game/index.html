@@ -943,6 +943,11 @@ html:not(.touch) .gemM .gkPic,html:not(.touch) .gemM .gkCv{width:128px;height:12
 .setRow{padding:10px 14px;margin-top:7px}
 .bxMore{align-self:center;margin-left:12px;padding:5px 9px;border-radius:999px;background:rgba(62,242,208,.14);border:1px solid rgba(62,242,208,.5);color:#b8fff0;font:800 14px Outfit,sans-serif;pointer-events:auto}.touch .bxMore{font-size:10.5px;padding:2px 6px;margin-left:8px}
 .bxShow{position:relative;width:100%}.bxMore{position:absolute;right:0;top:-4px;margin:0;font-size:12px;padding:3px 8px}.touch .bxMore{top:-8px;font-size:9.5px;padding:1px 5px;margin:0}
+.touch .modal.setM{width:900px!important;padding:14px 20px 12px}.touch .setM h2{font-size:22px;margin:0 0 8px}
+.touch .setGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}.touch .setGrid .setRow{margin:0;padding:8px 14px;min-height:46px;border-radius:11px}.touch .setGrid .setRow label{font-size:14.5px}
+.touch .setGrid .setRow input[type=range]{width:46%;min-width:120px}.touch .setGrid .langRow{grid-column:1/-1;flex-direction:row;align-items:center!important;order:9}.touch .setGrid .langRow .langPick{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 0 14px}.touch .setGrid .lgb{height:36px;font-size:13.5px;padding:0 6px}
+.touch .setGrid .setRow .btn.small{height:34px;font-size:12px;padding:0 12px}.touch .setGrid .tog{transform:scale(.86);transform-origin:right center}
+.touch .setGrid .setRow.wide{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -4774,16 +4779,17 @@ function showSettings(from){
   const st=P.settings;
   const slider=(k,l)=>`<div class="setRow"><label>${l}</label><input type="range" min="0" max="100" value="${Math.round(st[k]*100)}" data-set="${k}"></div>`;
   const tog=(k,l)=>`<div class="setRow"><label>${l}</label><button class="tog ${st[k]?'on':''}" data-act="tog" data-arg="${k}"></button></div>`;
-  overlay(`<div class="modal" style="width:640px"><h2>SETTINGS</h2>
+  overlay(`<div class="modal setM" style="width:640px"><h2>SETTINGS</h2><div class="setGrid">
   ${slider('master','Master volume')}${slider('music','Music')}${slider('sfx','Sound effects')}
   ${tog('shake','Screen shake')}${tog('numbers','Damage numbers')}
   ${LANG_DIR?`<div class="setRow langRow"><label>🌐 Language</label><div class="langPick">${Object.keys(LANGS).map(k=>`<button class="lgb ${(P.settings.lang||'en')===k?'on':''}" data-act="lang" data-arg="${k}">${LANGS[k]}</button>`).join('')}</div></div>`:''}
-  <div class="setRow"><label>Fullscreen${NATIVE?' (F11)':''}</label><button class="tog ${NATIVE?(P.settings.fullscreen?'on':''):(document.fullscreenElement?'on':'')}" data-act="fullscreen"></button></div>
+  ${window.GW_MOBILE?'':`<div class="setRow"><label>Fullscreen${NATIVE?' (F11)':''}</label><button class="tog ${NATIVE?(P.settings.fullscreen?'on':''):(document.fullscreenElement?'on':'')}" data-act="fullscreen"></button></div>`}
   ${SETFROM==='main'&&DEV?`<div class="setRow"><label>Test mode: unlock all heroes &amp; maps</label><button class="btn mbtn ghost small" data-act="unlockAll" ${HERO_ORDER.every(k=>P.heroes[k])&&MAP_ORDER.every(k=>P.maps[k])?'disabled':''}>${HERO_ORDER.every(k=>P.heroes[k])&&MAP_ORDER.every(k=>P.maps[k])?'UNLOCKED':'UNLOCK ALL'}</button></div>`:''}
   ${TOUCH?'':`<div class="setRow"><label>Keyboard controls</label><button class="btn mbtn ghost small" data-act="keys">CHANGE KEYS</button></div>`}
   ${ACC_API?`<div class="setRow"><label>Tell us what you think of the game</label><button class="btn mbtn ghost small" data-act="feedback">SEND FEEDBACK</button></div>`:''}
   ${SETFROM==='main'?`<div class="setRow"><label>Erase all progress</label><button class="btn mbtn ghost small" data-act="resetSave" style="${RESETARM?'background:#ff5fa2;color:#fff':''}">${RESETARM?'CLICK AGAIN TO ERASE':'RESET SAVE'}</button></div>`:''}
-  <div class="mbtns"><button class="btn mbtn primary" data-act="${SETFROM==='pause'?'pauseMenu':'back'}">BACK</button></div></div>`);
+  </div><div class="mbtns"><button class="btn mbtn primary" data-act="${SETFROM==='pause'?'pauseMenu':'back'}">BACK</button></div></div>`);
+  {const R=[...document.querySelectorAll('.setGrid>.setRow:not(.langRow)')];if(R.length%2)R[R.length-1].classList.add('wide');}
 }
 let SETFROM='main';
 let HOWPG=0,HOWBACK='back';
