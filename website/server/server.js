@@ -94,11 +94,12 @@ async function ppCapture(o) {                 // true only when PayPal confirms 
   if (!ok) console.error('paypal capture not completed:', o.id, JSON.stringify(j).slice(0, 300));
   return ok;
 }
+const BUSY = new Set();                       // orders being settled right now (memory only, never saved)
 async function ppSettle(o) {                 // asks PayPal about an order whose buyer never came back; captures it if it was approved
-  if (!PP_ON || !o || o.via !== 'paypal' || !o.pp || o.status !== 'pending' || o.busy) return false;
-  o.busy = true; o.chk = Date.now();
+  if (!PP_ON || !o || o.via !== 'paypal' || !o.pp || o.status !== 'pending' || BUSY.has(o.id)) return false;
+  BUSY.add(o.id); o.chk = Date.now();
   try {
-    const r = await fetch(PP_BASE + '/v2/checkout/orders/' + encodeURIComponent(o.pp), { headers: { Authorization: 'Bearer ' + await ppToken() } });
+    const r = await fetch(PP_BASE + '/v2/checkout/orders/' + encodeURIComponent(o.pp), { headers: { Authorization: 'Bearer ' + await ppToken() }, signal: AbortSignal.timeout(8000) });
     const j = await r.json().catch(() => ({}));
     if (j.status === 'APPROVED') { if (await ppCapture(o)) grantOrder(o); }
     else if (j.status === 'COMPLETED') {
@@ -106,18 +107,21 @@ async function ppSettle(o) {                 // asks PayPal about an order whose
       if (cap.some(c => c.status === 'COMPLETED' && c.amount && c.amount.currency_code === 'USD' && Math.abs(parseFloat(c.amount.value) - o.usd) < 0.005)) grantOrder(o);
     }
   } catch (e) { console.error('paypal check failed:', o.id, e.message); }
-  delete o.busy;
+  BUSY.delete(o.id);
   if (o.status === 'paid') { persist(); return true; }
   return false;
 }
 /* Every minute: orders from the last 6 hours that are still unpaid are checked with PayPal (each at most once per 50 s,
    then once per 10 minutes after the first half hour), so a buyer who paid and closed the tab still gets the purchase. */
 function ppSweep() {
-  if (!PP_ON) return; const now = Date.now(); let n = 0;
+  if (!PP_ON) return; const now = Date.now();
+  const L = [];
   for (const k in DB.orders) { const o = DB.orders[k];
     if (o.via !== 'paypal' || o.status !== 'pending' || !o.pp || now - o.at > 6 * 36e5 || now - o.at < 45e3) continue;
     if (now - (o.chk || 0) < (now - o.at < 18e5 ? 5e4 : 6e5)) continue;
-    if (++n > 8) break; ppSettle(o); }
+    L.push(o); }
+  L.sort((a, b) => (a.chk || 0) - (b.chk || 0));                          // the one checked longest ago goes first
+  for (const o of L.slice(0, 8)) ppSettle(o).catch(e => console.error('sweep:', e.message));
 }
 const PAY_ON = !!PAY.key || PP_ON;
 // The launch sale runs until GW_SALE_UNTIL (default 2026-12-31, Jakarta time; "off" = no sale). Each product has its normal
@@ -188,11 +192,14 @@ function wallet(u) {
   for (const g of (u.grants || [])) if (!g.w) { g.w = true; u.w.credit += grantWorth(g); }
   return u.w;
 }
+const OLD_SHARD_HEROES = ['shade', 'arcanist', 'valk', 'warden'];   // could once be bought with Soul Shards
 function audit(u, s) {                         // returns what had to be corrected (and corrects s), or null
   const w = wallet(u), now = Date.now(), fix = {};
+  if (!u.save && !w.seeded) { w.seeded = 1; for (const h of OLD_SHARD_HEROES) if (s.heroes && s.heroes[h]) w.base += HERO_GEM[h]; }   // first save from a browser that played before accounts
   const allowed = w.base + w.credit + FREE_START + FREE_DAY * Math.ceil((now - w.t0) / 864e5), have = worth(s);
   if (have > allowed + 0.5) { fix.gems = Math.max(0, Math.floor(+s.gems || 0) - Math.ceil(have - allowed)); console.error('audit: ' + u.id + ' had ' + Math.round(have) + ' Diamonds worth, allowed ' + Math.round(allowed) + '; balance set to ' + fix.gems); s.gems = fix.gems; w.flags = (w.flags || 0) + 1; }
-  if (s.vip && +s.vip.until > Math.max(w.vip || 0, 0) + 36e5 && +s.vip.until > now) { fix.vip = w.vip || 0; console.error('audit: ' + u.id + ' membership end corrected'); s.vip.until = fix.vip; }
+  const vipWait = (u.grants || []).reduce((n, g) => n + (!g.claimed && g.vip ? g.vip * 864e5 : 0), 0);   // bought, not collected yet
+  if (s.vip && +s.vip.until > Math.max(w.vip || 0, now) + vipWait + 36e5 && +s.vip.until > now) { fix.vip = w.vip || 0; console.error('audit: ' + u.id + ' membership end corrected'); s.vip.until = fix.vip; }
   return fix.gems != null || fix.vip != null ? fix : null;
 }
 
@@ -254,7 +261,11 @@ if (process.argv[2] === '--test-mail') {
 /* ---------- storage ---------- */
 fs.mkdirSync(DIR, { recursive: true });
 let DB = { users: {}, ids: {}, tokens: {}, orders: {} };
-try { DB = Object.assign(DB, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (e) { /* first start */ }
+try { DB = Object.assign(DB, JSON.parse(fs.readFileSync(FILE, 'utf8'))); }
+catch (e) {                                   // only a missing file means "first start"; a damaged file must never be replaced by an empty one
+  if (e.code !== 'ENOENT') { console.error('STOP: cannot read ' + FILE + ' (' + e.message + '). Nothing was changed. Restore a copy from ' + path.join(DIR, 'backups') + ' or fix the file, then start again.'); process.exit(1); }
+}
+for (const k in (DB.orders || {})) delete DB.orders[k].busy;
 if (!DB.walletAt) DB.walletAt = Date.now();
 DB.stats = DB.stats || {}; DB.feedback = DB.feedback || [];
 let dirty = false, writing = false;
@@ -263,11 +274,12 @@ function persist() {
   writing = true; dirty = false;
   const tmp = FILE + '.tmp';
   fs.writeFile(tmp, JSON.stringify(DB), { mode: 0o600 }, err => {
-    if (err) { writing = false; console.error('save failed', err.message); return; }
+    if (err) { writing = false; console.error('save failed', err.message); setTimeout(persist, 5000).unref(); return; }
     fs.rename(tmp, FILE, () => { writing = false; if (dirty) persist(); });
   });
 }
 
+function flushNow() { try { fs.writeFileSync(FILE + '.tmp2', JSON.stringify(DB), { mode: 0o600 }); fs.renameSync(FILE + '.tmp2', FILE); } catch (e) { console.error('final save failed', e.message); } }
 /* Owner's gift: node server.js --gift GW-123456 5000  adds Diamonds to one account as a grant the game collects on its
    next visit. Run it through gift.sh, which stops the service first (the running service keeps the data in memory). */
 if (process.argv[2] === '--gift') {
@@ -293,7 +305,7 @@ if (process.argv[2] === '--stats') {
   const list = pre => Object.keys(tot).filter(k => k.startsWith(pre)).sort((a, b) => tot[b] - tot[a]).map(k => k.slice(pre.length) + ' ' + tot[k]).join(', ') || '-';
   console.log('\nRuns ended at wave: ' + (Object.keys(tot).filter(k => k.startsWith('wave_')).sort((a, b) => +a.slice(5) - +b.slice(5)).map(k => k.slice(5) + '→' + tot[k]).join('  ') || '-'));
   console.log('Heroes: ' + list('hero_')); console.log('Modes: ' + list('mode_')); console.log('Screens opened: ' + list('scr_'));
-  console.log('Diamond audit corrections: ' + Object.values(DB.users).filter(u => u.w && u.w.flags).map(u => u.id + ' ×' + u.w.flags).join(', ') || '-');
+  console.log('Diamond audit corrections: ' + (Object.values(DB.users).filter(u => u.w && u.w.flags).map(u => u.id + ' ×' + u.w.flags).join(', ') || '-'));
   process.exit(0);
 }
 if (process.argv[2] === '--feedback') {
@@ -365,7 +377,7 @@ const server = http.createServer(async (req, res) => {
   const ip = (req.headers['x-real-ip'] || req.socket.remoteAddress || '').toString();
   const url = (req.url || '').split('?')[0].replace(/\/+$/, ''), query = (req.url || '').split('?')[1] || '';
   try {
-    if (limited(ip, 'all', 240, 6e4)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
+    if (limited(ip, 'all', 900, 6e4)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
     if (req.method === 'GET' && url === '/api/health') return send(res, 200, { ok: true, mail: MAIL_ON, pay: PAY_ON });
     if (req.method === 'GET' && url === '/api/board') {                    // ranking: best wave, then most kills; this week or all time
       const wk = /(^|&)range=all(&|$)/.test(query) ? null : weekKey(), me = auth(req), rows = [];
@@ -384,10 +396,10 @@ const server = http.createServer(async (req, res) => {
       const q = new URLSearchParams(query), o = DB.orders[String(q.get('o') || '')], back = c => { res.writeHead(302, { Location: PAY.site + '/play?' + c, 'Cache-Control': 'no-store' }); res.end(); };
       if (!PP_ON || !o || o.via !== 'paypal' || !o.pp || q.get('token') !== o.pp) return back('payfail=1');
       if (o.status === 'paid') return back('paid=' + o.id);
-      if (o.busy) return back('paid=' + o.id);
-      o.busy = true;
+      if (BUSY.has(o.id)) return back('paid=' + o.id);
+      BUSY.add(o.id);
       try { if (await ppCapture(o)) grantOrder(o); } catch (e) { console.error('paypal capture failed:', e.message); }
-      delete o.busy; persist();
+      BUSY.delete(o.id); persist();
       return back(o.status === 'paid' ? 'paid=' + o.id : 'payfail=1');
     }
     if (req.method === 'POST' && url === '/api/pay/midtrans') {          // the provider's notice; trusted only through its signature
@@ -425,7 +437,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && url === '/api/verify') {
-      if (limited(ip, 'auth', 30, 6e5)) return send(res, 429, { error: 'Too many attempts. Try again in 10 minutes.' });
+      if (limited(ip, 'auth', 60, 6e5)) return send(res, 429, { error: 'Too many attempts. Try again in 10 minutes.' });
       const b = await readBody(req), email = cleanEmail(b.email), code = String(b.code || '').replace(/\D/g, '');
       const o = email && OTP.get(email);
       if (!o || !o.hash || o.exp < Date.now()) return send(res, 400, { error: 'That code has expired. Ask for a new one.' });
@@ -448,10 +460,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && url === '/api/login') {
-      if (limited(ip, 'auth', 30, 6e5)) return send(res, 429, { error: 'Too many attempts. Try again in 10 minutes.' });
+      if (limited(ip, 'auth', 60, 6e5)) return send(res, 429, { error: 'Too many attempts. Try again in 10 minutes.' });
       const b = await readBody(req), email = cleanEmail(b.email), pw = String(b.password || '');
       if (!email || !pw || pw.length > 100) return send(res, 401, { error: 'Wrong email or password' });
-      if (limited(email, 'pw', 10, 9e5)) return send(res, 429, { error: 'Too many attempts. Try again in 15 minutes.' });
+      if (limited(email + '|' + ip, 'pw', 10, 9e5)) return send(res, 429, { error: 'Too many attempts. Try again in 15 minutes.' });
       const u = DB.users[email];
       if (!u) return send(res, 404, { error: 'This email has no account yet. Create one.', code: 'noaccount' });
       if (u && !u.hash) return send(res, 401, { error: 'This account has no password yet. Use "Forgot password" to set one.' });
@@ -556,5 +568,6 @@ function backup() {
 }
 backup(); setInterval(backup, 3600e3).unref();
 setInterval(ppSweep, 60e3).unref();
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { flushNow(); process.exit(0); });   // nothing queued is lost on a restart
 setInterval(() => { if (statDirty) { statDirty = false; persist(); } }, 60e3).unref();
 server.listen(PORT, HOST, () => console.log(`Gatewarden account server on http://${HOST}:${PORT}  (data: ${FILE}, email ${MAIL_ON ? 'from ' + SMTP.user : 'NOT configured'})`));

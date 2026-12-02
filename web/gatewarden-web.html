@@ -933,6 +933,7 @@ html:not(.touch) .gemM .gkPic,html:not(.touch) .gemM .gkCv{width:128px;height:12
 .fbTxt{width:100%;height:170px;margin-top:6px;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(8,10,30,.7);color:#eef0ff;font:500 16px/1.45 Outfit,sans-serif;resize:none;outline:none;box-sizing:border-box}.fbTxt:focus{border-color:#3ef2d0}.touch .fbTxt{height:96px}
 .bxLaw{color:#b8fff0;text-decoration:underline;text-underline-offset:3px}
 .msDay u,.msQr u{text-decoration:none;color:#b8fff0;font-weight:800}.msDay u{display:block;font-size:11.5px;margin-top:2px}.msQr u{margin-left:6px}.msGemDay{margin-left:auto;margin-right:10px;padding:6px 12px;border-radius:999px;background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.4);color:#b8fff0;font:700 13px Outfit,sans-serif;white-space:nowrap}.msGemDay b{color:#fff}
+.setRow{padding:10px 14px;margin-top:7px}
 </style>
 </head>
 <body>
@@ -1385,8 +1386,10 @@ async function gemTopup(id){ev('buyclick');const pk=shopItems().find(x=>x.id===i
 /* collect paid items from the account. Applied locally first, then marked as collected, so a failure never loses a purchase. */
 async function accGrants(){if(!ACC||!ACC_API)return;let j;try{j=await accCall('GET','/grants');}catch(e){return;}const G=(j&&j.grants)||[];
   if(!G.length){if(PAYWAIT>0){PAYWAIT--;if(PAYWAIT===0)toast('Payment not confirmed yet. It will arrive as soon as it is paid.','');else setTimeout(accGrants,3000);}return;}
-  PAYWAIT=0;P.own=P.own||{};let gems=0,skins=0;let vipD=0;for(const g of G){gems+=g.gems||0;P.gems=(P.gems||0)+(g.gems||0);if(g.vip){vipAdd(g.vip);vipD+=g.vip;}for(const h of (g.heroes||[])){const k=HSKIN[h]&&HSKIN[h][g.tier]&&HSKIN[h][g.tier][0];if(k&&!P.own[h+':'+k]){P.own[h+':'+k]=1;skins++;}}}
-  saveP();try{await accCall('POST','/claim',{ids:G.map(g=>g.id)});}catch(e){}accUpload(true);AU.chest();toast(vipD&&!gems&&!skins?`Gate Membership active for ${vipDays()} days. Thank you!`:`Purchase received: +${gems} ${GEM}${skins?` and ${skins} skins`:''}${vipD?` and ${vipD} days of Membership`:''}. Thank you!`,'good');if(vipD)vipTick();if(MENU==='gems')showGems();else if(MENU==='main'&&S.phase==='title')showTitle();}
+  PAYWAIT=0;P.own=P.own||{};P.gr=P.gr||{};let gems=0,skins=0;let vipD=0;const NEW=G.filter(g=>!P.gr[g.id]);
+  /* each grant is added once (its id is kept in the save), then the server is told; if that call is lost the grant comes back and is skipped here */
+  for(const g of NEW){P.gr[g.id]=1;gems+=g.gems||0;P.gems=(P.gems||0)+(g.gems||0);if(g.vip){vipAdd(g.vip);vipD+=g.vip;}for(const h of (g.heroes||[])){const k=HSKIN[h]&&HSKIN[h][g.tier]&&HSKIN[h][g.tier][0];if(k&&!P.own[h+':'+k]){P.own[h+':'+k]=1;skins++;}}}
+  saveP();try{await accCall('POST','/claim',{ids:G.map(g=>g.id)});}catch(e){}accUpload(true);if(!NEW.length)return;AU.chest();toast(vipD&&!gems&&!skins?`Gate Membership active for ${vipDays()} days. Thank you!`:`Purchase received: +${gems} ${GEM}${skins?` and ${skins} skins`:''}${vipD?` and ${vipD} days of Membership`:''}. Thank you!`,'good');if(vipD)vipTick();if(MENU==='gems')showGems();else if(MENU==='main'&&S.phase==='title')showTitle();}
 try{if(/[?&]paid=/.test(location.search)){PAYWAIT=12;history.replaceState(null,'',location.pathname);}}catch(e){}
 try{if(/[?&]payfail=/.test(location.search)){history.replaceState(null,'',location.pathname);setTimeout(()=>toast('The payment was not completed. Nothing was charged.','bad'),2500);}}catch(e){}
 
@@ -1460,7 +1463,7 @@ const HERO_SRC=new Set(['hero','blade','wolf','bolt','wave','meteor','shock','fi
 /* ================= persistent save ================= */
 const SAVE_KEY='gatewarden.save.v1';
 function defaultP(){return {king:{own:{},raid:'',rday:''},ts:0,acc:'',mbest:{},beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
-  gems:0,gday:{day:'',q:0,win:0,got:0},achGem:0,vip:{until:0,day:''},own:{},pass:{season:'',xp:0,free:{},prem:{},premium:false},title:'',settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
+  gems:0,gr:{},gday:{day:'',q:0,win:0,got:0},achGem:0,vip:{until:0,day:''},own:{},pass:{season:'',xp:0,free:{},prem:{},premium:false},title:'',settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
 function readRaw(){if(NATIVE){try{return NATIVE.loadSave()||null;}catch(e){return null;}}try{return localStorage.getItem(SAVE_KEY);}catch(e){return null;}}
 function loadP(){const d=defaultP();try{const s=JSON.parse(readRaw()||'null');if(s){for(const k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&s[k]&&typeof s[k]==='object')d[k]=Object.assign(d[k],s[k]);else d[k]=s[k];}}}catch(e){}return d;}
 let P=loadP();
@@ -1571,17 +1574,21 @@ async function accGo(resend){if(ACC_BUSY)return;const v=id=>{const e=document.ge
   accBusy('Please wait…');
   try{await accIn(await accCall('POST','/verify',{email:ACC_EMAIL,code}));}catch(e){ACC_BUSY=false;bad(e.message);}}
 async function accSetName(){const e=document.getElementById('accName');if(!e)return;try{const j=await accCall('POST','/name',{name:e.value.trim()});ACC.user=j.user;accStore();ACC_MSG='';toast('Name saved','good');}catch(x){ACC_MSG=x.message;}showAccount();}
-function accLogout(){const had=ACC;ACC_MSG='';ACC_STEP=0;ACC_EMAIL='';ACC_MODE='login';if(had)accCall('POST','/logout').catch(()=>{});ACC=null;accStore();toast('Logged out','');showAccount();}
+function accLogout(){ACC_SYNCED=false;const had=ACC;ACC_MSG='';ACC_STEP=0;ACC_EMAIL='';ACC_MODE='login';if(had)accCall('POST','/logout').catch(()=>{});ACC=null;accStore();toast('Logged out','');showAccount();}
 /* cloud save: after login the copy with more account XP wins; afterwards local saves are uploaded at most every 20 s */
-async function accSync(fromLogin){if(!ACC)return;try{const j=await accCall('GET','/save');let remote=null;try{remote=j.save?JSON.parse(j.save):null;}catch(e){}
+/* Nothing is uploaded, and the save's time stamp and owner are not touched, until this browser has compared its save with the account's (ACC_SYNCED).
+   Otherwise an old save on a second device, or another account's save, would overwrite the account's copy the moment the page opens. */
+let ACC_SYNCED=false,ACC_RETRY=0;
+async function accSync(fromLogin){if(!ACC)return;try{const j=await accCall('GET','/save');let remote=null;try{remote=j.save?JSON.parse(j.save):null;}catch(e){}ACC_SYNCED=true;
     const lt=P.ts||0,rt=(remote&&remote.ts)||0,fresh=!(P.rxp>0)&&!(P.stats&&P.stats.runs>0),other=!!(P.acc&&P.acc!==ACC.user.id);
     /* the newer save wins (P.ts); a brand-new browser or another account's local save never overwrites the account; saves from before P.ts fall back to account XP */
     if(remote&&S.phase==='title'&&(fresh||other||(lt&&rt?rt>lt:(remote.rxp||0)>(P.rxp||0)))){try{localStorage.setItem(SAVE_KEY,j.save);}catch(e){}P=loadP();toast('Progress loaded from your account','good');if(MENU==='main')showTitle();}
-    else accUpload(true);}catch(e){}if(PAYWAIT>0&&S.phase==='title')toast('Checking your payment…','');accGrants();}
-function accUpload(now){if(!ACC||!ACC_API)return;const t=Date.now();if(!now&&t-ACC_UP<20000){if(!accUpload.q){accUpload.q=setTimeout(()=>{accUpload.q=0;accUpload(true);},20000-(t-ACC_UP));}return;}ACC_UP=t;accCall('PUT','/save',{save:JSON.stringify(P)}).then(j=>{if(j&&j.fix)accFix(j.fix);}).catch(()=>{});}
-function saveP(){P.ts=Date.now();if(ACC)P.acc=ACC.user.id;const j=JSON.stringify(P);if(NATIVE){try{NATIVE.writeSave(j);}catch(e){}return;}try{localStorage.setItem(SAVE_KEY,j);}catch(e){}if(ACC)accUpload(S.phase==='title'&&Date.now()-ACC_UP>1500);}
+    else if(!remote&&other&&S.phase==='title'){try{localStorage.removeItem(SAVE_KEY);}catch(e){}P=loadP();if(!P.gift){P.gift=1;P.shards+=200;}P.achGem=1;saveP();if(MENU==='main')showTitle();}
+    else accUpload(true);}catch(e){if(!ACC_SYNCED&&ACC&&!ACC_RETRY)ACC_RETRY=setTimeout(()=>{ACC_RETRY=0;accSync(false);},30000);}if(PAYWAIT>0&&S.phase==='title')toast('Checking your payment…','');accGrants();}
+function accUpload(now){if(!ACC||!ACC_API||!ACC_SYNCED)return;const t=Date.now();if(!now&&t-ACC_UP<20000){if(!accUpload.q){accUpload.q=setTimeout(()=>{accUpload.q=0;accUpload(true);},20000-(t-ACC_UP));}return;}ACC_UP=t;accCall('PUT','/save',{save:JSON.stringify(P)}).then(j=>{if(j&&j.fix)accFix(j.fix);}).catch(()=>{});}
+function saveP(){if(!ACC||ACC_SYNCED||S.phase!=='title')P.ts=Date.now();if(ACC&&ACC_SYNCED)P.acc=ACC.user.id;const j=JSON.stringify(P);if(NATIVE){try{NATIVE.writeSave(j);}catch(e){}return;}try{localStorage.setItem(SAVE_KEY,j);}catch(e){}if(ACC)accUpload(S.phase==='title'&&Date.now()-ACC_UP>1500);}
 /* leaving or refreshing the page: send the latest save at once, so a purchase made seconds ago is never lost */
-function accFlush(){if(!ACC||!ACC_API)return;try{fetch(ACC_API+'/save',{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+ACC.token},body:JSON.stringify({save:JSON.stringify(P)})}).catch(()=>{});}catch(e){}}
+function accFlush(){if(!ACC||!ACC_API||!ACC_SYNCED)return;try{fetch(ACC_API+'/save',{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+ACC.token},body:JSON.stringify({save:JSON.stringify(P)})}).catch(()=>{});}catch(e){}}
 /* The account server checks the Diamond balance of every uploaded save and answers with a correction when it is more than the account can have. */
 function accFix(f){if(f.gems!=null)P.gems=f.gems;if(f.vip!=null&&P.vip)P.vip.until=f.vip;P.ts=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(P));}catch(e){}if(S.phase==='title'&&MENU==='main')showTitle();}
 /* Anonymous counters for the owner (how many play, which wave runs end at). No account, no cookie; never sent by bots or the desktop build. */
