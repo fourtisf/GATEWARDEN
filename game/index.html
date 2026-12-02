@@ -948,6 +948,14 @@ html:not(.touch) .gemM .gkPic,html:not(.touch) .gemM .gkCv{width:128px;height:12
 .touch .setGrid .setRow input[type=range]{width:46%;min-width:120px}.touch .setGrid .langRow{grid-column:1/-1;flex-direction:row;align-items:center!important;order:9}.touch .setGrid .langRow .langPick{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 0 14px}.touch .setGrid .lgb{height:36px;font-size:13.5px;padding:0 6px}
 .touch .setGrid .setRow .btn.small{height:34px;font-size:12px;padding:0 12px}.touch .setGrid .tog{transform:scale(.86);transform-origin:right center}
 .touch .setGrid .setRow.wide{grid-column:1/-1}
+/* phone HUD (480-high stage): three slim panels in one row, nothing scaled */
+.phone #hudTL{transform:none;left:8px;top:8px;width:232px;padding:7px 9px;gap:8px}.phone #hudTL img{width:40px;height:40px}
+.phone #hudTC{transform:none;left:248px;top:8px;width:200px;padding:7px 10px 6px}.phone #waveLbl{font-size:16px;margin-bottom:4px;letter-spacing:.5px}.phone #timerTxt{font-size:11.5px}
+.phone #hudTR{transform:none;right:8px;top:8px;padding:7px 8px;gap:6px}.phone .gateBox{width:96px}.phone #musicBtn{display:none}.phone #hudTR .ibtn{min-width:42px;min-height:42px}
+.phone #hudTR .stat{font-size:16px;padding:4px 8px}.phone #hudTL .barLbl,.phone .gateBox .barLbl{font-size:11.5px}.phone .bar{height:9px}
+/* phone: controls big enough for a finger */
+.phone .setGrid .setRow{min-height:54px}.phone .setGrid .tog{transform:scale(1.12);transform-origin:right center}.phone .setGrid .lgb{height:44px;font-size:15px}.phone .setGrid input[type=range]{height:30px}.phone .setGrid .setRow .btn.small{height:42px;font-size:13px}
+.phone .hsBuy{min-height:46px}.phone .skinBtn{width:36px;height:36px}.phone .gkTab{min-height:40px}.phone .gkBtn{min-height:44px}.phone .gkSet{min-height:42px}.phone .dblBtn{min-height:44px}.phone #shopBtn,.phone #swapBtn{min-height:40px}
 </style>
 </head>
 <body>
@@ -3687,7 +3695,7 @@ function update(h){updateCam(h);if(F.endFx)endTick(h);if(F.castFlash>0)F.castFla
   F.texts=F.texts.filter(t=>t.life>0);
   for(const s of F.slashes)s.life-=h;F.slashes=F.slashes.filter(s=>s.life>0);
   for(const b of F.bolts)b.life-=h;F.bolts=F.bolts.filter(b=>b.life>0);
-  if(S.phase==='battle'&&S.pending>0&&!S.modal){if(S.level-S.pending+1===1||P.settings.autoLevel||TEST.auto||TEST.turbo)openLevelUp();else{if(!P.tips.lv){P.tips.lv=1;saveP();banner('LEVEL UP READY','Press C to choose your upgrade when you have a breather','#3ef2d0');}F.lvWait=(F.lvWait||0)+h;if(F.lvWait>14){F.lvWait=0;openLevelUp();}}}else F.lvWait=0;
+  if(S.phase==='battle'&&S.pending>0&&!S.modal){if(S.level-S.pending+1===1||P.settings.autoLevel||TEST.auto||TEST.turbo)openLevelUp();else{if(!P.tips.lv){P.tips.lv=1;saveP();banner('LEVEL UP READY',TOUCH?'Tap the LEVEL UP button to choose your upgrade':'Press C to choose your upgrade when you have a breather','#3ef2d0');}F.lvWait=(F.lvWait||0)+h;if(F.lvWait>14){F.lvWait=0;openLevelUp();}}}else F.lvWait=0;
 }
 
 /* Gold Thief: runs to the Gate, steals gold, then flees for 11 s. Killing it while it carries the loot pays back double. */
@@ -4847,7 +4855,9 @@ let KBIN=null;
 function kbFix(){if(!TOUCH||!KBIN||!document.body.contains(KBIN))return;const w=$('#wrap'),vv=window.visualViewport;w.style.transform='';const r=KBIN.getBoundingClientRect(),top=vv?vv.offsetTop:0,vis=vv?vv.height:innerHeight;const want=top+Math.max(6,(vis-r.height)/2);w.style.transform=`translateY(${Math.round(want-r.top)}px)`;}
 document.addEventListener('focusin',e=>{if(!TOUCH||!e.target||!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;KBIN=e.target;kbFix();setTimeout(kbFix,350);setTimeout(kbFix,800);});
 document.addEventListener('focusout',e=>{if(!TOUCH||!KBIN)return;setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;KBIN=null;$('#wrap').style.transform='';try{scrollTo(0,0);}catch(x){}fit();},120);});
-function fit(){if(TOUCH&&KBIN&&document.body.contains(KBIN)){kbFix();return;}const vv=TOUCH&&window.visualViewport,IW=vv?vv.width:innerWidth,IH=vv?vv.height:innerHeight;VH=TOUCH&&Math.max(IW,IH)<950?600:900;if(vv){const w=$('#wrap');w.style.bottom='auto';w.style.right='auto';w.style.width=IW+'px';w.style.height=IH+'px';}VW=Math.round(clamp(VH*IW/IH,TOUCH?1000:1200,2400)/2)*2;SCALE=Math.min(IW/VW,IH/VH);stage.style.width=VW+'px';stage.style.height=VH+'px';if(cv.width!==VW||cv.height!==VH){cv.width=VW;cv.height=VH;cv.style.width=VW+'px';cv.style.height=VH+'px';}document.documentElement.classList.toggle('portrait',TOUCH&&IH>IW);stage.style.transform=`scale(${SCALE})`;updateCam(0,true);}
+/* Phones draw the game on a 480-high stage (it was 600): everything is 25% larger, so text and buttons are big enough for a finger. */
+const PHONE_VH=480;
+function fit(){if(TOUCH&&KBIN&&document.body.contains(KBIN)){kbFix();return;}const vv=TOUCH&&window.visualViewport,IW=vv?vv.width:innerWidth,IH=vv?vv.height:innerHeight;VH=TOUCH&&Math.max(IW,IH)<950?PHONE_VH:900;if(vv){const w=$('#wrap');w.style.bottom='auto';w.style.right='auto';w.style.width=IW+'px';w.style.height=IH+'px';}VW=Math.round(clamp(VH*IW/IH,TOUCH?(VH<600?860:1000):1200,2400)/2)*2;SCALE=Math.min(IW/VW,IH/VH);stage.style.width=VW+'px';stage.style.height=VH+'px';if(cv.width!==VW||cv.height!==VH){cv.width=VW;cv.height=VH;cv.style.width=VW+'px';cv.style.height=VH+'px';}document.documentElement.classList.toggle('portrait',TOUCH&&IH>IW);document.documentElement.classList.toggle('phone',VH===PHONE_VH);stage.style.transform=`scale(${SCALE})`;updateCam(0,true);}
 function syncMusic(force){
   if(!AU.ctx)return;
   let want=null;
@@ -4864,7 +4874,7 @@ function renderHUD(){
   ['#hudTL','#hudTC','#hudTR','#skillBar','#buildRow','#comboBox','#towerBar'].forEach(s=>$(s).style.display=inGame?'':'none');
   $('#shopBtn').style.display=inGame&&S.phase==='battle'&&!F.endFx?'':'none';
   {const sb=$('#swapBtn'),on=inGame&&S.phase==='battle'&&!F.endFx&&S.army.some(u=>UNIT[u.type]&&UNIT[u.type].hero);sb.style.display=on?'':'none';if(on)sb.classList.toggle('cd',F.swapCd>0);}
-  {const lb=$('#lvBtn'),show=inGame&&S.phase==='battle'&&S.pending>0&&!S.modal;lb.style.display=show?'':'none';if(show)lb.textContent=`⬆ LEVEL UP${S.pending>1?' ×'+S.pending:''} — PRESS C`;}
+  {const lb=$('#lvBtn'),show=inGame&&S.phase==='battle'&&S.pending>0&&!S.modal;lb.style.display=show?'':'none';if(show)lb.textContent=`⬆ LEVEL UP${S.pending>1?' ×'+S.pending:''} — ${TOUCH?'TAP HERE':'PRESS C'}`;}
   if(!inGame)return;
   const hr=F.hero;
   if(hr){$('#hpTxt').textContent=hr.alive?`${Math.ceil(hr.hp)} / ${Math.ceil(hr.maxHp)}`:`RESPAWN ${Math.max(1,Math.ceil(F.heroRespawn))}s`;$('#hpFill').style.width=(hr.alive?clamp(hr.hp/hr.maxHp,0,1)*100:0)+'%';
