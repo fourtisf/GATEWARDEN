@@ -3939,6 +3939,7 @@ const UINFO={knight:['ARMORED GUARD','🛡️','Takes 20% less damage'],archer:[
  xvalk:['SKYSPEAR MAIDEN','🪽','Long spear, 15% critical hits'],xcaptain:['BLADE OF THE GATE','⚔️','Armoured, 20% critical hits'],xranger:['MOONLIT ARCHER','🏹','Fast shots, +50% to elites and bosses'],xshade:['TWIN-BLADE ASSASSIN','🗡️','35% crit, heals on every hit'],xarcanist:['STARFIRE MAGE','🌟','Huge splash that slows'],xwarden:['IRONCLAD BULWARK','🛡️','Massive health, reflects 30%']};
 function unitBars(d){const v=[clamp(d.hp/330,0.08,1),clamp((d.atk/d.cd)/48,0.08,1),clamp(d.range/420,0.08,1)];return ['HP','DMG','RNG'].map((n,i)=>`<div class="sbar"><span>${n}</span><i><b style="width:${Math.round(v[i]*100)}%"></b></i></div>`).join('');}
 function renderShop(){
+  if(modeIs('solo')&&!(S.offers||[]).some(o=>!o.sold)&&!S.army.some(u=>UNIT[u.type]&&UNIT[u.type].hero)){const o=rollOffers();if(o.length)S.offers=o;}
   for(const k of MONS)if(!IMG[k])IMG[k]=EIMG[UNIT[k].mon];
   const su=S.army.find(u=>u.uid===SHOPSEL);if(!su)SHOPSEL=null;
   const sellBar=su?`<div class="sellBar"><img src="${IMG[su.type]}"><span><b>${su.nm?esc(su.nm)+' the ':''}${UNIT[su.type].name} ${'★'.repeat(su.star)}</b><br><small>${su.paid!==undefined?'You paid '+su.paid+' gold · sells for the same':'A starting soldier · sells for the shop price'}</small></span><button class="sellGo" data-sell="${su.uid}">SELL · ${ICON_COIN}${sellValue(su)}</button><button class="sellNo" data-act="usel" data-arg="${su.uid}">KEEP</button></div>`:'';
