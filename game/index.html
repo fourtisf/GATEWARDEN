@@ -752,6 +752,23 @@ html:not(.touch) #towerBar{right:16px;bottom:16px}
 .heroGrid.many{gap:6px}.heroGrid.many .hcard{padding:9px 5px;min-height:0}.heroGrid.many .hcard .sbar,.heroGrid.many .hcard .hd{display:none}.heroGrid.many .hcard img{width:54px;height:54px}.heroGrid.many .hcard .hn{font-size:13px}.heroGrid.many .hcard .ht{font-size:8.5px;letter-spacing:.3px;margin-bottom:0}
 .hcard.moreH{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.moreH .mhP{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:800 34px 'Outfit',sans-serif;color:#ff9cc2;background:rgba(255,95,162,.14);border:2px solid rgba(255,95,162,.55)}
 .touch .heroGrid.shopG{max-height:none;overflow:visible}
+.modal.hsM{width:1060px;max-width:97%;padding:26px 30px 24px}
+.hsHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.hsHead h2{margin:0}
+.hsBal{display:flex;align-items:center;gap:14px;font:600 14px 'Outfit',sans-serif;color:var(--muted)}.hsBal b{color:#b8fff0;font-size:17px;padding:6px 14px;border-radius:999px;background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.3)}
+.hsWrap{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:18px;align-items:stretch;text-align:left}
+.hsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
+.hsT{pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px 10px;border-radius:14px;background:rgba(255,255,255,.035);border:1.5px solid rgba(255,255,255,.08);transition:border-color .12s,background .12s,transform .12s}
+.hsT:hover{background:rgba(255,255,255,.06);transform:translateY(-1px)}.hsT.sel{border-color:var(--hc);background:rgba(255,255,255,.07);box-shadow:0 0 0 1px var(--hc) inset}
+.hsT img{width:62px;height:62px;object-fit:contain}.hsN{font:700 14.5px 'Outfit',sans-serif;color:#fff}.hsP{font:700 12.5px 'Outfit',sans-serif;color:#b8fff0}.hsT.own .hsP{color:#8b93c4;font-weight:600}
+.hsD{display:flex;flex-direction:column;padding:20px 20px 18px;border-radius:16px;background:rgba(8,11,34,.55);border:1px solid rgba(255,255,255,.1);border-top:3px solid var(--hc)}
+.hsTop{display:flex;align-items:center;gap:14px}.hsTop img{width:84px;height:84px;object-fit:contain}.hsDN{font:800 26px 'Outfit',sans-serif;color:#fff;line-height:1.1}.hsDT{font:800 11.5px 'Outfit',sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--hc);margin-top:4px}
+.hsQ{font:italic 500 13.5px 'Outfit',sans-serif;color:var(--muted);margin:12px 0 8px}.hsDesc{font:500 14px/1.45 'Outfit',sans-serif;color:#dfe3ff;min-height:62px}
+.hsBars{margin:10px 0 12px}.hsBars .sbar{margin:6px 0}.hsBars .sbar i b{background:var(--hc)}
+.hsSk{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);margin-bottom:16px}.hsS{display:flex;align-items:center;gap:10px;font:500 14px 'Outfit',sans-serif;color:#dfe3ff}.hsS span{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:800 11.5px 'Outfit',sans-serif;color:#aab2e6;background:rgba(255,255,255,.08)}.hsS b{font-weight:600}
+.hsBuy{pointer-events:auto;margin-top:auto;width:100%;padding:13px 0;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font:800 15px 'Outfit',sans-serif;letter-spacing:.6px;color:#aab2e6;cursor:pointer;text-align:center}
+.hsBuy.can{background:#3ef2d0;border-color:#3ef2d0;color:#06222b}.hsBuy.can:hover{filter:brightness(1.08)}.hsBuy.owned{cursor:default;color:#3ef2d0;border-color:rgba(62,242,208,.35);background:rgba(62,242,208,.07)}
+.touch .modal.hsM{padding:12px 14px}.touch .hsHead{margin-bottom:8px}.touch .hsWrap{grid-template-columns:minmax(0,1fr) 300px;gap:10px}.touch .hsGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.touch .hsT{padding:6px 2px}.touch .hsT img{width:40px;height:40px}.touch .hsN{font-size:11.5px}.touch .hsP{font-size:10.5px}
+.touch .hsD{padding:10px 12px}.touch .hsTop img{width:52px;height:52px}.touch .hsDN{font-size:19px}.touch .hsQ,.touch .hsBars{display:none}.touch .hsDesc{font-size:12px;min-height:0;margin-top:6px}.touch .hsSk{padding-top:6px;margin:6px 0 8px;gap:3px}.touch .hsS{font-size:12px}.touch .hsBuy{padding:9px 0;font-size:13px}
 </style>
 </head>
 <body>
@@ -4267,11 +4284,16 @@ function showSelect(){
 function showBeast(){MENU='beast';const keys=MONS.map(m=>UNIT[m].mon),n=keys.filter(k=>P.tame[k]).length;
   const cards=keys.map(k=>{const d=ED[k],got=!!P.tame[k],c=Math.min(P.beast[k]||0,MON_NEED[k]),U=UNIT['m_'+k];return `<div class="bcard ${got?'got':''} ${d.boss?'bboss':''}" data-tip="${esc(U.name+(got?' — tamed. It can appear in shop slot 4'+(d.boss?' from wave 6':'')+' for '+U.cost+' gold.':' — defeat '+MON_NEED[k]+' to tame it.'))}"><img src="${EIMG[k]}"><div class="bn">${U.name}</div>${got?'<div class="bt">✓ TAMED</div>':`<div class="qbar"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></div><div class="bp">${c} / ${MON_NEED[k]}</div>`}</div>`;}).join('');
   overlay(`<div class="modal" style="width:1240px"><h2>BESTIARY</h2><p>Defeat enough of a monster and it joins your side: tamed monsters can be hired in the shop. <b style="color:#7dffb0">${n} / ${keys.length} tamed</b></p><div class="bgrid">${cards}</div><div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
+let HSHOP=null;
 function showHeroShop(){MENU='heroshop';
-  const cards=HERO_ORDER.map(k=>{const H=HEROES[k],own=P.heroes[k],can=(P.gems||0)>=heroGem(k);
-    return `<div class="hcard shopH ${own?'own':''}" style="--hc:${H.col}"><img src="${IMG[k]}"><div class="hn">${H.name}</div><div class="ht">${H.title}</div><div class="hd">${H.desc}</div>${heroStatBars(H)}<div class="sbar" style="margin-top:6px"><span>Q</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.q].icon} ${SKILLS[H.skills.q].name}</b></div><div class="sbar"><span>E</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.e].icon} ${SKILLS[H.skills.e].name}</b></div><div class="sbar"><span>R</span><b style="color:${ULTS[H.ult].col};font-weight:400">${ULTS[H.ult].icon} ${ULTS[H.ult].name}</b></div><div class="hq" style="color:${H.col};min-height:34px;margin-top:8px">“${H.quote}”</div>${own?'<div class="shopBuy owned">✓ OWNED</div>':`<button class="shopBuy ${can?'can':''}" data-act="unlockHero" data-arg="${k}">${GEM} ${heroGem(k)}${can?' · BUY':''}</button>`}</div>`;}).join('');
-  const left=HERO_ORDER.filter(k=>!P.heroes[k]).length;
-  overlay(`<div class="modal" style="width:1180px;max-width:97%"><h2>HERO SHOP</h2><p>${left?'Captain and Ranger are free. Every other hero is bought with Diamonds and is yours forever.':'You own every hero. More are on the way.'} &nbsp;<b style="color:#b8fff0">${GEM} ${P.gems||0}</b></p><div class="heroGrid shopG">${cards}</div><p style="font-size:12.5px;color:var(--muted);margin-top:10px">Diamonds come from rank-ups, the daily bonus, the Season Pass and the Diamond Shop.</p><div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button><button class="btn mbtn ghost" data-act="gems">${GEM} DIAMOND SHOP</button><button class="btn mbtn primary" data-act="play">PLAY ▶</button></div></div>`);}
+  if(!HSHOP||!HEROES[HSHOP])HSHOP=HERO_ORDER.find(k=>!P.heroes[k])||'captain';
+  const tiles=HERO_ORDER.map(k=>{const H=HEROES[k],own=P.heroes[k];
+    return `<div class="hsT ${HSHOP===k?'sel':''} ${own?'own':''}" style="--hc:${H.col}" data-act="hsSel" data-arg="${k}"><img src="${IMG[k]}"><div class="hsN">${H.name}</div><div class="hsP">${own?'✓ Owned':GEM+' '+heroGem(k)}</div></div>`;}).join('');
+  const k=HSHOP,H=HEROES[k],own=P.heroes[k],c=heroGem(k),can=(P.gems||0)>=c,free=k==='captain'||k==='ranger';
+  const sk=(key,ic,nm,col)=>`<div class="hsS"><span>${key}</span><b${col?` style="color:${col}"`:''}>${ic} ${nm}</b></div>`;
+  const det=`<div class="hsD" style="--hc:${H.col}"><div class="hsTop"><img src="${IMG[k]}"><div><div class="hsDN">${H.name}</div><div class="hsDT">${H.title}</div></div></div><div class="hsQ">“${H.quote}”</div><div class="hsDesc">${H.desc}</div><div class="hsBars">${heroStatBars(H)}</div><div class="hsSk">${sk('Q',SKILLS[H.skills.q].icon,SKILLS[H.skills.q].name)}${sk('E',SKILLS[H.skills.e].icon,SKILLS[H.skills.e].name)}${sk('R',ULTS[H.ult].icon,ULTS[H.ult].name,ULTS[H.ult].col)}</div>${own?`<div class="hsBuy owned">${free?'✓ FREE HERO':'✓ OWNED'}</div>`:can?`<button class="hsBuy can" data-act="unlockHero" data-arg="${k}">BUY · ${GEM} ${c}</button>`:`<button class="hsBuy" data-act="gems">${GEM} ${c} · NEED ${c-(P.gems||0)} MORE</button>`}</div>`;
+  const n=HERO_ORDER.filter(x=>P.heroes[x]).length;
+  overlay(`<div class="modal hsM"><div class="hsHead"><h2>HERO SHOP</h2><div class="hsBal"><span>${n} / ${HERO_ORDER.length} heroes</span><b>${GEM} ${P.gems||0}</b></div></div><div class="hsWrap"><div class="hsGrid">${tiles}</div>${det}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button><button class="btn mbtn ghost" data-act="gems">${GEM} GET DIAMONDS</button><button class="btn mbtn primary" data-act="play">PLAY ▶</button></div></div>`);}
 function unlockHero(k){
   const H=HEROES[k];if(P.heroes[k])return;
   {const c=heroGem(k);if((P.gems||0)<c){toast(`Need ${c} Diamonds (you have ${P.gems||0})`,'bad');AU.err();return;}P.gems-=c;}P.heroes[k]=true;HSEL=k;saveP();AU.chest();toast(`${H.name} unlocked!`,'good');banner(`${H.name.toUpperCase()} UNLOCKED`,H.title,H.col);checkHeroAch();if(MENU==='heroshop')showHeroShop();else showSelect();
@@ -4452,6 +4474,7 @@ function doAct(a,arg){
   else if(a==='again')newRun(S.hero,S.map,{mode:S.mode});
   else if(a==='continue')continueRun();
   else if(a==='selHero'){HSEL=arg;showSelect();}
+  else if(a==='hsSel'){HSHOP=arg;AU.click&&AU.click();showHeroShop();}
   else if(a==='unlockHero')unlockHero(arg);
   else if(a==='selMap'){MSEL=arg;showSelect();}
   else if(a==='lockedMap'){toast(`${MAPS[arg].name} is locked — ${MAPS[arg].unlock}`,'bad');AU.err();}
