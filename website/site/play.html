@@ -956,6 +956,7 @@ html:not(.touch) .gemM .gkPic,html:not(.touch) .gemM .gkCv{width:128px;height:12
 .touch .vpWrap{margin-top:8px}.touch .vpCard{padding:10px 14px}.touch .vpCrown{font-size:26px}.touch .vpN{font-size:17px}.touch .vpS{font-size:11px}.touch .vpGrid{margin:8px 0;gap:5px}.touch .vpR{padding:5px 8px;gap:8px}.touch .vpR>i{font-size:16px;width:22px}.touch .vpR b{font-size:12px}.touch .vpR span{display:none}.touch .vpTot{font-size:11.5px;margin-bottom:6px}.touch .vpBuy{height:40px!important;font-size:15px!important}.touch .vpNote{display:none}
 .fbTxt{width:100%;height:170px;margin-top:6px;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(8,10,30,.7);color:#eef0ff;font:500 16px/1.45 Outfit,sans-serif;resize:none;outline:none;box-sizing:border-box}.fbTxt:focus{border-color:#3ef2d0}.touch .fbTxt{height:96px}
 .bxLaw{color:#b8fff0;text-decoration:underline;text-underline-offset:3px}
+.msDay u,.msQr u{text-decoration:none;color:#b8fff0;font-weight:800}.msDay u{display:block;font-size:11.5px;margin-top:2px}.msQr u{margin-left:6px}.msGemDay{margin-left:auto;margin-right:10px;padding:6px 12px;border-radius:999px;background:rgba(62,242,208,.1);border:1px solid rgba(62,242,208,.4);color:#b8fff0;font:700 13px Outfit,sans-serif;white-space:nowrap}.msGemDay b{color:#fff}
 </style>
 </head>
 <body>
@@ -1488,7 +1489,7 @@ const HERO_SRC=new Set(['hero','blade','wolf','bolt','wave','meteor','shock','fi
 /* ================= persistent save ================= */
 const SAVE_KEY='gatewarden.save.v1';
 function defaultP(){return {king:{own:{},raid:'',rday:''},ts:0,acc:'',mbest:{},beast:{},tame:{},shards:0,best:{},perm:{might:0,vigor:0,fortress:0,fortune:0,insight:0,swift:0,purse:0,reroll:0},heroes:{captain:true,ranger:true},maps:{ruins:true,cave:true,frost:true,dunes:true,marsh:true,grave:true,storm:true,hell:true},ach:{},
-  gems:0,vip:{until:0,day:''},own:{},pass:{season:'',xp:0,free:{},prem:{},premium:false},title:'',settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
+  gems:0,gday:{day:'',q:0,win:0,got:0},achGem:0,vip:{until:0,day:''},own:{},pass:{season:'',xp:0,free:{},prem:{},premium:false},title:'',settings:{diff:'normal',musicOn:true,master:0.8,music:0.55,sfx:0.8,shake:true,numbers:true,fullscreen:true},stats:{runs:0,kills:0,wins:0,elites:0},run:null,last:{hero:'captain',map:'ruins'},asc:{ruins:0,frost:0,hell:0},ascSel:{ruins:0,frost:0,hell:0},hxp:{},skin:{},quests:[],daily:{key:'',best:0,claimed:''},bounties:0,intro:false,unl:{},tips:{},rec:{combo:0,kills:0,level:0},gift:0,rxp:0,login:{day:'',streak:0}};}
 function readRaw(){if(NATIVE){try{return NATIVE.loadSave()||null;}catch(e){return null;}}try{return localStorage.getItem(SAVE_KEY);}catch(e){return null;}}
 function loadP(){const d=defaultP();try{const s=JSON.parse(readRaw()||'null');if(s){for(const k in d){if(s[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&s[k]&&typeof s[k]==='object')d[k]=Object.assign(d[k],s[k]);else d[k]=s[k];}}}catch(e){}return d;}
 let P=loadP();
@@ -3398,23 +3399,28 @@ function rankBarHTML(extra){const r=rankInfo();return `<div class="rankBar"><div
 function addRankXp(v){const b=rankInfo().l;P.rxp=(P.rxp||0)+v;const a=rankInfo().l;let sh=0;for(let l=b;l<a;l++)sh+=20+5*l;P.shards+=sh;return {up:a>b?a:0,sh};}
 const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 function loginInfo(){const t=dayKey(new Date()),y=dayKey(new Date(Date.now()-864e5)),L=P.login;const ready=L.day!==t,streak=ready?(L.day===y?L.streak+1:1):L.streak;return {ready,streak,reward:15+10*Math.min(streak,7)};}
-function claimLogin(){const i=loginInfo();if(!i.ready)return;P.login={day:dayKey(new Date()),streak:i.streak};P.shards+=i.reward;addGems(2);saveP();AU.chest();toast(`Daily bonus: +${i.reward} Soul Shards · day ${i.streak} streak`,'good');}
+/* Free Diamonds, sized against the top-up prices (Diamond Pouch: 250 for US$3.99). A player who does everything gets at most
+   GEM_DAY_MAX a day (about 700 a month, close to the US$6.99 Starter Bundle); heroes (1,300 in all) are reachable by playing, skins (12,240) are not. */
+const GEM_LOGIN=5,GEM_LOGIN7=15,GEM_QUEST=3,GEM_QUEST_N=3,GEM_WIN=5,GEM_DAILY=5,GEM_ACH=5,GEM_LAND=10,GEM_DAY_MAX=GEM_LOGIN+GEM_QUEST*GEM_QUEST_N+GEM_WIN+GEM_DAILY;
+function gday(){const t=dayKey(new Date());if(!P.gday||P.gday.day!==t)P.gday={day:t,q:0,win:0,got:0};return P.gday;}
+function dayGems(n,why){const g=gday();g.got+=n;addGems(n,why);}
+function claimLogin(){const i=loginInfo();if(!i.ready)return;P.login={day:dayKey(new Date()),streak:i.streak};P.shards+=i.reward;const lg=i.streak%7===0?GEM_LOGIN7:GEM_LOGIN;dayGems(lg);saveP();AU.chest();toast(`Daily bonus: +${i.reward} Soul Shards and +${lg} ${GEM} · day ${i.streak} streak`,'good');}
 function retainHTML(){let h='';
   const reached=S.wave-(S.won?0:1);
   if(!S.daily&&reached>(S.prevBest||0)&&reached>0){if(!S.recPaid){S.recPaid=10+5*reached;P.shards+=S.recPaid;saveP();}h+=`<div class="shardLine" style="margin-top:8px;background:rgba(255,209,102,.12);border-color:rgba(255,209,102,.5);color:#ffe9b0">🏆 NEW RECORD ON ${MAPS[S.map].name.toUpperCase()}: WAVE ${reached} · +${S.recPaid} SHARDS</div>`;}
   const up=S.rankUp?` <span style="color:var(--teal)">· RANK UP! +${S.rankSh} SHARDS</span>`:` <span style="color:var(--muted)">· +${S.rxpGain||0} XP</span>`;
   return h+rankBarHTML(up);}
 function showMissions(){MENU='missions';ensureQuests();const li=loginInfo(),di=dailyInfo(),done=P.daily.claimed===di.key,best=P.daily.key===di.key?P.daily.best:0,H=HEROES[di.hero],cur=Math.min(7,li.streak);
-  const days=Array.from({length:7},(_,i)=>{const d=i+1,st=d<cur||(d===cur&&!li.ready)?'done':d===cur?'now':'';return `<div class="msDay ${st}"><small>DAY ${d}</small><b>${ICON_SHARD} ${15+10*d}</b><em>${st==='done'?'✓ CLAIMED':st==='now'?'READY':'+2 '+GEM}</em></div>`;}).join('');
-  const q=P.quests.map(q=>{const pc=Math.round(clamp(q.prog/q.n,0,1)*100);return `<div class="msQ ${pc>=100?'done':''}"><div class="msQi">🎯</div><div class="msQt"><b>${questText(q)}</b><div class="msQb"><i style="width:${pc}%"></i></div></div><div class="msQn">${Math.floor(q.prog)} / ${q.n}</div><div class="msQr">${ICON_SHARD} ${q.r}</div></div>`;}).join('');
-  overlay(`<div class="modal msM"><div class="msHead"><div><h2>MISSIONS</h2><span>New every day. Finish them for Soul Shards.</span></div><span class="msReset">⏳ Resets at midnight</span></div>
+  const days=Array.from({length:7},(_,i)=>{const d=i+1,st=d<cur||(d===cur&&!li.ready)?'done':d===cur?'now':'';return `<div class="msDay ${st}"><small>DAY ${d}</small><b>${ICON_SHARD} ${15+10*d}</b><em>${st==='done'?'✓ CLAIMED':st==='now'?'READY':''}</em><u>+${d===7?GEM_LOGIN7:GEM_LOGIN} ${GEM}</u></div>`;}).join('');
+  const q=P.quests.map(q=>{const pc=Math.round(clamp(q.prog/q.n,0,1)*100);return `<div class="msQ ${pc>=100?'done':''}"><div class="msQi">🎯</div><div class="msQt"><b>${questText(q)}</b><div class="msQb"><i style="width:${pc}%"></i></div></div><div class="msQn">${Math.floor(q.prog)} / ${q.n}</div><div class="msQr">${ICON_SHARD} ${q.r}${gday().q<GEM_QUEST_N?` <u>+${GEM_QUEST} ${GEM}</u>`:''}</div></div>`;}).join('');
+  overlay(`<div class="modal msM"><div class="msHead"><div><h2>MISSIONS</h2><span>New every day. Finish them for Soul Shards and Diamonds.</span></div><span class="msGemDay">${GEM} today <b>${Math.min(gday().got,GEM_DAY_MAX)} / ${GEM_DAY_MAX}</b></span><span class="msReset">⏳ Resets at midnight</span></div>
   <div class="msLogin"><div class="msLT"><b>🎁 DAILY LOGIN</b><span>Day ${li.streak} streak · come back every day for a bigger gift</span></div><div class="msDays">${days}</div>${li.ready?`<button class="btn mbtn pink small" data-act="login">CLAIM +${li.reward}</button>`:'<div class="msClaimed">✓ Claimed today</div>'}</div>
   <div class="msGrid"><div class="msDaily" style="--hc:${H.col};background-image:linear-gradient(90deg,rgba(12,16,48,.96) 0%,rgba(12,16,48,.86) 55%,rgba(12,16,48,.45) 100%),url(${MAPIMG[di.map]||''})"><div class="msTag">📅 DAILY CHALLENGE${done?' · DONE ✓':''}</div>
    <div class="msDH"><img src="${IMG[di.hero]}" alt=""><div><b style="color:${H.col}">${H.name}</b><span>on ${MAPS[di.map].name} · Ascension 2</span></div></div>
    <div class="msMods">${di.mods.map(m=>`<div><i>${DAILY_MODS[m].icon}</i><b>${DAILY_MODS[m].name}</b><span>${DAILY_MODS[m].d}</span></div>`).join('')}</div>
-   <div class="msStats"><div><small>GOAL</small><b>Wave 10</b></div><div><small>REWARD</small><b>${ICON_SHARD} 100</b></div><div><small>BEST TODAY</small><b>Wave ${best}</b></div></div>
+   <div class="msStats"><div><small>GOAL</small><b>Wave 10</b></div><div><small>REWARD</small><b>${ICON_SHARD} 100 · ${GEM} ${GEM_DAILY}</b></div><div><small>BEST TODAY</small><b>Wave ${best}</b></div></div>
    <button class="btn mbtn pink" data-act="daily">PLAY DAILY ▶</button></div>
-  <div class="msBount"><div class="msTag">📜 QUESTS <em>${P.bounties||0} completed</em></div>${q}<div class="msNote">Quests fill up while you play any mode. A new one replaces each finished one.</div></div></div>
+  <div class="msBount"><div class="msTag">📜 QUESTS <em>${P.bounties||0} completed</em></div>${q}<div class="msNote">Quests fill up while you play any mode. The first ${GEM_QUEST_N} you finish each day also give ${GEM_QUEST} ${GEM} each (${gday().q} / ${GEM_QUEST_N} today). Your first win of the day gives ${GEM_WIN} ${GEM}.</div></div></div>
   <div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
 /* ================= pacts, training checklist ================= */
 function openPact(){const ch=shuffle(Object.keys(DAILY_MODS).filter(m=>!S.mods.includes(m))).slice(0,2);if(!ch.length){S.pactWave=S.wave;openShop();return;}
@@ -4110,8 +4116,8 @@ function pickRelic(i){
 /* ================= meta: achievements & shards ================= */
 function unlockAch(id){
   if(P.ach[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;
-  P.ach[id]=Date.now();P.shards+=a.r;saveP();if(NATIVE)try{NATIVE.achieve(id);}catch(e){}
-  toast(`🏆 ${a.name} — +${a.r} shards`,'good');AU.ach();
+  P.ach[id]=Date.now();P.shards+=a.r;P.gems=(P.gems||0)+GEM_ACH;saveP();if(NATIVE)try{NATIVE.achieve(id);}catch(e){}
+  toast(`🏆 ${a.name} — +${a.r} shards · +${GEM_ACH} ${GEM}`,'good');AU.ach();
 }
 function checkHeroAch(){if(HERO_ORDER.every(k=>P.heroes[k]))unlockAch('allheroes');}
 function runShards(won){
@@ -4119,7 +4125,7 @@ function runShards(won){
   return Math.round(v*MAPS[S.map].shard*(1+0.2*S.asc)*(S.daily?1.25:1)*(diffK()?DIFFS[diffK()].sh:1)*(1+kb('sh'))*(vipOn()?1+VIP_SH:1));
 }
 function finishRun(won){ev('end',{wave:S.wave,won:!!won,hero:S.hero});
-  if(won&&!S.won){S.won=true;P.stats.wins++;if(!S.mode)addGems(10,'for the victory');}
+  if(won&&!S.won){S.won=true;P.stats.wins++;const gd=gday();if(!gd.win){gd.win=1;dayGems(GEM_WIN,'first win today');}}
   const total=runShards(!!S.won), sh=Math.max(0,total-(S.awarded||0));S.awarded=total;
   P.shards+=sh;S.shardsEarned=sh;
   if(!S.counted){S.counted=true;P.stats.runs++;}
@@ -4136,7 +4142,7 @@ function finishRun(won){ev('end',{wave:S.wave,won:!!won,hero:S.hero});
   if(won&&!S.daily&&!S.mode){const nx=Math.min(10,S.asc+1);if((P.asc[S.map]||0)<nx){P.asc[S.map]=nx;S.ascUnlocked=nx;}if(S.asc>=1)unlockAch('asc1');}
   // daily
   if(S.daily){const di=dailyInfo();if(P.daily.key!==di.key){P.daily={key:di.key,best:0,claimed:''};}P.daily.best=Math.max(P.daily.best,S.wave);
-    if(S.wave>=10&&P.daily.claimed!==di.key){P.daily.claimed=di.key;P.shards+=100;S.dailyReward=100;unlockAch('daily');}}
+    if(S.wave>=10&&P.daily.claimed!==di.key){P.daily.claimed=di.key;P.shards+=100;S.dailyReward=100;dayGems(GEM_DAILY,'Daily Challenge');unlockAch('daily');}}
   // bounties
   S.questsDone=updateQuests();
   P.run=null;saveP();return sh;
@@ -4165,7 +4171,7 @@ function updateQuests(){
     else if(q.t==='star3')v=Math.max(q.prog,st.bestStar>=3?1:0);
     else if(q.t==='gold')v=Math.max(q.prog,st.goldEarned);
     q.prog=Math.min(q.n,v);
-    if(q.prog>=q.n){done.push(q);P.shards+=q.r;P.bounties=(P.bounties||0)+1;}
+    if(q.prog>=q.n){done.push(q);P.shards+=q.r;P.bounties=(P.bounties||0)+1;const gd=gday();if(gd.q<GEM_QUEST_N){gd.q++;dayGems(GEM_QUEST,'quest done');}}
   }
   S.qCounted={kills:st.kills,elites:st.elites,bosses:st.bosses,casts:st.casts,treasure:st.treasure};
   P.quests=P.quests.filter(q=>q.prog<q.n);ensureQuests();
@@ -4394,7 +4400,7 @@ function gameOver(){
   setTimeout(()=>{overlay(`<div class="modal endLose"><div class="endIcon">💔</div><h1 style="color:#ff9cc2">THE GATE HAS FALLEN</h1><p>${HEROES[S.hero].name} held ${MAPS[S.map].name} until wave ${S.wave}.</p>${statsHTML()}${endHTML(sh)}<div class="mbtns"><button class="btn mbtn primary" data-act="again">TRY AGAIN</button><button class="btn mbtn ghost" data-act="sanctum">UPGRADES</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);},TEST.fast||TEST.turbo?20:3000);
 }
 function showModeWin(sh){const M=MODES[S.mode],K=KG();let km='';
-  if(!S.kdone&&S.mode==='siege'&&S.kland){S.kdone=1;if(S.kfinal){if(!K.own.final){K.own.final=1;P.shards+=300;addGems(30,'for the kingdom');km='THE DEMON FORTRESS HAS FALLEN · +300 SHARDS';}}else if(!K.own[S.kland]){K.own[S.kland]=1;P.shards+=60;km=`${MAPS[S.kland].name.toUpperCase()} IS YOURS · +60 SHARDS`;}saveP();S.kmsg=km;}
+  if(!S.kdone&&S.mode==='siege'&&S.kland){S.kdone=1;if(S.kfinal){if(!K.own.final){K.own.final=1;P.shards+=300;addGems(30,'for the kingdom');km='THE DEMON FORTRESS HAS FALLEN · +300 SHARDS';}}else if(!K.own[S.kland]){K.own[S.kland]=1;P.shards+=60;addGems(GEM_LAND,'new land');km=`${MAPS[S.kland].name.toUpperCase()} IS YOURS · +60 SHARDS`;}saveP();S.kmsg=km;}
   if(!S.kdone&&S.mode==='defend'&&K.raid===S.map){S.kdone=1;K.raid='';P.shards+=40;saveP();S.kmsg=`${MAPS[S.map].name.toUpperCase()} IS SAFE AGAIN · +40 SHARDS`;}
   km=S.kmsg||'';const bon=S.mode==='siege'&&S.kland&&KBON[S.kland]?`<p style="margin-top:6px;color:#b8fff0">Land bonus in every run: <b>${KBON[S.kland].t}</b></p>`:'';
   overlay(`<div class="modal endWin"><div class="endIcon">${M.icon}</div><h1 style="color:var(--teal)">${M.name.toUpperCase()} CLEARED!</h1><p>You beat this mode with ${HEROES[S.hero].name}. Keep going, or try another mode from the menu.</p>${km?`<div class="kwin">🗺️ ${km}</div>${bon}`:''}${statsHTML()}${endHTML(sh)}<div class="mbtns">${km||S.kland?'<button class="btn mbtn pink" data-act="kingdom">🗺️ KINGDOM</button>':'<button class="btn mbtn pink" data-act="endless">KEEP GOING ▶</button>'}<button class="btn mbtn primary" data-act="again">PLAY AGAIN</button><button class="btn mbtn ghost" data-act="share">↗ SHARE</button><button class="btn mbtn ghost" data-act="title">MAIN MENU</button></div></div>`);}
@@ -5061,7 +5067,7 @@ const MAPIMG={};
 function buildMapThumbs(last){const order=MAP_ORDER.concat(Object.values(MODE_SCENE)).filter(k=>k!==last).concat([last]);for(const k of order){buildBG(k);const cv=document.createElement('canvas'),w=480,h=200,sc=w/1150;cv.width=w;cv.height=h;const c=cv.getContext('2d'),x0=CORE.x-640,y0=CORE.y-400;
     c.scale(sc,sc);c.translate(-x0,-y0);c.drawImage(BG,0,0);for(const o of SCN.filter(o=>o.x>x0-100&&o.x<x0+1250&&o.y>y0-20&&o.y<y0+h/sc+160).sort((a,b)=>a.y-b.y))c.drawImage(o.img,o.x-o.ox,o.y-o.oy);try{drawCore(c);}catch(e){}
     MAPIMG[k]=cv.toDataURL('image/jpeg',0.82);}}
-function boot(){ensureQuests();fit();initTouch();if(!P.gift){P.gift=1;P.shards+=200;saveP();}if(NATIVE){try{for(const id in P.ach)NATIVE.achieve(id);}catch(e){}AU.init();}buildImages();buildMapThumbs(P.last.map||'ruins');buildSkillBar();$('#heroPortrait').src=IMG.captain;setupTitleScene();renderAll();showTitle();requestAnimationFrame(t=>{last=t;frame(t);});}
+function boot(){ensureQuests();fit();initTouch();if(!P.gift){P.gift=1;P.shards+=200;saveP();}if(!P.achGem){P.achGem=1;const n=Object.keys(P.ach||{}).length;if(n){P.gems=(P.gems||0)+n*GEM_ACH;setTimeout(()=>toast(`Thank you for playing: +${n*GEM_ACH} ${GEM} for the ${n} goals you already finished`,'good'),1500);}saveP();}if(NATIVE){try{for(const id in P.ach)NATIVE.achieve(id);}catch(e){}AU.init();}buildImages();buildMapThumbs(P.last.map||'ruins');buildSkillBar();$('#heroPortrait').src=IMG.captain;setupTitleScene();renderAll();showTitle();requestAnimationFrame(t=>{last=t;frame(t);});}
 const fontsReady=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 fontsReady.then(()=>{boot();try{if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)overlay(`<div class="modal" style="width:640px"><h2>TOUCH CONTROLS</h2><p>Hold your device sideways. Drag on the <b>left side</b> of the screen to move — your hero attacks the nearest enemy automatically. Tap the <b>skill buttons</b> at the bottom to dash and cast.<br><br>Gatewarden is designed for PC, so menus are small on phones.</p><div class="mbtns"><button class="btn mbtn primary" data-act="back">PLAY</button></div></div>`);}catch(e){}});
 initLang();
