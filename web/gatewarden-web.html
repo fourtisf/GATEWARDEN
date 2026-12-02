@@ -797,7 +797,7 @@ html:not(.touch) .gemM .gkPic,html:not(.touch) .gemM .gkCv{width:128px;height:12
   <canvas id="cv" width="1600" height="900"></canvas>
   <div id="lowHp"></div>
   <div id="flash"></div>
-  <button id="swapBtn" class="hud" data-tip="Take control of your next hired hero. They swap places with you. 5 second cooldown."><span>⇄ SWAP HERO</span><kbd>TAB</kbd></button>
+  <button id="swapBtn" class="hud" data-tip="Choose a hired hero to play as. They swap places with you. 5 second cooldown."><span>⇄ SWAP HERO</span><kbd>TAB</kbd></button>
   <button id="shopBtn" class="hud" data-tip="Recruit units and heroes, train and repair. The battle pauses while the shop is open."><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.6 4h14.8L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12.5V20h14v-7.5"/><path d="M10 20v-4.5h4V20"/></svg><span>SHOP</span><kbd>B</kbd></button>
   <div id="hudTL" class="hud glass">
     <img id="heroPortrait" alt="">
@@ -4048,14 +4048,14 @@ function hiredAlive(){return S.army.filter(u=>UNIT[u.type].hero&&(F.units||[]).s
 /* TAB / the SWAP HERO button: with two or more hired heroes alive the player picks one from a small list (owner request);
    with only one there is nothing to choose, so it swaps at once. */
 function openSwap(L){S.modal='swap';S.swapL=L.map(u=>u.uid);AU.click();
-  overlay(`<div class="modal" style="width:${Math.min(1240,120+L.length*262)}px"><h2>SWAP HERO</h2><p>Pick the hero you want to play as. Your current hero joins the army.</p><div class="swapRow">${L.map((u,i)=>{const k=UNIT[u.type].hero,H=HEROES[k],e=F.units.find(x=>x.uid===u.uid),hp=e?Math.round(clamp(e.hp/e.maxHp,0,1)*100):100,inf=UINFO[u.type]||[];return `<button class="swapCard" style="--hc:${H.col}" data-act="swapPick" data-arg="${i}"><span class="swK">${i+1}</span><img src="${IMG[k]}" alt=""><b>${H.name}</b><i>${esc(H.title||inf[0]||'')}</i><span class="swHp"><em style="width:${hp}%"></em></span><small>Health now: ${hp}%</small><span class="swSpec">${heroStatBars(H)}<span class="sbar"><span>Q</span><b>${SKILLS[H.skills.q].icon} ${SKILLS[H.skills.q].name}</b></span><span class="sbar"><span>E</span><b>${SKILLS[H.skills.e].icon} ${SKILLS[H.skills.e].name}</b></span><span class="sbar"><span>R</span><b style="color:${ULTS[H.ult].col}">${ULTS[H.ult].icon} ${ULTS[H.ult].name}</b></span></span><span class="swDesc">${H.desc}</span></button>`;}).join('')}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="swapClose">CANCEL</button></div></div>`);}
+  overlay(`<div class="modal" style="width:${Math.min(1240,Math.max(520,120+L.length*262))}px"><h2>SWAP HERO</h2><p>Pick the hero you want to play as. Your current hero joins the army.</p><div class="swapRow">${L.map((u,i)=>{const k=UNIT[u.type].hero,H=HEROES[k],e=F.units.find(x=>x.uid===u.uid),hp=e?Math.round(clamp(e.hp/e.maxHp,0,1)*100):100,inf=UINFO[u.type]||[];return `<button class="swapCard" style="--hc:${H.col}" data-act="swapPick" data-arg="${i}"><span class="swK">${i+1}</span><img src="${IMG[k]}" alt=""><b>${H.name}</b><i>${esc(H.title||inf[0]||'')}</i><span class="swHp"><em style="width:${hp}%"></em></span><small>Health now: ${hp}%</small><span class="swSpec">${heroStatBars(H)}<span class="sbar"><span>Q</span><b>${SKILLS[H.skills.q].icon} ${SKILLS[H.skills.q].name}</b></span><span class="sbar"><span>E</span><b>${SKILLS[H.skills.e].icon} ${SKILLS[H.skills.e].name}</b></span><span class="sbar"><span>R</span><b style="color:${ULTS[H.ult].col}">${ULTS[H.ult].icon} ${ULTS[H.ult].name}</b></span></span><span class="swDesc">${H.desc}</span></button>`;}).join('')}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="swapClose">CANCEL</button></div></div>`);}
 function closeSwap(){if(S.modal!=='swap')return;S.modal=null;hideOverlay();}
 function pickSwap(i){if(S.modal!=='swap')return;const uid=(S.swapL||[])[i];if(uid==null)return;S.modal=null;hideOverlay();swapHero(uid);}
 function swapHero(uid){const hr=F.hero;if(S.phase!=='battle'||!hr||!hr.alive||S.paused||S.modal||S.daily||F.endFx)return;
   if(!S.army.some(u=>UNIT[u.type].hero)){toast('Hire a hero in the shop (slot 5), then press TAB to play as them','bad');return;}
   if(F.swapCd>0){toast(`Swap ready in ${Math.ceil(F.swapCd)}s`,'bad');AU.err();return;}
   const L=hiredAlive();if(!L.length){toast('Your hired heroes have fallen this wave','bad');AU.err();return;}
-  if(uid==null&&L.length>1){openSwap(L);return;}
+  if(uid==null){openSwap(L);return;}
   const u=uid!=null?L.find(x=>x.uid===uid):L[0];if(!u)return;const e=F.units.find(x=>x.uid===u.uid),oldK=S.hero,newK=UNIT[u.type].hero,hx=hr.x,hy=hr.y,r0=hr.hp/hr.maxHp,r1=e.hp/e.maxHp,face=hr.face;
   S.hero=newK;u.type='x'+oldK;HSC=null;F.units=F.units.filter(x=>x!==e);
   const nh=makeHero(),st=hs();nh.x=e.x;nh.y=e.y;nh.maxHp=st.maxHp;nh.spd=st.spd;nh.hp=Math.max(1,st.maxHp*Math.max(0.35,r1));nh.inv=1.2;nh.face=face;F.hero=nh;
