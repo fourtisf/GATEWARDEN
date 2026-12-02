@@ -4332,7 +4332,13 @@ function toast(msg,type=''){const t=document.createElement('div');t.className='t
 function banner(t,s,col){const b=$('#banner');b.style.setProperty('--bc',col||'rgba(139,108,255,.85)');b.querySelector('.bt').textContent=t;b.querySelector('.bs').textContent=s||'';b.classList.remove('show');void b.offsetWidth;b.classList.add('show');}
 function bump(sel){const el=$(sel);if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
 let SCALE=1;
-function fit(){const vv=TOUCH&&window.visualViewport,IW=vv?vv.width:innerWidth,IH=vv?vv.height:innerHeight;VH=TOUCH&&Math.max(IW,IH)<950?600:900;if(vv){const w=$('#wrap');w.style.bottom='auto';w.style.right='auto';w.style.width=IW+'px';w.style.height=IH+'px';}VW=Math.round(clamp(VH*IW/IH,TOUCH?1000:1200,2400)/2)*2;SCALE=Math.min(IW/VW,IH/VH);stage.style.width=VW+'px';stage.style.height=VH+'px';if(cv.width!==VW||cv.height!==VH){cv.width=VW;cv.height=VH;cv.style.width=VW+'px';cv.style.height=VH+'px';}document.documentElement.classList.toggle('portrait',TOUCH&&IH>IW);stage.style.transform=`scale(${SCALE})`;updateCam(0,true);}
+/* phone keyboard: while a text field has focus the stage keeps its size (the keyboard would otherwise shrink it to a strip)
+   and the whole game is slid up so the field sits in the part of the screen the keyboard leaves free */
+let KBIN=null;
+function kbFix(){if(!TOUCH||!KBIN||!document.body.contains(KBIN))return;const w=$('#wrap'),vv=window.visualViewport;w.style.transform='';const r=KBIN.getBoundingClientRect(),top=vv?vv.offsetTop:0,vis=vv?vv.height:innerHeight;const want=top+Math.max(6,(vis-r.height)/2);w.style.transform=`translateY(${Math.round(want-r.top)}px)`;}
+document.addEventListener('focusin',e=>{if(!TOUCH||!e.target||!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;KBIN=e.target;kbFix();setTimeout(kbFix,350);setTimeout(kbFix,800);});
+document.addEventListener('focusout',e=>{if(!TOUCH||!KBIN)return;setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;KBIN=null;$('#wrap').style.transform='';try{scrollTo(0,0);}catch(x){}fit();},120);});
+function fit(){if(TOUCH&&KBIN&&document.body.contains(KBIN)){kbFix();return;}const vv=TOUCH&&window.visualViewport,IW=vv?vv.width:innerWidth,IH=vv?vv.height:innerHeight;VH=TOUCH&&Math.max(IW,IH)<950?600:900;if(vv){const w=$('#wrap');w.style.bottom='auto';w.style.right='auto';w.style.width=IW+'px';w.style.height=IH+'px';}VW=Math.round(clamp(VH*IW/IH,TOUCH?1000:1200,2400)/2)*2;SCALE=Math.min(IW/VW,IH/VH);stage.style.width=VW+'px';stage.style.height=VH+'px';if(cv.width!==VW||cv.height!==VH){cv.width=VW;cv.height=VH;cv.style.width=VW+'px';cv.style.height=VH+'px';}document.documentElement.classList.toggle('portrait',TOUCH&&IH>IW);stage.style.transform=`scale(${SCALE})`;updateCam(0,true);}
 function syncMusic(force){
   if(!AU.ctx)return;
   let want=null;
