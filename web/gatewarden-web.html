@@ -1086,11 +1086,11 @@ const ED = {
 const MONS=[],MON_NEED={};
 const BOSS_MOVE={king:['Royal Slam','Every 4th attack slams the ground and hurts everything around it.'],colossus:['Bone Quake','Every 4th attack shakes the ground: area damage and a short stun.'],witch:['Hex Volley','Every 4th attack curses up to five enemies at once.'],demon:['Hellfire Ring','Every 4th attack bursts into a huge ring of fire.']};
 for(const k of Object.keys(ED)){const d=ED[k];if(d.nest||d.treasure||d.thief||k==='slimelet')continue;const key='m_'+k,boss=!!d.boss,t=d.tier||0,ranged=d.range>100;
-  UNIT[key]={name:k==='demon'?'Demon Lord':d.name,col:boss?'#ff5fa2':'#7dffb0',role:boss?'BOSS':'MONSTER',mon:k,cost:boss?[100,120,135,175][t]:clamp(Math.round(7+d.hp*0.07+d.atk*0.55),9,30),unlock:boss?6:0,desc:boss?'A tamed boss. '+BOSS_MOVE[d.base||k][0]+': '+BOSS_MOVE[d.base||k][1]:'A tamed monster that now fights for the Gate.'};
+  UNIT[key]={name:k==='demon'?'Demon Lord':d.name,col:boss?'#ff5fa2':'#7dffb0',role:boss?'BOSS':'MONSTER',mon:k,cost:boss?[100,120,135,175][t]:clamp(Math.round(7+d.hp*0.07+d.atk*0.55),9,30),unlock:boss?6:0,desc:boss?'A boss on your side. '+BOSS_MOVE[d.base||k][0]+': '+BOSS_MOVE[d.base||k][1]:'A monster that now fights for the Gate.'};
   UDEF[key]={hp:boss?[700,1000,900,1500][t]:Math.round(d.hp*2.3+20),atk:boss?[30,40,34,58][t]:Math.round(d.atk*1.7+3),range:Math.max(26,d.range),cd:d.bomb?2:clamp(d.cd,0.6,1.6),spd:clamp(d.spd,60,130),role:ranged?'back':'front',r:d.r,h:d.h,
     proj:ranged?(d.heal?'spark':boss?'orb':'arrow'):undefined,heal:d.heal?Math.round(d.heal*0.8):undefined,splash:ranged&&boss?70:undefined,armor:d.heavy?0.15:0,leech:d.leech?0.25:undefined};
   MON_NEED[k]=boss?2:clamp(Math.round(20+d.hp*0.3),20,80);MONS.push(key);}
-function beastKill(k){if(!MON_NEED[k])return;P.beast[k]=(P.beast[k]||0)+1;if(!P.tame[k]&&P.beast[k]>=MON_NEED[k]){P.tame[k]=1;if(Object.keys(P.tame).length>=10)unlockAch('tame10');if(ED[k].boss)unlockAch('tameboss');saveP();if(!TEST.turbo){banner('MONSTER TAMED',`${UNIT['m_'+k].name} can now be hired in the shop`,'#7dffb0');AU.chest();}}}
+function beastKill(k){if(!MON_NEED[k])return;P.beast[k]=(P.beast[k]||0)+1;if(!P.tame[k]&&P.beast[k]>=MON_NEED[k]){P.tame[k]=1;if(Object.keys(P.tame).length>=10)unlockAch('tame10');if(ED[k].boss)unlockAch('tameboss');saveP();if(!TEST.turbo){banner('MONSTER UNLOCKED',`${UNIT['m_'+k].name} can now be hired in the shop`,'#7dffb0');AU.chest();}}}
 const BOSS_BY_WAVE={5:'king',10:'colossus',15:'witch',20:'demon'};
 const BOSS_CYCLE=['king','colossus','witch','demon'];
 const AFFIX={swift:{lbl:'SWIFT',col:'#5cc8ff'},armored:{lbl:'ARMORED',col:'#ffd166'},explosive:{lbl:'EXPLOSIVE',col:'#ff7a59'},vampiric:{lbl:'VAMPIRIC',col:'#ff5fa2'}};
@@ -1253,8 +1253,8 @@ const ACH=[
   {id:'guards8',icon:'🏯',name:'Fortress',d:'Fill all 8 guard posts around the Gate',r:40},
   {id:'hire3',icon:'🤝',name:'Band of Heroes',d:'Have 3 hired heroes in your army',r:40},
   {id:'wrath',icon:'⚡',name:'Not Today',d:"Clear a wave in which the Gate's Wrath saved you",r:30},
-  {id:'tame10',icon:'🐾',name:'Beast Master',d:'Tame 10 kinds of monster',r:50},
-  {id:'tameboss',icon:'🦁',name:'Kingmaker',d:'Tame a boss',r:60},
+  {id:'tame10',icon:'🐾',name:'Beast Master',d:'Unlock 10 kinds of monster',r:50},
+  {id:'tameboss',icon:'🦁',name:'Kingmaker',d:'Unlock a boss',r:60},
   {id:'gate4',icon:'💎',name:'Living Fortress',d:'Give the Gate 4 powers in one run',r:50},
   {id:'swap5',icon:'🔁',name:'Tag Team',d:'Swap heroes 5 times in one run',r:30},
 ];
@@ -4294,7 +4294,7 @@ function renderShop(){
   const FS=S.modal==='fshop',[bonus,intr]=S.lastBonus||[0,0], next=S.wave+1, nb=bossFor(next), H=HEROES[S.hero];
   const offers=S.offers.map((o,i)=>{const U=UNIT[o.t],d=UDEF[o.t],c=unitCost(o.t),own1=S.army.filter(u=>u.type===o.t&&u.star===1).length,full=!canRecruit(o.t);
     const nOwn=S.army.filter(u=>u.type===o.t).length,ro=(own1===2?'<b style="color:#ffd166">Buy → merges into ★★!</b><br>':nOwn?`<b style="color:#dfe3ff">You own ${nOwn}</b> · `:'')+U.desc;
-    const I=UINFO[o.t]||(U.mon?[ED[U.mon].boss?'TAMED BOSS':'TAMED MONSTER','🐾',ED[U.mon].boss?'Enormous health, crushing blows':ED[U.mon].heal?'Heals your army':ED[U.mon].fly?'Swift flier, now on your side':'Fights for the Gate now']:[U.role,'',U.desc]),own=own1===2?'<div class="rown mg2">BUY → MERGES INTO ★★</div>':nOwn?`<div class="rown">YOU OWN ${nOwn}</div>`:'<div class="rown">&nbsp;</div>';
+    const I=UINFO[o.t]||(U.mon?[ED[U.mon].boss?'BOSS ALLY':'MONSTER ALLY','🐾',ED[U.mon].boss?'Enormous health, crushing blows':ED[U.mon].heal?'Heals your army':ED[U.mon].fly?'Swift flier, now on your side':'Fights for the Gate now']:[U.role,'',U.desc]),own=own1===2?'<div class="rown mg2">BUY → MERGES INTO ★★</div>':nOwn?`<div class="rown">YOU OWN ${nOwn}</div>`:'<div class="rown">&nbsp;</div>';
     return `<div class="rcard rc2 ${U.hero?'hire':''} ${o.sold?'sold':''} ${S.gold<c?'cant':''} ${full?'full':''} ${i===shopRec()?'srecC':''}" style="--hc:${U.col}" data-act="buy" data-arg="${i}" data-tip="${esc(U.name+' — '+U.desc)}"><span class="kb">${i+1}</span><span class="role" style="color:${U.col}">${U.role}</span><img src="${IMG[o.t]}"><div class="rn">${U.name}</div><div class="rt">${I[0]}</div>${unitBars(d)}<div class="rk"><span>${I[1]}</span>${I[2]}</div>${own}<div class="rbuy">${o.sold?'BOUGHT ✓':full?'ARMY FULL':ICON_COIN+c}</div></div>`;}).join('');
   const AN=S.army.length,acls=AN<=10?'':AN<=24?'am8':'am10';
   let army='';for(let i=0;i<Math.max(AN,AN>5?10:5);i++){const u=S.army[i];
@@ -4560,16 +4560,16 @@ function beastDraw(cv,now){const k=cv.dataset.k,sp=SPR[k];if(!sp)return;const c=
 function beastAnim(now){const L=document.querySelectorAll('canvas.bzCv');if(!L.length){BRUN=false;return;}L.forEach(cv=>beastDraw(cv,now));requestAnimationFrame(beastAnim);}
 function showBeast(){MENU='beast';const keys=MONS.map(m=>UNIT[m].mon),n=keys.filter(k=>P.tame[k]).length,pct=Math.round(n/keys.length*100);
   if(!BSEL||!keys.includes(BSEL))BSEL=keys.find(k=>!P.tame[k]&&(P.beast[k]||0)>0)||keys[0];
-  const tiles=keys.map(k=>{const d=ED[k],got=!!P.tame[k],c=Math.min(P.beast[k]||0,MON_NEED[k]);return `<div class="bz ${got?'got':''} ${d.boss?'boss':''} ${BSEL===k?'sel':''}" data-act="bsel" data-arg="${k}"><canvas class="bzCv" width="132" height="116" data-k="${k}"></canvas><b>${UNIT['m_'+k].name}</b>${got?'<span class="ok">✓ TAMED</span>':`<span class="pb"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></span>`}</div>`;}).join('');
+  const tiles=keys.map(k=>{const d=ED[k],got=!!P.tame[k],c=Math.min(P.beast[k]||0,MON_NEED[k]);return `<div class="bz ${got?'got':''} ${d.boss?'boss':''} ${BSEL===k?'sel':''}" data-act="bsel" data-arg="${k}"><canvas class="bzCv" width="132" height="116" data-k="${k}"></canvas><b>${UNIT['m_'+k].name}</b>${got?'<span class="ok">✓ UNLOCKED</span>':`<span class="pb"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></span>`}</div>`;}).join('');
   const k=BSEL,d=ED[k],U=UNIT['m_'+k],D=UDEF['m_'+k],got=!!P.tame[k],c=Math.min(P.beast[k]||0,MON_NEED[k]),lands=d.boss?(k==='demon'?['Wave 20, every land']:MAP_ORDER.filter(m=>(MAPS[m].bosses||[]).includes(k)).map(m=>MAPS[m].name)):MAP_ORDER.filter(m=>MAPS[m].roster&&MAPS[m].roster[k]).map(m=>MAPS[m].name),mv=d.boss&&BOSS_MOVE[d.base||k];
   const det=`<div class="bzD ${got?'got':''} ${d.boss?'boss':''}"><div class="bzStage"><canvas class="bzCv" width="440" height="330" data-k="${k}" data-big="1"></canvas><i class="bzTag">${d.boss?'👑 BOSS':'MONSTER'}</i></div><div class="bzN">${U.name}</div>
-   ${got?`<div class="bzOk">✓ TAMED · joins your army for 🪙 ${U.cost} gold</div>`:`<div class="bzPr"><div><span>Defeat ${MON_NEED[k]} to tame it</span><b>${c} / ${MON_NEED[k]}</b></div><span class="pb"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></span></div>`}
+   ${got?`<div class="bzOk">✓ UNLOCKED · joins your army for 🪙 ${U.cost} gold</div>`:`<div class="bzPr"><div><span>Defeat ${MON_NEED[k]} to unlock it</span><b>${c} / ${MON_NEED[k]}</b></div><span class="pb"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></span></div>`}
    <div class="bzSt"><div><small>HEALTH</small><b>${D.hp}</b></div><div><small>ATTACK</small><b>${D.atk}</b></div><div><small>STYLE</small><b>${D.role==='back'?'Ranged':'Melee'}</b></div></div>
    <div class="bzRow"><small>FOUND IN</small><span>${lands.length?lands.join(' · '):'Mid-wave ambushes on every land'}</span></div>
    ${mv?`<div class="bzRow"><small>SPECIAL MOVE</small><span><b>${mv[0]}</b> — ${mv[1]}</span></div>`:''}
-   <div class="bzHint">${got?(d.boss?'Tamed bosses appear in the shop from wave 6.':'Tamed monsters appear in shop slot 4.'):'Stats shown are for the tamed version.'}</div></div>`;
+   <div class="bzHint">${got?(d.boss?'Unlocked bosses appear in the shop from wave 6.':'Unlocked monsters appear in shop slot 4.'):'Stats shown are for the one that joins you.'}</div></div>`;
   BPOP=performance.now();
-  overlay(`<div class="modal bzM"><div class="axHead"><div class="axRing" style="--p:${pct}"><b>${pct}%</b></div><div class="axHT"><h2>BESTIARY</h2><span>${n} of ${keys.length} tamed · defeat enough of a monster and it joins your side</span></div></div>
+  overlay(`<div class="modal bzM"><div class="axHead"><div class="axRing" style="--p:${pct}"><b>${pct}%</b></div><div class="axHT"><h2>BESTIARY</h2><span>${n} of ${keys.length} unlocked · defeat enough of a monster and it joins your side</span></div></div>
   <div class="bzWrap"><div class="bzGrid">${tiles}</div>${det}</div><div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);
   if(!BRUN){BRUN=true;requestAnimationFrame(beastAnim);}}
 let HSHOP=null;
@@ -4648,7 +4648,7 @@ function howHTML(back){
   ]],['ARMY & GATE',[
     ['#ffd166',im(IMG.knight,70)+im(IMG.archer,70)+im(IMG.mage,70),'Shop any time','Buy soldiers with gold. Three of the same merge into a stronger one.',['B open shop']],
     ['#5cc8ff',im(timg('cannon'),84)+im(timg('arrow'),84)+im(timg('wall'),84),'Gate guards','Cannons, towers and walls guard the Gate. Four are free and come back every wave.',[]],
-    ['#3ef2d0',im(EIMG.wolf,62)+em('➜')+im(EIMG.slime,62),'Tame monsters','Kill enough of one monster and you can hire it in the shop.',[]],
+    ['#3ef2d0',im(EIMG.wolf,62)+em('➜')+im(EIMG.slime,62),'Unlock monsters','Kill enough of one monster and you can hire it in the shop.',[]],
     ['#ff5fa2',em('⚡')+gem+em('🔆'),'Gate powers','After waves 2, 5, 10 and 15 the Gate gets a new power. You choose it.',[]],
     ['#b48cff',im(IMG.shade,78)+em('⇄')+im(IMG.arcanist,78),'Swap hero','Hire another hero in the shop, then switch and play as them.',['TAB swap']],
     ['#ff7a59',im(EIMG.demon,84)+em('👑'),'Win the run','A boss comes every 5 waves. Beat wave 20 to win.',[]],

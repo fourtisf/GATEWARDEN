@@ -218,7 +218,7 @@
   {
     "api_name": "GW_TAME10",
     "display_name": "Beast Master",
-    "description": "Tame 10 kinds of monster",
+    "description": "Unlock 10 kinds of monster",
     "hidden": false,
     "icon": "achievement_icons/GW_TAME10.jpg",
     "icon_locked": "achievement_icons/GW_TAME10_locked.jpg",
@@ -227,7 +227,7 @@
   {
     "api_name": "GW_TAMEBOSS",
     "display_name": "Kingmaker",
-    "description": "Tame a boss",
+    "description": "Unlock a boss",
     "hidden": false,
     "icon": "achievement_icons/GW_TAMEBOSS.jpg",
     "icon_locked": "achievement_icons/GW_TAMEBOSS_locked.jpg",

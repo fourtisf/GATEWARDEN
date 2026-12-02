@@ -20,7 +20,7 @@ Gatewarden is a fast, crunchy action roguelite where you personally fight on the
 - Level up and pick from 25+ upgrade cards and 20 relics.
 - Max a weapon and pair it with the right card to unlock one of **6 evolutions**, like Crescent Storm, Storm Halo or Twin Cast.
 - Recruit eleven kinds of soldiers, from Knights and Archers to Paladins, Snipers, Berserkers and Dragons. Three of a kind merge into ★★ and ★★★ units, with class synergies on top.
-- **Tame the horde.** Defeat enough of any monster, bosses included, and it joins your Bestiary: 35 monsters that can then be hired to fight for the Gate.
+- **Recruit the horde.** Defeat enough of any monster, bosses included, and it joins your Bestiary: 35 monsters that can then be hired to fight for the Gate.
 - **The Gate fights back.** Choose Gate powers through the run: a prism beam, a storm crown, a time ward, a shockwave, a healing heart, a war forge.
 - **Hire the other heroes and play as them.** Press TAB to swap places with a hired hero and take over their weapon, skills and ultimate.
 - Open the shop at any moment: the battle pauses while you buy.
