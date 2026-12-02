@@ -1292,9 +1292,9 @@ const SKINS={default:{name:'Classic',f:'',lv:1,col:'#8f98c9'},crimson:{name:'Cri
 /* ---- Diamonds: a second currency for cosmetics only (premium skins). Earned by playing; top-up packs are listed in TOPUP
    but real payment needs a provider (Steam microtransactions or a web payment page), see gemTopup(). ---- */
 const GEM='💎';/* Money packs are bundles: Diamonds plus skins (owner request). tier = which of a hero's three skins (0 cheapest), heroes = whose. */
-const TOPUP=[{id:'d100',name:'Diamond Pouch',gems:250,usd:5.99,tier:0,heroes:[]},{id:'s',name:'Starter Bundle',gems:600,usd:9.99,tier:0,heroes:['captain','ranger']},{id:'m',name:'Hero Bundle',gems:1500,usd:19.99,tag:'POPULAR',tier:0,heroes:['captain','ranger','shade','arcanist','warden']},{id:'l',name:'Legend Bundle',gems:4000,usd:49.99,tag:'BEST VALUE',tier:2,heroes:['captain','ranger','shade','arcanist','warden']},{id:'vip',name:'Gate Membership',gems:150,usd:4.99,tier:0,heroes:[],vip:30}];
+const TOPUP=[{id:'d100',name:'Diamond Pouch',gems:250,usd:5.99,tier:0,heroes:[]},{id:'s',name:'Starter Bundle',gems:600,usd:9.99,tier:0,heroes:['captain','ranger']},{id:'m',name:'Hero Bundle',gems:1500,usd:19.99,tag:'POPULAR',tier:0,heroes:['captain','ranger','shade','arcanist','warden']},{id:'l',name:'Legend Bundle',gems:4000,usd:49.99,tag:'BEST VALUE',tier:2,heroes:['captain','ranger','shade','arcanist','warden']},{id:'vip',name:'Gate Membership',gems:100,usd:6.99,tier:0,heroes:[],vip:30}];
 /* Gate Membership: 30 days per purchase, no automatic renewal. While active: VIP_DAILY Diamonds once a day (given on the title screen), more Soul Shards and Season Pass XP, and a MEMBER tag. */
-const VIP_DAILY=25,VIP_SH=0.25,VIP_XP=0.25;
+const VIP_DAILY=15,VIP_SH=0.25,VIP_XP=0.25;
 function vipOn(){return !!(P.vip&&P.vip.until>Date.now());}
 function vipDays(){return vipOn()?Math.max(1,Math.ceil((P.vip.until-Date.now())/864e5)):0;}
 function vipAdd(days){P.vip=P.vip||{until:0,day:''};P.vip.until=Math.max(Date.now(),P.vip.until||0)+days*864e5;}

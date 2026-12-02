@@ -105,7 +105,7 @@ const PRODUCTS = [
   { id: 'm', name: 'Hero Bundle', gems: 1500, usd: 19.99, sale: 13.99, tier: 0, heroes: ALL, tag: 'POPULAR' },
   { id: 'l', name: 'Legend Bundle', gems: 4000, usd: 49.99, sale: 27.99, tier: 2, heroes: ALL, tag: 'BEST VALUE' },
   /* Gate Membership: 30 days, bought again by hand (no automatic renewal). The game gives the daily Diamonds and perks while it runs. */
-  { id: 'vip', name: 'Gate Membership', gems: 150, usd: 4.99, tier: 0, heroes: [], vip: 30 }
+  { id: 'vip', name: 'Gate Membership', gems: 100, usd: 6.99, tier: 0, heroes: [], vip: 30 }
 ];
 const saleOn = () => Date.now() < SALE.until;
 const USD_IDR = Math.max(1000, Math.round(+process.env.GW_USD_IDR || 16500));
