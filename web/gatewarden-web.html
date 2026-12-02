@@ -687,6 +687,32 @@ html[lang=zh] .btn,html[lang=zh] .sec,html[lang=zh] h1,html[lang=zh] h2,html[lan
 .touch .kmap{height:210px}.touch .kn{width:86px}.touch .kn .knI{width:46px;height:46px}.touch .kn b{font-size:10.5px}.touch .kn span{font-size:9px}.touch .kinfo{padding:8px 10px;gap:8px}.touch .kiB .mbtn{min-width:150px}.touch .city .cPpl{display:none}.touch .cb i{font-size:20px!important}
 .offers{align-items:stretch}.rc2{height:auto;min-height:0}.rc2 img{width:56px;height:56px;margin-top:4px}.rc2 .rt{min-height:28px}.rc2 .rk{min-height:42px}.rc2 .rown{min-height:14px}.rc2 .rbuy{margin-top:auto!important}.rc2 .rown+.rbuy{margin-top:auto!important}
 .rc2 .rown{margin-bottom:5px}.rc2.sold{opacity:.45}.rc2.sold .rbuy{background:rgba(62,242,208,.14);color:#b8fff0;box-shadow:none;border:1px solid rgba(62,242,208,.4)}
+/* ---- shop polish pass (desktop): one visual system for every card, calmer borders, the right column as one panel ---- */
+html:not(.touch) .shop{width:1360px;padding:24px 30px 20px;border-radius:22px;background:linear-gradient(180deg,rgba(28,36,98,.97),rgba(15,20,62,.98))}
+html:not(.touch) .shopHead{margin-bottom:16px;padding-bottom:14px}html:not(.touch) .shopHead h2{font-size:26px;letter-spacing:.03em}
+html:not(.touch) .shopHead .stat{padding:9px 20px;border-radius:999px;font-size:22px}
+html:not(.touch) .shopGrid{grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:22px;align-items:start}
+html:not(.touch) .shopGrid>div:last-child{background:rgba(6,10,34,.42);border:1px solid var(--line2);border-radius:16px;padding:16px 18px 18px}
+html:not(.touch) .shop .sec{font-size:12.5px;letter-spacing:.14em;color:#b8fff0;margin:18px 0 10px;gap:10px}
+html:not(.touch) .shop .coach+.sec,html:not(.touch) .shopGrid>div:last-child .sec:first-child,html:not(.touch) .shopGrid>div:last-child>div:first-child>.sec:first-child{margin-top:0}
+html:not(.touch) .shop .sec span{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:#8f98c9}
+html:not(.touch) .shop .sec i{width:22px;height:22px;border-radius:50%;font-size:12.5px}
+html:not(.touch) .shop .coach{border-radius:12px;border:1px solid rgba(62,242,208,.35);background:rgba(62,242,208,.07);padding:9px 14px;font-size:13.5px;margin-bottom:14px}
+html:not(.touch) .rc2,html:not(.touch) .rcard.hire{border:1px solid var(--line2);border-top:3px solid var(--hc);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));box-shadow:none;padding:12px 10px 10px}
+html:not(.touch) .rc2:hover{border-color:var(--hc);transform:translateY(-3px);box-shadow:0 12px 24px -16px var(--hc)}
+html:not(.touch) .rc2 img{width:58px;height:58px;margin-top:10px;padding:4px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.13),rgba(255,255,255,0) 70%)}
+html:not(.touch) .rcard .role,html:not(.touch) .rcard.hire .role{background:none;color:var(--hc)!important;font-size:10px;letter-spacing:.1em;padding:0;top:9px;right:9px}
+html:not(.touch) .rcard .kb{width:18px;height:18px;font-size:10.5px;border-radius:5px;opacity:.75}
+html:not(.touch) .rc2 .rn{font-size:15px;margin-top:2px}html:not(.touch) .rc2 .rt{font-size:10px;letter-spacing:.08em;opacity:.9}
+html:not(.touch) .rc2 .rk{font-size:11.5px;color:#c9cef0;padding-top:7px;border-top:1px solid var(--line)}
+html:not(.touch) .rc2 .rbuy{height:34px;border-radius:10px;font-size:14px;background:#3ef2d0;box-shadow:none}
+html:not(.touch) .rcard.cant .rbuy{background:rgba(255,255,255,.05);color:#8f98c9;border:1px solid var(--line2)}
+html:not(.touch) .tbtn,html:not(.touch) .gcard{border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.045);min-height:60px}
+html:not(.touch) .tbtn:not(:disabled):hover,html:not(.touch) .gcard:not(:disabled):hover{border-color:#3ef2d0;background:rgba(62,242,208,.08)}
+html:not(.touch) .ucard{height:98px;border-radius:12px}html:not(.touch) .ucard img{width:54px;height:54px}
+html:not(.touch) .syn{border-radius:10px;background:rgba(255,255,255,.035)}html:not(.touch) .shop .chip{border-radius:999px;padding:6px 12px}
+html:not(.touch) .shop .mbtns{margin-top:18px;padding-top:16px}
+html:not(.touch) .rc2.sold .rbuy{background:rgba(62,242,208,.08);color:#b8fff0;border:1px solid rgba(62,242,208,.35)}
 </style>
 </head>
 <body>
