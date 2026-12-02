@@ -747,6 +747,11 @@ html:not(.touch) #towerBar{right:16px;bottom:16px}
 .touch #stage.ovOpen #toasts .toast{font-size:11.5px;padding:5px 10px;max-width:300px}
 .touch #toasts .toast{font-size:12px;padding:6px 12px}
 .touch .lvTitle{font-size:30px!important}
+.heroGrid.shopG{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;max-height:590px;overflow-y:auto;pointer-events:auto;padding-right:2px}
+.shopG .shopH{padding:8px 9px 9px}.shopG .shopH .hd,.shopG .shopH .hq{display:none}.shopG .shopH img{width:60px;height:60px}.shopG .shopH .hn{font-size:15px}.shopG .shopH .ht{font-size:10px;min-height:0;margin-bottom:3px}.shopG .shopBuy{margin-top:7px;padding:7px 0;font-size:13px}
+.heroGrid.many{gap:6px}.heroGrid.many .hcard{padding:9px 5px;min-height:0}.heroGrid.many .hcard .sbar,.heroGrid.many .hcard .hd{display:none}.heroGrid.many .hcard img{width:54px;height:54px}.heroGrid.many .hcard .hn{font-size:13px}.heroGrid.many .hcard .ht{font-size:8.5px;letter-spacing:.3px;margin-bottom:0}
+.hcard.moreH{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.moreH .mhP{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:800 34px 'Outfit',sans-serif;color:#ff9cc2;background:rgba(255,95,162,.14);border:2px solid rgba(255,95,162,.55)}
+.touch .heroGrid.shopG{max-height:none;overflow:visible}
 </style>
 </head>
 <body>
@@ -826,12 +831,17 @@ const UNIT = {
   xcaptain:{name:'Captain',col:'#3ef2d0',role:'HERO',cost:40,cls:'knight',hero:'captain',desc:'HERO. Armoured swordsman who hits hard and often crits.'},
   xranger:{name:'Ranger',col:'#a6f56b',role:'HERO',cost:40,cls:'archer',hero:'ranger',desc:'HERO. Rapid long-range arrows, +50% damage to elites and bosses.'},
   xvalk:{name:'Valkyrie',col:'#ff9f5a',role:'HERO',cost:43,cls:'knight',hero:'valk',desc:'HERO. Long spear with 15% critical hits; hard to bring down.'},
+  xoath:{name:'Oathkeeper',col:'#ffd166',role:'HERO',cost:44,cls:'knight',hero:'oath',desc:'HERO. Holy guardian: huge health, reflects 35% of damage.'},
+  xdeadeye:{name:'Deadeye',col:'#5ce1e6',role:'HERO',cost:42,cls:'archer',hero:'deadeye',desc:'HERO. Extreme range, double damage to elites and bosses.'},
+  xreaver:{name:'Reaver',col:'#ff5f5f',role:'HERO',cost:42,cls:'rogue',hero:'reaver',desc:'HERO. Attacks faster when hurt and heals with every hit.'},
+  xglacia:{name:'Glacia',col:'#9be8ff',role:'HERO',cost:44,cls:'mage',hero:'glacia',desc:'HERO. Ice orbs that splash wide and slow everything hit.'},
+  xseraph:{name:'Seraph',col:'#ff9cc2',role:'HERO',cost:43,cls:'cleric',hero:'seraph',desc:'HERO. Heals allies and blesses them with +25% damage.'},
   xshade:{name:'Shade',col:'#ff5fa2',role:'HERO',cost:42,cls:'rogue',hero:'shade',desc:'HERO. Lightning-fast assassin: 35% crit, heals with every hit.'},
   xarcanist:{name:'Arcanist',col:'#b48cff',role:'HERO',cost:44,cls:'mage',hero:'arcanist',desc:'HERO. Star orbs with a huge splash that slows everything hit.'},
   xwarden:{name:'Warden',col:'#5cc8ff',role:'HERO',cost:44,cls:'knight',hero:'warden',desc:'HERO. Unbreakable wall: massive HP, reflects 30% of damage.'},
 };
-const ORDER=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest','dragon','xcaptain','xranger','xshade','xarcanist','xwarden','xvalk'];
-const HIRE=['xcaptain','xranger','xshade','xarcanist','xwarden','xvalk'];
+const ORDER=['knight','archer','rogue','mage','cleric','paladin','sniper','berserker','frostmage','warpriest','dragon','xcaptain','xranger','xshade','xarcanist','xwarden','xvalk','xoath','xdeadeye','xreaver','xglacia','xseraph'];
+const HIRE=['xcaptain','xranger','xshade','xarcanist','xwarden','xvalk','xoath','xdeadeye','xreaver','xglacia','xseraph'];
 const ucls = t => (UNIT[t]&&UNIT[t].cls)||t;
 const UDEF = {
   knight:{hp:150,atk:10,range:30, cd:1.0, spd:80,role:'front',r:16,h:50,armor:0.2},
@@ -848,6 +858,11 @@ const UDEF = {
   xcaptain:{hp:440,atk:30,range:34,cd:0.9,spd:95,role:'front',r:17,h:52,armor:0.2,crit:0.2},
   xranger:{hp:200,atk:34,range:330,cd:0.7,spd:80,role:'back',r:15,h:50,proj:'arrow',elite:1.5},
   xvalk:{hp:300,atk:30,range:46,cd:0.75,spd:120,role:'front',r:15,h:52,crit:0.15},
+  xoath:{hp:540,atk:24,range:32,cd:1.1,spd:74,role:'front',r:17,h:52,armor:0.25,thorn:0.35},
+  xdeadeye:{hp:190,atk:78,range:420,cd:1.8,spd:72,role:'back',r:15,h:50,proj:'arrow',elite:2},
+  xreaver:{hp:330,atk:26,range:30,cd:0.62,spd:128,role:'front',r:15,h:48,rage:1,leech:0.25},
+  xglacia:{hp:185,atk:40,range:240,cd:1.25,spd:72,role:'back',r:15,h:62,proj:'orb',splash:85,slow:1.6},
+  xseraph:{hp:230,atk:18,range:210,cd:1.15,spd:76,role:'back',r:15,h:52,proj:'spark',heal:36,bless:1},
   xshade:{hp:230,atk:24,range:28,cd:0.5,spd:135,role:'front',r:15,h:48,crit:0.35,leech:0.2},
   xarcanist:{hp:180,atk:46,range:250,cd:1.3,spd:72,role:'back',r:15,h:62,proj:'orb',splash:85,slow:1.2},
   xwarden:{hp:560,atk:26,range:32,cd:1.2,spd:70,role:'front',r:19,h:56,armor:0.3,thorn:0.3},
@@ -913,8 +928,14 @@ const HEROES={
   warden:{name:'Warden',title:'IRONCLAD BULWARK',quote:'I am the wall. Walls do not retreat.',col:'#5cc8ff',cost:360,hp:160,atk:17,spd:195,weapon:'hammer',ult:'quake',skills:{q:'charge',e:'bastion'},armor:0.85,desc:'Crushing hammer smashes with knockback. Takes 15% less damage.',stats:[5,4,1]},
   shade:{name:'Shade',title:'TWIN-BLADE ASSASSIN',quote:'Gold first. Glory is for the dead.',col:'#ff5fa2',cost:200,hp:95,atk:13,spd:265,weapon:'sword',ult:'shadow',skills:{q:'tornado',e:'poison'},crit:0.2,desc:'Fast and fragile, with +20% critical chance. Strike first, strike hard.',stats:[2,3,5]},
   valk:{name:'Valkyrie',title:'SKYSPEAR MAIDEN',quote:'The sky keeps a list. Your name is on it.',col:'#ff9f5a',cost:300,hp:125,atk:16,spd:245,weapon:'sword',ult:'skyfall',skills:{q:'chainstorm',e:'totem'},crit:0.1,desc:'Long spear sweeps, lightning and a healing totem. Her ultimate heals her.',stats:[3,4,4]},
+  /* heroes added for the Diamond-only Hero Shop: they wear the artwork of the five named army units through `spr` */
+  oath:{name:'Oathkeeper',title:'SHIELD OF DAWN',quote:'My oath is older than your war.',col:'#ffd166',cost:0,gem:150,spr:'paladin',hp:175,atk:15,spd:200,weapon:'hammer',ult:'quake',skills:{q:'charge',e:'totem'},armor:0.82,desc:'Holy hammer and heavy armour. Takes 18% less damage and heals allies with a totem.',stats:[5,3,1]},
+  deadeye:{name:'Deadeye',title:'LONGSHOT HUNTER',quote:'One breath. One shot.',col:'#5ce1e6',cost:0,gem:130,spr:'sniper',hp:92,atk:15,spd:240,weapon:'bow',ult:'storm',skills:{q:'volley',e:'timewarp'},crit:0.18,desc:'Piercing shots with +18% critical chance, and a field that slows time.',stats:[1,4,4]},
+  reaver:{name:'Reaver',title:'BLOOD RAIDER',quote:'Pain is just the drum I march to.',col:'#ff5f5f',cost:0,gem:140,spr:'berserker',hp:150,atk:17,spd:245,weapon:'sword',ult:'shock',skills:{q:'tornado',e:'goldrush'},desc:'A brawler with wide swings, a blade tornado and a taste for gold.',stats:[4,4,3]},
+  glacia:{name:'Glacia',title:'WINTER WITCH',quote:'Everything stops. Eventually.',col:'#9be8ff',cost:0,gem:160,spr:'frostmage',hp:105,atk:24,spd:215,weapon:'staff',ult:'hole',skills:{q:'frost',e:'golem'},desc:'Freezes whole packs for the shatter, and calls a golem to hold the line.',stats:[2,5,2]},
+  seraph:{name:'Seraph',title:'BATTLE PRIEST',quote:'Mercy for you. None for them.',col:'#ff9cc2',cost:0,gem:150,spr:'warpriest',hp:125,atk:20,spd:225,weapon:'staff',ult:'skyfall',skills:{q:'chainstorm',e:'totem'},desc:'Lightning in one hand, healing in the other. The ultimate heals too.',stats:[3,4,3]},
 };
-const HERO_ORDER=['captain','ranger','shade','arcanist','warden','valk'];
+const HERO_ORDER=['captain','ranger','shade','arcanist','warden','valk','oath','deadeye','reaver','glacia','seraph'];
 const sprOf = t => (HEROES[t]&&HEROES[t].spr)||t;
 const WEAP={sword:{cd:0.34,range:80,heavy:3},bow:{cd:0.3,range:640,heavy:4},staff:{cd:0.5,range:540,heavy:3},hammer:{cd:0.7,range:80,heavy:3}};
 const ULTS={
@@ -1100,7 +1121,7 @@ function skinBonus(hero){const k=P.skin&&P.skin[hero],t=k&&hskin(hero,k);return 
 const hskText=t=>`+${Math.round(t.dmg*100)}% damage`+(t.hp?` · +${Math.round(t.hp*100)}% health`:'');
 const skinOk=(k,hero)=>SKINS[k].gem?(!!hskin(hero,k)&&hskOwn(hero,k)):mLevel(hero)>=SKINS[k].lv;
 function addGems(n,why){if(!n)return;P.gems=(P.gems||0)+n;if(why&&!TEST.turbo)setTimeout(()=>toast(`+${n} ${GEM} ${why}`,'good'),400);}
-const heroGem=h=>Math.round(HEROES[h].cost*0.4/10)*10;
+const heroGem=h=>HEROES[h].gem||Math.round(HEROES[h].cost*0.4/10)*10;
 function buyHeroGem(h){const H=HEROES[h];if(!H||P.heroes[h])return;const c=heroGem(h);if((P.gems||0)<c){toast('Not enough Diamonds','bad');AU.err();return;}P.gems-=c;P.heroes[h]=true;saveP();AU.chest();toast(`${H.name} unlocked!`,'good');try{checkHeroAch();}catch(e){}showGems();}
 function buySkin(arg){const [hero,k]=String(arg).split(':'),t=hskin(hero,k);if(!t)return;P.own=P.own||{};if(hskOwn(hero,k)){P.skin[hero]=k;saveP();showGems();return;}if(!P.heroes[hero]){toast('Unlock this hero first — use the button under the hero name','bad');AU.err();return;}if((P.gems||0)<t.gem){toast('Not enough Diamonds','bad');AU.err();return;}P.gems-=t.gem;P.own[hero+':'+k]=1;P.skin[hero]=k;saveP();AU.chest();toast(`${t.name} unlocked and equipped`,'good');showGems();}
 /* Real purchases (website): the account server holds the prices (Rupiah) and any sale, opens a Midtrans payment page, and
@@ -1130,7 +1151,7 @@ let GEMTAB='skins';
 function showGems(){MENU='gems';P.own=P.own||{};
   const tab=(k,l)=>`<button class="btn mbtn small ${GEMTAB===k?'primary':'ghost'}" data-act="gemTab" data-arg="${k}">${l}</button>`;
   const skins=`<p class="achHint">A skin gives its bonus while that hero wears it, and changes the hero in battle: a glowing ring, then rising sparks, then orbiting lights.</p>
-  <div class="gsGrid">${HERO_ORDER.map(h=>{const st=skinSet(h),has=!!P.heroes[h],g=P.gems||0;return `<div class="gsCol ${has?'':'noHero'}" style="--hc:${HEROES[h].col}">
+  <div class="gsGrid">${HERO_ORDER.filter(h=>HSKIN[h]).map(h=>{const st=skinSet(h),has=!!P.heroes[h],g=P.gems||0;return `<div class="gsCol ${has?'':'noHero'}" style="--hc:${HEROES[h].col}">
     <div class="gsHead"><img src="${IMG[h]}" alt=""><div><b>${HEROES[h].name}</b>${has?'<span class="gsOwn">YOUR HERO ✓</span>':`<button class="gsUnlock ${g>=heroGem(h)?'':'cant'}" data-act="gemhero" data-arg="${h}">UNLOCK · ${GEM} ${heroGem(h)}</button>`}</div></div>
     ${(HSKIN[h]||[]).map(([k])=>{const t=hskin(h,k),sk=SKINS[k],own=hskOwn(h,k),on=own&&P.skin[h]===k;return `<div class="gsCard ${own?'own':''} ${on?'on':''}"><b class="gsN">${t.name}</b><div class="gsR"><img src="${IMG[h]}" style="filter:${sk.f}" alt=""><span class="gsB"><span>+${Math.round(t.dmg*100)}% DMG</span>${t.hp?`<span>+${Math.round(t.hp*100)}% HP</span>`:''}</span><button class="gsBtn ${own?(on?'worn':'wear'):(g>=t.gem&&has?'':'cant')}" data-act="gembuy" data-arg="${h}:${k}">${own?(on?'WORN ✓':'WEAR'):`${GEM} ${t.gem}`}</button></div></div>`;}).join('')}
     ${st.L.length>=2?`<button class="gemSet ${g>=st.price&&has?'':'cant'}" data-act="gemset" data-arg="${h}"><b>ALL ${st.L.length} SKINS</b><span><s>${st.full}</s> ${GEM} ${st.price}</span><i>SAVE 20%</i></button>`:'<div class="gsDone">ALL SKINS OWNED ✓</div>'}</div>`;}).join('')}</div>`;
@@ -1233,7 +1254,7 @@ function showAccount(){MENU='account';const m=ACC_MSG?`<div class="accMsg${ACC_I
    <div class="mbtns"><button class="btn mbtn ghost" data-act="accLogout">LOG OUT</button><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);return;}
   const gate=accGate(),step=ACC_STEP===1?1:0;
   const art=`<div class="authArt">${GW_LOGO?`<img class="authLogo" src="${GW_LOGO}" alt="Gatewarden">`:'<div class="bigLogo" style="font-size:40px">GATE<span>WARDEN</span></div>'}
-    <div class="authHeroes">${HERO_ORDER.map(h=>`<img src="${IMG[h]}" alt="">`).join('')}</div>
+    <div class="authHeroes">${HERO_ORDER.slice(0,6).map(h=>`<img src="${IMG[h]}" alt="">`).join('')}</div>
     <div class="authPitch">One account. Your progress everywhere.</div>
     <ul class="authList"><li><i>💾</i><span>Progress saved to your account</span></li><li><i>🪪</i><span>Your own name and player ID</span></li><li><i>🔑</i><span>Forgot your password? Reset it by email</span></li></ul></div>`;
   const reg=ACC_MODE==='register',rst=ACC_MODE==='reset';
@@ -1971,7 +1992,7 @@ function buildImages(){
     for(let a=0;a<2;a++)for(let f=0;f<6;f++){const fc=document.createElement('canvas');fc.width=w;fc.height=h;const x=fc.getContext('2d');x.translate(ox,oy);x.scale(s,s);x.filter=d.tint||'none';drawEnemy(x,d.base||k,f/6*per,a?0.85:0);SPR[k].frames.push(fc);}
   }
   for(const k of [...ORDER,'golem']){const s=1.3*1.28,w=Math.ceil(130*s),h=Math.ceil(110*s),ox=w/2,oy=h-14*s,per=Math.PI*2/6;USPR[k]={ox,oy,per,base:s,frames:[]};
-    for(let a=0;a<3;a++)for(let f=0;f<6;f++){const fc=document.createElement('canvas');fc.width=w;fc.height=h;const x=fc.getContext('2d');x.translate(ox,oy);x.scale(s,s);drawHero(x,(UNIT[k]&&UNIT[k].hero)||(UNIT[k]&&!UNIT[k].own&&UNIT[k].base)||k,f/6*per,a*0.5);USPR[k].frames.push(fc);}}
+    for(let a=0;a<3;a++)for(let f=0;f<6;f++){const fc=document.createElement('canvas');fc.width=w;fc.height=h;const x=fc.getContext('2d');x.translate(ox,oy);x.scale(s,s);drawHero(x,(UNIT[k]&&UNIT[k].hero&&sprOf(UNIT[k].hero))||(UNIT[k]&&!UNIT[k].own&&UNIT[k].base)||k,f/6*per,a*0.5);USPR[k].frames.push(fc);}}
   {const s=1.25,w=Math.ceil(80*s),h=Math.ceil(60*s),ox=w/2,oy=h-8*s,per=Math.PI*2/7;WSPR={ox,oy,per,frames:[]};
     for(let a=0;a<2;a++)for(let f=0;f<6;f++){const fc=document.createElement('canvas');fc.width=w;fc.height=h;const x=fc.getContext('2d');x.translate(ox,oy);x.scale(s,s);x.filter='hue-rotate(150deg) brightness(1.4) saturate(1.3)';drawEnemy(x,'wolf',f/6*per,a?0.85:0);WSPR.frames.push(fc);}}
   for(const k of HERO_ORDER){const s=1.45,w=Math.ceil(110*s),h=Math.ceil(100*s);const fc=document.createElement('canvas');fc.width=w;fc.height=h;const x=fc.getContext('2d');x.translate(w/2,h-10*s);x.scale(s,s);drawHero(x,sprOf(k),0,0.6);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffffff');g.addColorStop(0.35,HEROES[k].col);g.addColorStop(1,HEROES[k].col);x.fillStyle=g;x.globalAlpha=0.92;x.fillRect(0,0,w,h);GHOSTS[k]={img:fc,ox:w/2,oy:h-10*s};}
@@ -2956,6 +2977,11 @@ function spawnWorld(){
 function nestAI(e,h){e.moving=false;e.nT=(e.nT===undefined?3:e.nT)-h;if(e.nT<=0&&F.enemies.length<140){e.nT=2.6;const k=wpick(spawnPool(S.wave))||'goblin';const s=spawnEnemy(k,e.x+rand(-34,34),e.y+rand(12,34));s.stun=0.3;e.atkAnim=1;burst(e.x,e.y-30,'#ff5fa2',6,120);}}
 /* ---------- character voices ---------- */
 const BARK={
+  oath:{start:['The oath holds.','Stand behind me.'],low:['My shield is cracking…'],boss:['A bigger sinner. Good.'],elite:['That one is mine.'],shrine:['A blessing, gladly taken.'],win:['The dawn kept its promise.']},
+  deadeye:{start:['Wind is steady.','Pick a target.'],low:['Too close… far too close.'],boss:['Big target. Easy shot.'],elite:['Marked.'],shrine:['Steadier hands.'],win:['Not one arrow wasted.']},
+  reaver:{start:['Finally, a fight!','Come and bleed!'],low:['Ha! Now it gets good.'],boss:['You look expensive.'],elite:['Shiny. I want it.'],shrine:['More fire in the blood!'],win:['Is that all of them?']},
+  glacia:{start:['Winter came early.','Stay still. It helps.'],low:['The cold… is in me too.'],boss:['Even mountains freeze.'],elite:['Let us slow you down.'],shrine:['A colder edge.'],win:['And then, silence.']},
+  seraph:{start:['Mercy for you. None for them.','Stay close to the light.'],low:['I need a prayer of my own…'],boss:['Judgement, then.'],elite:['Be cleansed.'],shrine:['Thank you, old stones.'],win:['Rest now. You earned it.']},
  captain:{start:['Shields up. Hold the line!','Not one step back.','For the Gate!'],low:['Still standing…','I have had worse.'],boss:['That one is mine.','Big. Good. Easier to hit.'],elite:['Next!','Who else?'],shrine:['The old gods remember us.'],win:['The Gate stands!']},
  ranger:{start:['Wind is with us.','I count them. Then I stop counting.','Stay quiet. Aim true.'],low:['Too close… too close!','I need distance!'],boss:['Big target. Hard to miss.','One arrow. One eye.'],elite:['Bullseye.','Told you.'],shrine:['Moonlight, guide my hand.'],win:['Quiver empty. Worth it.']},
  valk:{start:['The sky is watching. Make it count.','Spear up. Eyes forward.','Stay close to my wings.'],low:['Not yet. I am not done.','My wings are heavy…'],boss:['A worthy name for the list.','Big ones fall the same way.'],elite:['Marked.','Too slow for the sky.'],shrine:['The old gods still listen.'],win:['The list is empty. For today.']},
@@ -4008,7 +4034,7 @@ function openShop(){
 let SHOPSEL=null;
 const UINFO={knight:['ARMORED GUARD','🛡️','Takes 20% less damage'],archer:['LONG-RANGE SHOOTER','🏹','Shoots from far away'],rogue:['FAST STRIKER','⚡','25% critical hits'],mage:['AREA CASTER','💥','Orbs hit a whole group'],cleric:['HEALER','💚','Heals the most wounded ally'],
  paladin:['HOLY GUARD','✨','Reflects 40% of damage'],sniper:['MARKSMAN','🎯','Double damage to elites and bosses'],berserker:['BRAWLER','🩸','Faster when hurt, heals on hit'],frostmage:['ICE CASTER','❄️','Splash that slows enemies'],warpriest:['BATTLE HEALER','🚩','Heals and gives +25% damage'],dragon:['LEGENDARY BEAST','🔥','Fire breath burns groups'],
- xvalk:['SKYSPEAR MAIDEN','🪽','Long spear, 15% critical hits'],xcaptain:['BLADE OF THE GATE','⚔️','Armoured, 20% critical hits'],xranger:['MOONLIT ARCHER','🏹','Fast shots, +50% to elites and bosses'],xshade:['TWIN-BLADE ASSASSIN','🗡️','35% crit, heals on every hit'],xarcanist:['STARFIRE MAGE','🌟','Huge splash that slows'],xwarden:['IRONCLAD BULWARK','🛡️','Massive health, reflects 30%']};
+ xvalk:['SKYSPEAR MAIDEN','🪽','Long spear, 15% critical hits'],xoath:['SHIELD OF DAWN','🛡️','Huge health, reflects 35%'],xdeadeye:['LONGSHOT HUNTER','🎯','Double damage to elites and bosses'],xreaver:['BLOOD RAIDER','🩸','Faster when hurt, heals on hit'],xglacia:['WINTER WITCH','❄️','Wide ice splash that slows'],xseraph:['BATTLE PRIEST','✨','Heals and blesses allies'],xcaptain:['BLADE OF THE GATE','⚔️','Armoured, 20% critical hits'],xranger:['MOONLIT ARCHER','🏹','Fast shots, +50% to elites and bosses'],xshade:['TWIN-BLADE ASSASSIN','🗡️','35% crit, heals on every hit'],xarcanist:['STARFIRE MAGE','🌟','Huge splash that slows'],xwarden:['IRONCLAD BULWARK','🛡️','Massive health, reflects 30%']};
 function unitBars(d){const v=[clamp(d.hp/330,0.08,1),clamp((d.atk/d.cd)/48,0.08,1),clamp(d.range/420,0.08,1)];return ['HP','DMG','RNG'].map((n,i)=>`<div class="sbar"><span>${n}</span><i><b style="width:${Math.round(v[i]*100)}%"></b></i></div>`).join('');}
 function renderShop(){
   if(modeIs('solo')&&!(S.offers||[]).some(o=>!o.sold)&&!S.army.some(u=>UNIT[u.type]&&UNIT[u.type].hero)){const o=rollOffers();if(o.length)S.offers=o;}
@@ -4180,7 +4206,7 @@ function showTitle(){
    ${r?`<button class="btn mbtn primary" data-act="continue">CONTINUE<span class="contInfo">WAVE ${r.wave+1} · ${HEROES[r.hero].name.toUpperCase()} · ${MAPS[r.map].name.toUpperCase()}</span></button>`:''}
    <button class="btn mbtn ${r?'ghost':'primary'}" data-act="play">${r?'NEW RUN':'PLAY'}</button>
    <div class="tmGrid">
-    <button class="btn mbtn ghost" data-act="heroshop">HERO SHOP${HERO_ORDER.some(k=>!P.heroes[k]&&P.shards>=HEROES[k].cost)?' <span style="color:#ff5fa2">●</span>':''}</button>
+    <button class="btn mbtn ghost" data-act="heroshop">HERO SHOP${HERO_ORDER.some(k=>!P.heroes[k]&&(P.gems||0)>=heroGem(k))?' <span style="color:#ff5fa2">●</span>':''}</button>
     <button class="btn mbtn ghost" data-act="sanctum">🏰 GATE CITY</button>
     <button class="btn mbtn ghost" data-act="missions">MISSIONS</button>
     <button class="btn mbtn ghost" data-act="achievements">AWARDS <span style="opacity:.6">${Object.keys(P.ach).length}/${ACH.length}</span></button>
@@ -4212,39 +4238,39 @@ function sideHTML(force){
 function startDaily(){const di=dailyInfo();newRun(di.hero,di.map,{daily:true,mods:di.mods});banner('DAILY CHALLENGE',di.mods.map(m=>DAILY_MODS[m].name).join(' + '),'#ff5fa2');}
 function heroStatBars(H){return ['HP','DMG','SPD'].map((n,i)=>`<div class="sbar"><span>${n}</span><i><b style="width:${H.stats[i]*20}%"></b></i></div>`).join('');}
 function showSelect(){
-  if(!P.tips.gift){P.tips.gift=1;saveP();toast('Welcome gift: 200 Soul Shards — unlock a new hero right now','good');}
+  if(!P.tips.gift){P.tips.gift=1;saveP();toast('Welcome gift: 200 Soul Shards — spend them in Gate City','good');}
   MENU='select';
   if(!HSEL)HSEL=P.heroes[P.last.hero]?P.last.hero:'captain';
   if(!MSEL||!P.maps[MSEL])MSEL=P.maps[P.last.map]?P.last.map:'ruins';
-  const heroes=HERO_ORDER.map(k=>{const H=HEROES[k],own=P.heroes[k];
-    return `<div class="hcard ${HSEL===k?'sel':''} ${own?'':'locked'}" style="--hc:${H.col}" data-act="selHero" data-arg="${k}">${own?'':'<div class="lockTag">🔒 LOCKED</div>'}<img src="${IMG[k]}"><div class="hn">${H.name}</div><div class="ht">${H.title}</div><div class="hd">${H.desc}</div>${heroStatBars(H)}<div class="sbar" style="margin-top:6px"><span>Q</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.q].icon} ${SKILLS[H.skills.q].name}</b></div><div class="sbar"><span>E</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.e].icon} ${SKILLS[H.skills.e].name}</b></div><div class="sbar"><span>R</span><b style="color:${ULTS[H.ult].col};font-weight:400">${ULTS[H.ult].icon} ${ULTS[H.ult].name}</b></div>${own?'':`<div class="hlock">${ICON_SHARD} ${H.cost} SHARDS</div>`}</div>`;}).join('');
+  const HL=HERO_ORDER.filter(k=>P.heroes[k]||k===HSEL),moreN=HERO_ORDER.filter(k=>!P.heroes[k]).length;
+  const heroes=HL.map(k=>{const H=HEROES[k],own=P.heroes[k];
+    return `<div class="hcard ${HSEL===k?'sel':''} ${own?'':'locked'}" style="--hc:${H.col}" data-act="selHero" data-arg="${k}">${own?'':'<div class="lockTag">🔒 LOCKED</div>'}<img src="${IMG[k]}"><div class="hn">${H.name}</div><div class="ht">${H.title}</div><div class="hd">${H.desc}</div>${heroStatBars(H)}<div class="sbar" style="margin-top:6px"><span>Q</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.q].icon} ${SKILLS[H.skills.q].name}</b></div><div class="sbar"><span>E</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.e].icon} ${SKILLS[H.skills.e].name}</b></div><div class="sbar"><span>R</span><b style="color:${ULTS[H.ult].col};font-weight:400">${ULTS[H.ult].icon} ${ULTS[H.ult].name}</b></div>${own?'':`<div class="hlock">${GEM} ${heroGem(k)}</div>`}</div>`;}).join('')+(moreN?`<div class="hcard moreH" style="--hc:#ff5fa2" data-act="heroshop"><div class="mhP">＋</div><div class="hn">More heroes</div><div class="ht">${moreN} IN THE HERO SHOP</div><div class="hlock">${GEM} OPEN SHOP</div></div>`:'');
   const maps=MAP_ORDER.map(k=>{const M=MAPS[k],own=P.maps[k];
     return `<div class="mcard ${MSEL===k?'sel':''} ${own?'':'locked'}" style="background:linear-gradient(90deg,rgba(10,14,40,1) 0%,rgba(10,14,40,.94) 40%,rgba(10,14,40,0) 62%),url(${MAPIMG[k]||''}) right center/auto 100% no-repeat,rgb(10,14,40)" data-act="${own?'selMap':'lockedMap'}" data-arg="${k}"><div class="mn">${own?'':'🔒 '}${M.name}</div><div class="md">${own?M.d:'Unlock: '+M.unlock}</div><div class="mb">${own?`BEST: WAVE ${P.best[k]||0}`:'LOCKED'}</div></div>`;}).join('');
-  const H=HEROES[HSEL], own=P.heroes[HSEL], can=P.shards>=H.cost;
-  const info=own?`<b style="color:${H.col}">${H.name}</b> starts in <b>${MAPS[MSEL].name}</b>${landHTML(MSEL)}`:`🔒 <b style="color:${H.col}">${H.name}</b> is locked — costs <b style="color:#e1d4ff">${H.cost} Soul Shards</b>, you have <b style="color:#e1d4ff">${P.shards}</b>. ${can?'Click UNLOCK to get this hero.':'Every run you play earns Soul Shards — even if you lose.'}`;
-  const startBtn=own?`<button class="btn mbtn primary" data-act="start">START RUN ▶</button>`:can?`<button class="btn mbtn pink" data-act="unlockHero" data-arg="${HSEL}">UNLOCK ${H.name.toUpperCase()} · ${ICON_SHARD} ${H.cost}</button>`:`<button class="btn mbtn primary" disabled>🔒 NEED ${H.cost} SHARDS</button>`;
+  const H=HEROES[HSEL], own=P.heroes[HSEL], can=(P.gems||0)>=heroGem(HSEL);
+  const info=own?`<b style="color:${H.col}">${H.name}</b> starts in <b>${MAPS[MSEL].name}</b>${landHTML(MSEL)}`:`🔒 <b style="color:${H.col}">${H.name}</b> is locked — costs <b style="color:#b8fff0">${heroGem(HSEL)} Diamonds</b>, you have <b style="color:#b8fff0">${P.gems||0}</b>. ${can?'Click UNLOCK to get this hero.':'Diamonds come from rank-ups, the daily bonus, the Season Pass and the Diamond Shop.'}`;
+  const startBtn=own?`<button class="btn mbtn primary" data-act="start">START RUN ▶</button>`:can?`<button class="btn mbtn pink" data-act="unlockHero" data-arg="${HSEL}">UNLOCK ${H.name.toUpperCase()} · ${GEM} ${heroGem(HSEL)}</button>`:`<button class="btn mbtn primary" disabled>🔒 NEED ${heroGem(HSEL)} DIAMONDS</button>`;
   const ml=mLevel(HSEL),hx=P.hxp[HSEL]||0,cur=MASTERY_XP[ml-1]||0,nx=MASTERY_XP[ml]||cur,pc=ml>=10?100:Math.round((hx-cur)/Math.max(1,nx-cur)*100);
   const skins=Object.entries(SKINS).filter(([k,sk])=>!sk.gem||hskin(HSEL,k)).map(([k,sk])=>{const okS=skinOk(k,HSEL),sel=(P.skin[HSEL]||'default')===k,ht=sk.gem&&hskin(HSEL,k);return `<div class="skinBtn ${sel?'sel':''} ${okS?'':'lock'}" style="background:${sk.col}" data-act="skin" data-arg="${k}" data-tip="${esc((ht?ht.name+' — '+hskText(ht):sk.name)+(okS?'':sk.gem?' — Diamond Shop':' — unlocks at Mastery '+sk.lv))}"></div>`;}).join('');
   const mast=own?`<div class="mastery"><div class="mb2"><div class="ml" style="color:${H.col}">MASTERY ${ml}${ml<10?` · ${hx}/${nx} XP`:' · MAX'}</div><div class="qbar"><i style="width:${pc}%"></i></div><div class="mt">${ml<10?`Next: ${MASTERY_REW[ml]}`:'All mastery rewards unlocked'}</div></div><div class="skins">${skins}</div></div>`:'';
   const amax=P.asc[MSEL]||0, asel=Math.min(P.ascSel[MSEL]||0,amax);
   const dk=DIFFS[P.settings.diff]?P.settings.diff:'normal',DD=DIFFS[dk],di=DIFF_KEYS.indexOf(dk),diffCtl=`<button class="ascBtn" data-act="diffDown" ${di<=0?'disabled':''}>◀</button><div class="an" style="color:${DD.col};min-width:74px;text-align:center">${DD.name}</div><button class="ascBtn" data-act="diffUp" ${di>=2?'disabled':''}>▶</button>`;
   const ascBox=amax>0?`<div class="ascBox"><button class="ascBtn" data-act="ascDown" ${asel<=0?'disabled':''}>◀</button><div class="an">ASCENSION ${asel}</div><button class="ascBtn" data-act="ascUp" ${asel>=amax?'disabled':''}>▶</button>${asel>0?`<div class="ad">${ASC.slice(1,asel+1).map((t,i)=>`${i+1}. ${t}`).slice(-3).join(' · ')+` · Shards ×${(1+0.2*asel).toFixed(1)}`}</div>`:`<span style="opacity:.4">·</span>${diffCtl}<div class="ad">${DD.d}</div>`}</div>`:`<div class="ascBox" style="background:rgba(139,108,255,.08);border-color:rgba(139,108,255,.4)"><div class="an" style="color:#b8c0f0">DIFFICULTY</div>${diffCtl}<div class="ad">${DD.d}<span style="color:var(--muted)"> · Clear wave 20 here to unlock Ascension.</span></div></div>`;
-  overlay(`<div class="modal" style="width:1080px"><h2>CHOOSE YOUR HERO</h2><p>Each hero plays differently. Unlock more with Soul Shards. <span style="color:#e1d4ff">${ICON_SHARD} ${P.shards}</span></p>
-  <div class="heroGrid">${heroes}</div><div class="selInfo ${own?'':'lockedInfo'}">${info}</div>${mast}<div class="secT">CHOOSE YOUR LAND <span>Every land has its own enemies, bosses and rule</span></div><div class="mapGrid">${maps}</div>${ascBox}
+  overlay(`<div class="modal" style="width:1080px"><h2>CHOOSE YOUR HERO</h2><p>Each hero plays differently. Get more in the Hero Shop. <span style="color:#b8fff0">${GEM} ${P.gems||0}</span></p>
+  <div class="heroGrid${HL.length+(moreN?1:0)>6?' many':''}" style="grid-template-columns:repeat(${Math.max(6,HL.length+(moreN?1:0))},minmax(0,1fr))">${heroes}</div><div class="selInfo ${own?'':'lockedInfo'}">${info}</div>${mast}<div class="secT">CHOOSE YOUR LAND <span>Every land has its own enemies, bosses and rule</span></div><div class="mapGrid">${maps}</div>${ascBox}
   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button>${startBtn}</div></div>`);
 }
 function showBeast(){MENU='beast';const keys=MONS.map(m=>UNIT[m].mon),n=keys.filter(k=>P.tame[k]).length;
   const cards=keys.map(k=>{const d=ED[k],got=!!P.tame[k],c=Math.min(P.beast[k]||0,MON_NEED[k]),U=UNIT['m_'+k];return `<div class="bcard ${got?'got':''} ${d.boss?'bboss':''}" data-tip="${esc(U.name+(got?' — tamed. It can appear in shop slot 4'+(d.boss?' from wave 6':'')+' for '+U.cost+' gold.':' — defeat '+MON_NEED[k]+' to tame it.'))}"><img src="${EIMG[k]}"><div class="bn">${U.name}</div>${got?'<div class="bt">✓ TAMED</div>':`<div class="qbar"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></div><div class="bp">${c} / ${MON_NEED[k]}</div>`}</div>`;}).join('');
   overlay(`<div class="modal" style="width:1240px"><h2>BESTIARY</h2><p>Defeat enough of a monster and it joins your side: tamed monsters can be hired in the shop. <b style="color:#7dffb0">${n} / ${keys.length} tamed</b></p><div class="bgrid">${cards}</div><div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
 function showHeroShop(){MENU='heroshop';
-  const cards=HERO_ORDER.map(k=>{const H=HEROES[k],own=P.heroes[k],can=P.shards>=H.cost;
-    return `<div class="hcard shopH ${own?'own':''}" style="--hc:${H.col}"><img src="${IMG[k]}"><div class="hn">${H.name}</div><div class="ht">${H.title}</div><div class="hd">${H.desc}</div>${heroStatBars(H)}<div class="sbar" style="margin-top:6px"><span>Q</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.q].icon} ${SKILLS[H.skills.q].name}</b></div><div class="sbar"><span>E</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.e].icon} ${SKILLS[H.skills.e].name}</b></div><div class="sbar"><span>R</span><b style="color:${ULTS[H.ult].col};font-weight:400">${ULTS[H.ult].icon} ${ULTS[H.ult].name}</b></div><div class="hq" style="color:${H.col};min-height:34px;margin-top:8px">“${H.quote}”</div>${own?'<div class="shopBuy owned">✓ OWNED</div>':`<button class="shopBuy ${can?'can':''}" data-act="unlockHero" data-arg="${k}">${ICON_SHARD} ${H.cost}${can?' · BUY':''}</button>`}</div>`;}).join('');
+  const cards=HERO_ORDER.map(k=>{const H=HEROES[k],own=P.heroes[k],can=(P.gems||0)>=heroGem(k);
+    return `<div class="hcard shopH ${own?'own':''}" style="--hc:${H.col}"><img src="${IMG[k]}"><div class="hn">${H.name}</div><div class="ht">${H.title}</div><div class="hd">${H.desc}</div>${heroStatBars(H)}<div class="sbar" style="margin-top:6px"><span>Q</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.q].icon} ${SKILLS[H.skills.q].name}</b></div><div class="sbar"><span>E</span><b style="color:#dfe3ff;font-weight:400">${SKILLS[H.skills.e].icon} ${SKILLS[H.skills.e].name}</b></div><div class="sbar"><span>R</span><b style="color:${ULTS[H.ult].col};font-weight:400">${ULTS[H.ult].icon} ${ULTS[H.ult].name}</b></div><div class="hq" style="color:${H.col};min-height:34px;margin-top:8px">“${H.quote}”</div>${own?'<div class="shopBuy owned">✓ OWNED</div>':`<button class="shopBuy ${can?'can':''}" data-act="unlockHero" data-arg="${k}">${GEM} ${heroGem(k)}${can?' · BUY':''}</button>`}</div>`;}).join('');
   const left=HERO_ORDER.filter(k=>!P.heroes[k]).length;
-  overlay(`<div class="modal" style="width:1080px"><h2>HERO SHOP</h2><p>${left?'Spend Soul Shards to recruit new heroes. Every hero has a different weapon, skills and ultimate.':'You own every hero. More are on the way.'} &nbsp;<b style="color:#b48cff">${ICON_SHARD} ${P.shards}</b></p><div class="heroGrid">${cards}</div><p style="font-size:12.5px;color:var(--muted);margin-top:12px">Earn Soul Shards from every run, the daily bonus, bounties and rank-ups.</p><div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button><button class="btn mbtn primary" data-act="play">PLAY ▶</button></div></div>`);}
+  overlay(`<div class="modal" style="width:1180px;max-width:97%"><h2>HERO SHOP</h2><p>${left?'Captain and Ranger are free. Every other hero is bought with Diamonds and is yours forever.':'You own every hero. More are on the way.'} &nbsp;<b style="color:#b8fff0">${GEM} ${P.gems||0}</b></p><div class="heroGrid shopG">${cards}</div><p style="font-size:12.5px;color:var(--muted);margin-top:10px">Diamonds come from rank-ups, the daily bonus, the Season Pass and the Diamond Shop.</p><div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button><button class="btn mbtn ghost" data-act="gems">${GEM} DIAMOND SHOP</button><button class="btn mbtn primary" data-act="play">PLAY ▶</button></div></div>`);}
 function unlockHero(k){
   const H=HEROES[k];if(P.heroes[k])return;
-  if(P.shards<H.cost){toast(`Need ${H.cost} Soul Shards (you have ${P.shards})`,'bad');AU.err();return;}
-  P.shards-=H.cost;P.heroes[k]=true;HSEL=k;saveP();AU.chest();toast(`${H.name} unlocked!`,'good');banner(`${H.name.toUpperCase()} UNLOCKED`,H.title,H.col);checkHeroAch();if(MENU==='heroshop')showHeroShop();else showSelect();
+  {const c=heroGem(k);if((P.gems||0)<c){toast(`Need ${c} Diamonds (you have ${P.gems||0})`,'bad');AU.err();return;}P.gems-=c;}P.heroes[k]=true;HSEL=k;saveP();AU.chest();toast(`${H.name} unlocked!`,'good');banner(`${H.name.toUpperCase()} UNLOCKED`,H.title,H.col);checkHeroAch();if(MENU==='heroshop')showHeroShop();else showSelect();
 }
 function showSanctum(){
   MENU='sanctum';
