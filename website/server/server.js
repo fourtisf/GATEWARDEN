@@ -202,6 +202,18 @@ function persist() {
   });
 }
 
+/* Owner's gift: node server.js --gift GW-123456 5000  adds Diamonds to one account as a grant the game collects on its
+   next visit. Run it through gift.sh, which stops the service first (the running service keeps the data in memory). */
+if (process.argv[2] === '--gift') {
+  const id = String(process.argv[3] || '').trim().toUpperCase(), n = Math.floor(+process.argv[4]);
+  const u = Object.values(DB.users).find(x => x && x.id === id);
+  if (!u) { console.log('FAILED: no account with ID ' + id); process.exit(1); }
+  if (!(n > 0) || n > 100000000) { console.log('FAILED: give a number of Diamonds between 1 and 100000000'); process.exit(1); }
+  u.grants = u.grants || []; u.grants.push({ id: 'gift_' + Date.now().toString(36), product: 'gift', name: 'Gift', gems: n, tier: 0, heroes: [], claimed: false });
+  fs.writeFileSync(FILE + '.tmp', JSON.stringify(DB), { mode: 0o600 }); fs.renameSync(FILE + '.tmp', FILE);
+  console.log('OK: ' + n + ' Diamonds are waiting for ' + u.name + ' (' + id + '). They arrive the next time that player opens the game.'); process.exit(0);
+}
+
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 // the ranking week starts on Monday 00:00 Jakarta time
 function weekKey(t) { const d = new Date((t || Date.now()) + 7 * 36e5), day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); }
