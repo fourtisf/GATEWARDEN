@@ -840,6 +840,7 @@ const ED = {
   slime:{name:'Gel Slime',hp:46,atk:6,range:22,cd:1,spd:62,gold:.5,xp:2,r:17,h:34,tgt:'core',split:'slimelet'},
   slimelet:{name:'Slimelet',hp:14,atk:3,range:18,cd:0.9,spd:100,gold:.12,xp:1,r:11,h:22,tgt:'core'},
   charger:{name:'Tusker',hp:70,atk:11,range:26,cd:1.2,spd:62,gold:1.2,xp:3,r:19,h:40,tgt:'hero',charge:true,heavy:true},
+  thief:{name:'Gold Thief',base:'goblin',tint:'sepia(1) saturate(5) hue-rotate(5deg) brightness(1.2)',hp:34,atk:0,range:0,cd:9,spd:132,gold:1,xp:3,r:14,h:40,tgt:'flee',thief:true},
   tgoblin:{name:'Treasure Goblin',hp:60,atk:0,range:0,cd:9,spd:150,gold:30,xp:12,r:15,h:42,tgt:'flee',treasure:true},
   frostwolf:{name:'Frost Wolf',base:'wolf',tint:'saturate(1.5) brightness(1.5)',hp:30,atk:6,range:20,cd:0.7,spd:138,gold:.45,xp:2,r:14,h:30,tgt:'hero',chill:1.4},
   icegiant:{name:'Ice Giant',base:'brute',tint:'hue-rotate(160deg) saturate(.8) brightness(1.25)',sc:1.2,hp:230,atk:17,range:30,cd:1.4,spd:40,gold:2.4,xp:6,r:23,h:62,tgt:'core',heavy:true,chill:2},
@@ -871,7 +872,7 @@ const ED = {
 /* ---------- tamed monsters: every enemy type can be earned as a recruit ---------- */
 const MONS=[],MON_NEED={};
 const BOSS_MOVE={king:['Royal Slam','Every 4th attack slams the ground and hurts everything around it.'],colossus:['Bone Quake','Every 4th attack shakes the ground: area damage and a short stun.'],witch:['Hex Volley','Every 4th attack curses up to five enemies at once.'],demon:['Hellfire Ring','Every 4th attack bursts into a huge ring of fire.']};
-for(const k of Object.keys(ED)){const d=ED[k];if(d.nest||d.treasure||k==='slimelet')continue;const key='m_'+k,boss=!!d.boss,t=d.tier||0,ranged=d.range>100;
+for(const k of Object.keys(ED)){const d=ED[k];if(d.nest||d.treasure||d.thief||k==='slimelet')continue;const key='m_'+k,boss=!!d.boss,t=d.tier||0,ranged=d.range>100;
   UNIT[key]={name:k==='demon'?'Demon Lord':d.name,col:boss?'#ff5fa2':'#7dffb0',role:boss?'BOSS':'MONSTER',mon:k,cost:boss?[100,120,135,175][t]:clamp(Math.round(7+d.hp*0.07+d.atk*0.55),9,30),unlock:boss?6:0,desc:boss?'A tamed boss. '+BOSS_MOVE[d.base||k][0]+': '+BOSS_MOVE[d.base||k][1]:'A tamed monster that now fights for the Gate.'};
   UDEF[key]={hp:boss?[700,1000,900,1500][t]:Math.round(d.hp*2.3+20),atk:boss?[30,40,34,58][t]:Math.round(d.atk*1.7+3),range:Math.max(26,d.range),cd:d.bomb?2:clamp(d.cd,0.6,1.6),spd:clamp(d.spd,60,130),role:ranged?'back':'front',r:d.r,h:d.h,
     proj:ranged?(d.heal?'spark':boss?'orb':'arrow'):undefined,heal:d.heal?Math.round(d.heal*0.8):undefined,splash:ranged&&boss?70:undefined,armor:d.heavy?0.15:0,leech:d.leech?0.25:undefined};
@@ -2477,6 +2478,7 @@ function hitEnemy(e,dmg,src,o){
   if(d.shield&&o.dir!==undefined&&!e.stun&&!e.frozen&&Math.cos(o.dir)*e.face<-0.15){dmg*=0.25;if(AU.thr('blkt',120))floatText(e.x,e.y-e.h*e.sc-10,'BLOCK','#c9d3f2',12,.5);AU.block();burst(e.x+e.face*16,e.y-30,'#e9f2ff',3,90);}
   if(e.affix==='armored')dmg*=0.5;
   e.hp-=dmg;e.flash=1;
+  if(e.frozen>0&&src==='hero'&&!o.shat&&!e.boss){e.frozen=0;const sd=dmg*0.7;floatText(e.x,e.y-e.h*e.sc-22,'SHATTER','#9be8ff',16,.7);ring(e.x,e.y-20,'#9be8ff',95,.35);burst(e.x,e.y-20,'#dff6ff',10,220);for(const a of F.enemies){if(a!==e&&a.alive&&Math.hypot(a.x-e.x,a.y-e.y)<95)hitEnemy(a,sd,'wave',{shat:1});}if(!P.tips.shat&&!TEST.turbo){P.tips.shat=1;saveP();toast('Frozen enemies SHATTER when you hit them and hurt everything nearby','good');}}
   const big=dmg>=Math.max(30,e.maxHp*0.3)||o.crit;
   if(P.settings.numbers&&(HERO_SRC.has(src)&&src!=='fire'||big))floatText(e.x+rand(-10,10),e.y-e.h*e.sc*(e.elite?1.35:1)-6,Math.round(dmg),o.crit?'#ff5fa2':src==='unit'?'#ffffff':'#bffff3',o.crit?20:(src==='hero'?15:12),.7);
   if(o.kb&&e.alive&&!e.boss&&!e.dashing&&!d.nest){const heavy=d.heavy;const kb=o.kb*(heavy?0.3:1)*(e.elite?0.5:1);e.x+=Math.cos(o.ang)*kb;e.y+=Math.sin(o.ang)*kb*0.6;if(!heavy&&o.stun)e.stun=Math.max(e.stun,o.stun);else if(heavy&&o.heavyHit&&o.stun)e.stun=Math.max(e.stun,o.stun*0.4);}
@@ -2501,6 +2503,7 @@ function killEnemy(e,src,silent){
   if(gi>0&&F.parts.length<600)for(let i=0;i<Math.min(4,gi);i++)addPart({type:'coin',x:e.x,y:e.y-20,vx:rand(-90,90),vy:-rand(160,300),g:700,life:rand(.45,.65),max:.65});
   dropGems(e.x,e.y,d.xp*m*(F.goldRushT>0?2:1));
   if(modOn('chain')&&!d.bomb&&!e.boss)F.tele.push({kind:'circle',x:e.x,y:e.y,r:70,t:0.01,max:0.01,dmg:0,foeDmg:12+5*S.wave,col:'#ff9a4d'});
+  if(d.thief&&e.loot&&e.lootG){const g=e.lootG*2;S.gold+=g;floatText(e.x,e.y-50,`+${g} GOLD`,'#ffd166',20,1.1);banner('GOLD RECOVERED',`You took back ${g} gold`,'#3ef2d0');AU.coin();}
   if(d.treasure){S.stats.treasure++;F.chests.push({x:e.x,y:e.y,legend:false,t:0});burst(e.x,e.y-20,'#ffd166',40,320);banner('TREASURE!','The goblin dropped its loot','#ffd166');unlockAch('treasure');AU.chest();for(let i=0;i<14;i++)addPart({type:'coin',x:e.x,y:e.y-20,vx:rand(-220,220),vy:-rand(200,420),g:700,life:rand(.6,.9),max:.9});}
   S.stats.kills++;if(S.stats.kills===1000)unlockAch('kills1k');
   if(HERO_SRC.has(src)){S.stats.heroKills++;F.combo++;F.comboT=2.4;S.stats.maxCombo=Math.max(S.stats.maxCombo,F.combo);
@@ -2595,8 +2598,9 @@ function spawnTick(h){
   }
   // mid-wave events
   if(!WV.boss&&WV.event<(w>=6?2:1)&&WV.t>=WV.dur*(WV.event?0.8:0.45)){
-    const ek=(w+WV.event)%3;WV.event++;
-    if(ek===0){const p=edgePoint(Math.random()<0.5?0.1:0.5);spawnEnemy('tgoblin',p.x<CORE.x?CORE.x-760:CORE.x+760,clamp(p.y,AR.y0+40,AR.y1-40));banner('TREASURE GOBLIN!','Catch it before it escapes — it carries a chest!','#ffd166');AU.coin();AU.warn();}
+    const ek=(w>=3&&S.gold>=25&&!TEST.turbo&&Math.random()<0.3)?3:(w+WV.event)%3;WV.event++;
+    if(ek===3){const n=w>=8?3:2;for(let i=0;i<n;i++){const q=edgePoint();spawnEnemy('thief',q.x,clamp(q.y,AR.y0+40,AR.y1-40));}banner('GOLD THIEVES!','Stop them before they reach the Gate. They steal your gold!','#ffd166');AU.warn();}
+    else if(ek===0){const p=edgePoint(Math.random()<0.5?0.1:0.5);spawnEnemy('tgoblin',p.x<CORE.x?CORE.x-760:CORE.x+760,clamp(p.y,AR.y0+40,AR.y1-40));banner('TREASURE GOBLIN!','Catch it before it escapes — it carries a chest!','#ffd166');AU.coin();AU.warn();}
     else if(ek===1){const side=Math.random()<0.5?0.1:0.5, p=edgePoint(side), n=w<2?8:Math.round(12+w*1.2), kind=w>=6&&Math.random()<0.5?'wolf':'bat';
       for(let i=0;i<n;i++)spawnEnemy(kind,p.x+rand(-60,60),clamp(p.y+rand(-120,120),AR.y0,AR.y1));
       banner('AMBUSH!',`A ${kind==='bat'?'swarm of bats':'wolf pack'} attacks from the ${p.x<CORE.x?'west':'east'}!`,'#ff5fa2');AU.horn();
@@ -2638,7 +2642,7 @@ function updateBullets(h){
 }
 function bossAI(e,h){
   const d=ED[e.type], hr=F.hero, enr=e.hp<e.maxHp*0.5;
-  if(enr&&!e.enraged){e.enraged=true;e.spd*=1.25;banner('ENRAGED!',`${d.name} grows furious`,'#ff5fa2');AU.boss();shake(10);}
+  if(enr&&!e.enraged){e.enraged=true;e.spd*=1.25;banner('PHASE 2',`${d.name} is enraged. Get out of the red circle!`,'#ff5fa2');AU.boss();shake(14);tele({kind:'circle',x:e.x,y:e.y,r:250,t:1.4,dmg:e.atk*1.6,col:'#ff3b5c',owner:e});if(d.summon)for(let k=0;k<Math.min(3,d.summonN||2);k++){const m=spawnEnemy(d.summon,e.x+rand(-70,70),e.y+rand(-50,50));m.minion=true;}e.busy=1.2;}
   if(e.dashing){
     e.dT-=h;const sp=700*h;e.x+=Math.cos(e.cAng)*sp;e.y+=Math.sin(e.cAng)*sp;e.moving=true;
     if(hr&&hr.alive&&!e.hitHero&&Math.hypot(hr.x-e.x,(hr.y-e.y)*1.3)<e.r+hr.r){e.hitHero=true;damageAlly(hr,e.atk*1.6,e);}
@@ -2788,6 +2792,7 @@ function updateBattle(h){
     const sm=(e.slowT>0?0.55:1)*(F.warpT>0?0.4:1);if(e.slowT>0)e.slowT-=h;if(e.taunt>0)e.taunt-=h;
     e.cdT-=h*(F.warpT>0?0.5:1);const d=ED[e.type];
     if(d.treasure){treasureAI(e,h,sm);continue;}
+    if(d.thief){thiefAI(e,h,sm);continue;}
     if(d.nest){nestAI(e,h);continue;}
     if(d.tgt==='core'&&!d.fly&&!e.boss&&S.towers&&S.towers.length){const tw=towerNear(e);if(tw){e.moving=false;e.face=tw.x>=e.x?1:-1;if(e.cdT<=0){e.cdT=d.cd;e.atkAnim=1;hitTower(tw,e.atk);}continue;}}
     if(e.boss&&bossAI(e,h)){if(S.phase!=='battle')return;continue;}
@@ -3227,6 +3232,17 @@ function update(h){updateCam(h);if(F.endFx)endTick(h);if(F.castFlash>0)F.castFla
   if(S.phase==='battle'&&S.pending>0&&!S.modal){if(S.level-S.pending+1===1||P.settings.autoLevel||TEST.auto||TEST.turbo)openLevelUp();else{if(!P.tips.lv){P.tips.lv=1;saveP();banner('LEVEL UP READY','Press C to choose your upgrade when you have a breather','#3ef2d0');}F.lvWait=(F.lvWait||0)+h;if(F.lvWait>14){F.lvWait=0;openLevelUp();}}}else F.lvWait=0;
 }
 
+/* Gold Thief: runs to the Gate, steals gold, then flees for 11 s. Killing it while it carries the loot pays back double. */
+function thiefAI(e,h,sm){
+  if(!e.loot){const dx=CORE.x-e.x,dy=CORE.y-e.y,d=Math.hypot(dx,dy)||1;
+    if(d<CORE.r+34){const g=Math.min(S.gold,Math.round(8+3*S.wave));e.loot=1;e.lootG=g;S.gold-=g;e.life=11;e.spd*=1.15;e.fa=Math.atan2(-dy,-dx)+rand(-0.6,0.6);floatText(CORE.x,CORE.y-90,`−${g} GOLD`,'#ff5f7a',20,1.2);banner('THIEF!',`It stole ${g} gold. Catch it to take back double!`,'#ffd166');AU.warn();return;}
+    e.x+=dx/d*e.spd*sm*h;e.y+=dy/d*e.spd*sm*h*0.85;e.face=dx>0?1:-1;e.moving=true;return;}
+  e.life-=h;if(e.life<=0){e.alive=false;burst(e.x,e.y-20,'#ffd166',14,180);toast('The thief got away with your gold','bad');return;}
+  const hr=F.hero;let ax=Math.cos(e.fa),ay=Math.sin(e.fa);if(hr&&hr.alive){const dx=e.x-hr.x,dy=e.y-hr.y,d=Math.hypot(dx,dy)||1;if(d<300){ax+=dx/d*1.6;ay+=dy/d*1.6;}}
+  const mx=80;if(e.x<AR.x0+mx)ax+=2;if(e.x>AR.x1-mx)ax-=2;if(e.y<AR.y0+mx)ay+=2;if(e.y>AR.y1-mx)ay-=2;
+  const l=Math.hypot(ax,ay)||1;e.x=clamp(e.x+ax/l*e.spd*sm*h,AR.x0,AR.x1);e.y=clamp(e.y+ay/l*e.spd*sm*h*0.85,AR.y0,AR.y1);e.moving=true;if(Math.abs(ax)>0.2)e.face=ax>0?1:-1;
+  if(Math.random()<0.25)addPart({type:'coin',x:e.x+rand(-8,8),y:e.y-30,vx:rand(-40,40),vy:-rand(60,140),g:500,life:.4,max:.4});
+}
 function treasureAI(e,h,sm){
   const hr=F.hero;e.life-=h;
   if(e.life<=0){e.alive=false;burst(e.x,e.y-20,'#ffd166',20,200);toast('The Treasure Goblin escaped!','bad');return;}

@@ -363,4 +363,16 @@ const server = http.createServer(async (req, res) => {
     return send(res, e.message === 'too large' ? 413 : 400, { error: e.message === 'too large' ? 'Request too large' : 'Bad request' });
   }
 });
+/* Daily backup: users.json is copied to <data>/backups/users-YYYY-MM-DD.json (the first save of each day wins, the last 14 days are kept). */
+function backup() {
+  try {
+    if (!fs.existsSync(FILE)) return;
+    const dir = path.join(DIR, 'backups'); fs.mkdirSync(dir, { recursive: true });
+    const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), out = path.join(dir, `users-${day}.json`);
+    if (!fs.existsSync(out)) fs.copyFileSync(FILE, out);
+    const old = fs.readdirSync(dir).filter(f => /^users-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+    while (old.length > 14) fs.unlinkSync(path.join(dir, old.shift()));
+  } catch (e) { console.error('backup failed:', e.message); }
+}
+backup(); setInterval(backup, 3600e3).unref();
 server.listen(PORT, HOST, () => console.log(`Gatewarden account server on http://${HOST}:${PORT}  (data: ${FILE}, email ${MAIL_ON ? 'from ' + SMTP.user : 'NOT configured'})`));
