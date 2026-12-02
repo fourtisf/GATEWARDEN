@@ -2136,7 +2136,7 @@ function portrait(col,drawFn){
 }
 const sprScale = k => (ED[k].sc||1)*(ED[k].boss?1.1:1.25);
 function buildImages(){
-  for(const k of ORDER){const bk=UNIT[k].base||k;IMG[k]=portrait(UNIT[k].col,c=>{const sc=bk==='dragon'?1.05:bk==='mage'?1.12:1.35;c.translate(bk==='dragon'?46:48,bk==='mage'?86:83);c.scale(sc,sc);drawHero(c,UNIT[k].hero||(UNIT[k].own?k:bk),0.26,0);});}
+  for(const k of ORDER){const bk=UNIT[k].base||k;IMG[k]=portrait(UNIT[k].col,c=>{const sc=bk==='dragon'?1.05:bk==='mage'?1.12:1.35;c.translate(bk==='dragon'?46:48,bk==='mage'?86:83);c.scale(sc,sc);drawHero(c,(UNIT[k].hero&&sprOf(UNIT[k].hero))||(UNIT[k].own?k:bk),0.26,0);});}
   for(const k of HERO_ORDER){IMG[k]=portrait(HEROES[k].col,c=>{const sc=k==='arcanist'?1.08:k==='warden'?1.18:1.28;c.translate(46,k==='arcanist'?88:86);c.scale(sc,sc);drawHero(c,sprOf(k),0.3,0);});}
   for(const k of HIRE)IMG[k]=IMG[UNIT[k].hero];
   for(const k of Object.keys(ED)){
@@ -4106,7 +4106,7 @@ function openSwap(L){S.modal='swap';S.swapL=L.map(u=>u.uid);AU.click();
   overlay(`<div class="modal" style="width:${Math.min(1240,Math.max(520,120+L.length*262))}px"><h2>SWAP HERO</h2><p>Pick the hero you want to play as. Your current hero joins the army.</p><div class="swapRow">${L.map((u,i)=>{const k=UNIT[u.type].hero,H=HEROES[k],e=F.units.find(x=>x.uid===u.uid),hp=e?Math.round(clamp(e.hp/e.maxHp,0,1)*100):100,inf=UINFO[u.type]||[];return `<button class="swapCard" style="--hc:${H.col}" data-act="swapPick" data-arg="${i}"><span class="swK">${i+1}</span><img src="${IMG[k]}" alt=""><b>${H.name}</b><i>${esc(H.title||inf[0]||'')}</i><span class="swHp"><em style="width:${hp}%"></em></span><small>Health now: ${hp}%</small><span class="swSpec">${heroStatBars(H)}<span class="sbar"><span>Q</span><b>${SKILLS[H.skills.q].icon} ${SKILLS[H.skills.q].name}</b></span><span class="sbar"><span>E</span><b>${SKILLS[H.skills.e].icon} ${SKILLS[H.skills.e].name}</b></span><span class="sbar"><span>R</span><b style="color:${ULTS[H.ult].col}">${ULTS[H.ult].icon} ${ULTS[H.ult].name}</b></span></span><span class="swDesc">${H.desc}</span></button>`;}).join('')}</div><div class="mbtns"><button class="btn mbtn ghost" data-act="swapClose">CANCEL</button></div></div>`);}
 function closeSwap(){if(S.modal!=='swap')return;S.modal=null;hideOverlay();}
 function pickSwap(i){if(S.modal!=='swap')return;const uid=(S.swapL||[])[i];if(uid==null)return;S.modal=null;hideOverlay();swapHero(uid);}
-function swapHero(uid){const hr=F.hero;if(S.phase!=='battle'||!hr||!hr.alive||S.paused||S.modal||S.daily||F.endFx)return;
+function swapHero(uid){const hr=F.hero;if(S.phase!=='battle'||!hr||!hr.alive||S.paused||S.modal||F.endFx)return;
   if(!S.army.some(u=>UNIT[u.type].hero)){toast('Hire a hero in the shop (slot 5), then press TAB to play as them','bad');return;}
   if(F.swapCd>0){toast(`Swap ready in ${Math.ceil(F.swapCd)}s`,'bad');AU.err();return;}
   const L=hiredAlive();if(!L.length){toast('Your hired heroes have fallen this wave','bad');AU.err();return;}
@@ -4587,7 +4587,7 @@ function renderHUD(){
   const inGame=!['title'].includes(S.phase);
   ['#hudTL','#hudTC','#hudTR','#skillBar','#buildRow','#comboBox','#towerBar'].forEach(s=>$(s).style.display=inGame?'':'none');
   $('#shopBtn').style.display=inGame&&S.phase==='battle'&&!F.endFx?'':'none';
-  {const sb=$('#swapBtn'),on=inGame&&S.phase==='battle'&&!F.endFx&&!S.daily&&S.army.some(u=>UNIT[u.type].hero);sb.style.display=on?'':'none';if(on)sb.classList.toggle('cd',F.swapCd>0);}
+  {const sb=$('#swapBtn'),on=inGame&&S.phase==='battle'&&!F.endFx&&S.army.some(u=>UNIT[u.type]&&UNIT[u.type].hero);sb.style.display=on?'':'none';if(on)sb.classList.toggle('cd',F.swapCd>0);}
   {const lb=$('#lvBtn'),show=inGame&&S.phase==='battle'&&S.pending>0&&!S.modal;lb.style.display=show?'':'none';if(show)lb.textContent=`⬆ LEVEL UP${S.pending>1?' ×'+S.pending:''} — PRESS C`;}
   if(!inGame)return;
   const hr=F.hero;
