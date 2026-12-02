@@ -746,8 +746,9 @@ html:not(.touch) #shopBtn kbd,html:not(.touch) #swapBtn kbd{margin-left:auto;fon
 html:not(.touch) #shopBtn span,html:not(.touch) #swapBtn span{margin-right:auto}
 html:not(.touch) #towerBar{right:16px;bottom:16px}
 .abil .cdt{padding-top:16px;font-size:21px}
-.tm.nv0 [data-act=missions],.tm.nv0 [data-act=achievements],.tm.nv0 [data-act=beast],.tm.nv0 [data-act=kingdom],.tm.nv0 [data-act=board],.tm.nv0 [data-act=pass],.tm.nv0 [data-act=gems],.tm.nv1 [data-act=board],.tm.nv1 [data-act=pass],.tm.nv1 [data-act=gems],.tm.nv2 [data-act=board],.tm.nv2 [data-act=pass],.tm.nv2 [data-act=gems]{display:none!important}
-.tm.nv1 .kingBtn,.tm.nv2 .kingBtn{grid-column:1/-1}.tm.nv0 .loginBtn,.tm.nv1 .loginBtn,.tm.nv2 .loginBtn{grid-column:1/-1}
+.tm.nv0 [data-act=missions],.tm.nv0 [data-act=achievements],.tm.nv0 [data-act=beast],.tm.nv0 [data-act=kingdom],.tm.nv0 [data-act=board],.tm.nv0 [data-act=pass]{display:none!important}
+.titleWrap:has(.hasRun) .gwLogo{height:104px}.titleWrap:has(.hasRun) .tagline{margin-top:2px}.titleWrap:has(.hasRun) .modal{padding-top:20px;padding-bottom:20px}.tm.hasRun{gap:8px;margin-top:12px}.tm.hasRun>.mbtn{height:50px}.tm.hasRun .tmGrid .mbtn,.tm.hasRun .tmRow .mbtn{height:38px}
+
 .nvHint{width:100%;padding:8px 12px;border-radius:10px;border:1px dashed var(--line2);color:#aab2e0;font:600 12.5px/1.35 'Outfit',sans-serif;text-align:center}
 .ksteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;text-align:left}.ksteps div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:9px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.04)}
 .ksteps i{grid-row:1/3;font-style:normal;width:26px;height:26px;border-radius:50%;background:#3ef2d0;color:#052028;display:grid;place-items:center;font:800 13px 'Outfit',sans-serif}.ksteps b{font:800 14px 'Outfit',sans-serif;color:#fff}.ksteps span{font:500 12.5px 'Outfit',sans-serif;color:#aab2e0}
@@ -4190,7 +4191,7 @@ function showTitle(){
   overlay(`<div class="titleWrap"><div class="modal menu" style="background:linear-gradient(180deg,rgba(30,38,104,.86),rgba(16,22,66,.9))">
   ${GW_LOGO?`<img class="gwLogo" src="${GW_LOGO}" alt="Gatewarden" onerror="this.style.display='none';this.nextElementSibling.style.display=''"><div class="bigLogo" style="font-size:62px;display:none">GATE<span>WARDEN</span></div>`:`<div class="bigLogo" style="font-size:62px">GATE<span>WARDEN</span></div>`}<p class="tagline">Hordes from every side. One hero. Hold the Gate.</p>${accChip()}
   <div class="titleMeta">${DEMO?'<div class="demoTag">FREE DEMO</div>':''}<div class="shardLine">${ICON_SHARD} ${P.shards} SOUL SHARDS</div></div>${rankBarHTML()}
-  <div class="menuBtns tm nv${Math.min(3,(P.stats&&P.stats.runs)||0)}">
+  <div class="menuBtns tm nv${Math.min(1,(P.stats&&P.stats.runs)||0)}${r?' hasRun':''}">
    ${r?`<button class="btn mbtn primary" data-act="continue">CONTINUE<span class="contInfo">WAVE ${r.wave+1} · ${HEROES[r.hero].name.toUpperCase()} · ${MAPS[r.map].name.toUpperCase()}</span></button>`:''}
    <button class="btn mbtn ${r?'ghost':'primary'}" data-act="play">${r?'NEW RUN':'PLAY'}</button>
    <div class="tmGrid">
@@ -4203,7 +4204,7 @@ function showTitle(){
    </div>
    <div class="tmGrid"><button class="btn mbtn ghost kingBtn" data-act="kingdom">🗺️ KINGDOM <span style="opacity:.7">${MAP_ORDER.concat("final").filter(k=>KG().own[k]).length}/9</span>${KG().raid?' <span style="color:#ff5fa2">●</span>':''}</button><button class="btn mbtn ghost passBtn" data-act="pass">SEASON PASS <span>LV ${passLv()}</span>${passReady()?'<span style="color:#ff5fa2">● CLAIM</span>':''}</button></div>
    ${loginInfo().ready?'<div class="tmGrid">':''}<button class="btn mbtn ghost gemBtn" data-act="gems">${GEM} DIAMOND SHOP <span style="opacity:.7">${P.gems||0}</span></button>${loginInfo().ready?`<button class="btn mbtn ghost loginBtn" data-act="login">🎁 DAILY BONUS +${loginInfo().reward}</button></div>`:''}
-   ${((P.stats&&P.stats.runs)||0)<3?`<div class="nvHint">${((P.stats&&P.stats.runs)||0)<1?'Play your first battle to open Missions, Awards, Bestiary and the Kingdom.':'Ranking, Season Pass and the Diamond Shop open after '+(3-P.stats.runs)+' more battle'+(3-P.stats.runs===1?'':'s')+'.'}</div>`:''}
+   ${((P.stats&&P.stats.runs)||0)<1?'<div class="nvHint">Play your first battle to open Missions, Awards, Bestiary, Ranking, the Season Pass and the Kingdom.</div>':''}
    <div class="tmRow">
     <button class="btn mbtn ghost" data-act="settings">SETTINGS</button>
     <button class="btn mbtn ghost" data-act="how">HELP</button>
