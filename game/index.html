@@ -1318,7 +1318,7 @@ function showGems(){MENU='gems';P.own=P.own||{};
     <ul class="bxList"><li>${nf(pk.gems)} Diamonds</li>${pk.heroes.length?`<li><b>${pk.heroes.length} ${pk.tier>=2?'top-tier':'hero'} skins</b> · ${hskText(T)}</li><li>Worth ${GEM} ${nf(worth)} in the shop</li>`:'<li>Spend on any skin, hero or revive</li>'}<li>${GEM} ${per} per $1${m>0?` · <b class="g">+${m}% more</b>`:''}</li></ul>
     ${save?`<div class="bxSave">YOU SAVE ${usd(save)}</div>`:'<div class="bxSave none"></div>'}
     <button class="btn mbtn pink bBuy bxBuy" data-act="gemtop" data-arg="${pk.id}">${off?`<s>${usd(pk.was)}</s>`:''}${usd(pk.price)}</button>${pk.idr?`<div class="bIdr">charged as ${rp(pk.idr)}</div>`:''}</div>`;}).join('')}</div>
-  <p class="bxPay">${SHOPD&&SHOPD.pay?(SHOPD.via==='paypal'?'🔒 Secure checkout with PayPal.':'🔒 Pay with QRIS, e-wallet, bank transfer or card.')+' Your purchase is saved to your account.':'Payments are not open yet. Prices are shown so you know what is coming.'}</p>`;
+  <p class="bxPay">${SHOPD&&SHOPD.pay?(SHOPD.via==='paypal'?'🔒 Pay by card or PayPal. No PayPal account needed.':'🔒 Pay with QRIS, e-wallet, bank transfer or card.')+' Your purchase is saved to your account.':'Payments are not open yet. Prices are shown so you know what is coming.'}</p>`;
   setTimeout(gkStart,0);
   overlay(`<div class="modal gemM ${GEMTAB==='bundles'?'bxM':''}"><h2>DIAMOND SHOP</h2><div class="shardLine gemLine">${GEM} ${P.gems||0} DIAMONDS</div>
   <div class="howTabs">${tab('skins','SKINS')}${tab('bundles','BUNDLES')}</div>${GEMTAB==='bundles'?packs:skins}

@@ -78,7 +78,7 @@ async function ppCreate(order, p) {
     body: JSON.stringify({
       intent: 'CAPTURE',
       purchase_units: [{ reference_id: order.id, custom_id: order.id, description: ('Gatewarden ' + p.name).slice(0, 120), amount: { currency_code: 'USD', value: order.usd.toFixed(2) } }],
-      payment_source: { paypal: { experience_context: { brand_name: 'Gatewarden', user_action: 'PAY_NOW', shipping_preference: 'NO_SHIPPING', return_url: PAY.site + '/api/pay/paypal/return?o=' + order.id, cancel_url: PAY.site + '/play' } } }
+      payment_source: { paypal: { experience_context: { brand_name: 'Gatewarden', landing_page: (process.env.GW_PAYPAL_LANDING || 'GUEST_CHECKOUT'), user_action: 'PAY_NOW', shipping_preference: 'NO_SHIPPING', return_url: PAY.site + '/api/pay/paypal/return?o=' + order.id, cancel_url: PAY.site + '/play' } } }
     })
   });
   const j = await r.json().catch(() => ({}));
