@@ -992,7 +992,7 @@ const ICON_COIN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#f
 const ICON_SHARD='<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2l6 8-6 12-6-12z" fill="#b48cff" stroke="#e1d4ff" stroke-width="1.5"/></svg>';
 const VERSION='v0.10.0 · Early Access';
 const NATIVE=window.gwNative||null;
-const DEV=NATIVE?!!NATIVE.dev:true;
+const DEV=NATIVE?!!NATIVE.dev:!window.GW_MOBILE;   /* GW_MOBILE: set by mobile/build-www.js for the Android / iOS app */
 
 /* ================= data ================= */
 const WW=3200,WH=1800,SPX=1130,SPY=600;let VW=1600,VH=900;
@@ -3461,7 +3461,7 @@ function unlockHTML(){const got=checkUnlocks();let h=got.map(id=>{const cd=CARDS
   const nx=UNLOCKS.find(u=>!P.unl[u.id]&&!fullOnlyHero(u.id));if(nx){const cd=CARDS.find(c=>c.id===nx.id);h+=`<p style="font-size:13px;margin-top:10px">Next card to unlock: <b style="color:#dfe3ff">${cd.icon} ${cd.name}</b> — ${nx.txt}</p>`;}return h;}
 function fullOnlyHero(id){const m={ha:'arcanist',hw:'warden',hr:'ranger',hc:'captain',hs:'shade'}[id];return !!m&&typeof fullOnly==='function'&&fullOnly(m);}
 function spawnPoint(){let p;for(let i=0;i<8;i++){p=edgePoint();if(p.x<CAM.x-70||p.x>CAM.x+VW+70||p.y<CAM.y-70||p.y>CAM.y+VH+90)return p;}ring(p.x,p.y-10,'#b48cff',70,.45);burst(p.x,p.y-16,'#b48cff',14,200);return p;}
-const TOUCH=(()=>{try{return matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;}catch(e){return false;}})()||/[?&]touch\b/.test(location.search);
+const TOUCH=(()=>{try{return matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;}catch(e){return false;}})()||/[?&]touch\b/.test(location.search)||!!window.GW_MOBILE;
 const TJ={id:null,ox:0,oy:0,x:0,y:0};
 function touchAuto(hr){const st=hs(),W=HEROES[S.hero].weapon,rg=(W==='bow'||W==='staff')?st.range*0.92:st.range+34;let tg=null,bd=rg;for(const e of F.enemies){if(!e.alive)continue;const d=Math.hypot(e.x-hr.x,e.y-hr.y)-e.r;if(d<bd){bd=d;tg=e;}}
   if(tg){F.mouse.x=tg.x;F.mouse.y=tg.y-20;F.mouse.inside=true;F.mouse.scr=false;F.mouseT=performance.now();tryAttack('mouse');}}

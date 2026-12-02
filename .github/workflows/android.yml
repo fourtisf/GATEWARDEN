@@ -1,0 +1,42 @@
+# Builds the Android app (a test APK) whenever the game or the mobile project changes, and on manual dispatch.
+# Download: Actions -> latest "Build Android" run -> Artifacts -> "Gatewarden-Android" -> unzip -> install the .apk on a phone.
+# This is a DEBUG build for testing. A Play Store release needs a signed .aab (see mobile/README.md).
+name: Build Android
+on:
+  push:
+    branches: ['**']
+    paths: ['game/**', 'mobile/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install
+        working-directory: mobile
+        run: npm ci
+      - name: Copy the game into the app
+        working-directory: mobile
+        run: node build-www.js && npx cap sync android
+      - name: Build APK
+        working-directory: mobile/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Name the file
+        run: mkdir -p out && cp mobile/android/app/build/outputs/apk/debug/app-debug.apk out/Gatewarden-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gatewarden-Android
+          path: out/Gatewarden-test.apk
+          retention-days: 30

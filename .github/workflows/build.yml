@@ -6,7 +6,7 @@ name: Build desktop
 on:
   push:
     branches: ['**']
-    paths-ignore: ['website/**']
+    paths-ignore: ['website/**', 'mobile/**', '.github/workflows/android.yml']
     tags: ['v*']
   pull_request:
   workflow_dispatch:

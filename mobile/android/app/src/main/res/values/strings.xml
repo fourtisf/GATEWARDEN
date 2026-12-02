@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gatewarden</string>
+    <string name="title_activity_main">Gatewarden</string>
+    <string name="package_name">fun.gatewarden.game</string>
+    <string name="custom_url_scheme">fun.gatewarden.game</string>
+</resources>

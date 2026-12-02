@@ -1,0 +1,8 @@
+{
+  "appId": "fun.gatewarden.game",
+  "appName": "Gatewarden",
+  "webDir": "www",
+  "backgroundColor": "#0b0d26",
+  "android": { "backgroundColor": "#0b0d26", "allowMixedContent": false },
+  "ios": { "backgroundColor": "#0b0d26", "contentInset": "never" }
+}
