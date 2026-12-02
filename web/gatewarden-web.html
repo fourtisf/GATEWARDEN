@@ -901,6 +901,28 @@ html:not(.touch) .gemM .gkPic,html:not(.touch) .gemM .gkCv{width:128px;height:12
 .touch .kmap.k2{height:200px}.touch .kmap.k2 .kn{width:84px}.touch .kmap.k2 .kn .knI{width:44px;height:44px;box-shadow:0 0 14px -2px var(--lc)}.touch .kmap.k2 .kn b{font-size:10px}.touch .kmap.k2 .kn span{font-size:8.5px}.touch .kiPic{width:52px;height:52px}.touch .kProg span{width:140px}
 .passBtn{white-space:nowrap;font-size:12.5px!important;letter-spacing:.6px!important;gap:6px}.passBtn span{font-size:11px}
 .kmap.k2 svg{z-index:0}.kmap.k2 .kn{z-index:1}.kmap.k2 .kn b{background:rgba(8,12,40,.7);border-radius:6px;padding:1px 6px;display:inline-block;margin-top:6px}
+/* ===== bestiary ===== */
+.modal.bzM{width:1240px;max-width:97%;padding:24px 28px 22px;text-align:left}.bzM .axHead{padding-bottom:14px}
+.bzWrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin-top:14px;align-items:stretch}
+.bzGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-content:start}
+.bz{pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 4px 8px;border-radius:13px;background:rgba(255,255,255,.03);border:1.5px solid rgba(255,255,255,.07);transition:transform .12s,border-color .12s,background .12s}
+.bz:hover{transform:translateY(-3px);background:rgba(255,255,255,.07)}.bz canvas{width:66px;height:58px;display:block}.bz b{font:700 11.5px 'Outfit',sans-serif;color:#aab2e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;margin-top:2px}
+.bz .ok{font:800 9.5px 'Outfit',sans-serif;letter-spacing:.6px;color:#7dffb0;margin-top:3px}.bz .pb,.bzPr .pb{display:block;width:78%;height:5px;border-radius:999px;background:rgba(255,255,255,.09);margin-top:7px;overflow:hidden}.bz .pb i,.bzPr .pb i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#5c9dff,#b48cff)}
+.bz.got{background:linear-gradient(180deg,rgba(125,255,176,.1),rgba(125,255,176,.02));border-color:rgba(125,255,176,.3)}.bz.got b{color:#fff}
+.bz.boss{border-color:rgba(255,95,162,.3)}.bz.boss.got{background:linear-gradient(180deg,rgba(255,95,162,.14),rgba(255,95,162,.03));border-color:rgba(255,95,162,.5)}.bz.boss .ok{color:#ff9cc2}
+.bz.sel{border-color:#fff;box-shadow:0 0 0 1px #fff inset,0 0 20px -4px rgba(255,255,255,.7)}
+.bzD{display:flex;flex-direction:column;padding:16px 18px 16px;border-radius:18px;background:rgba(8,11,34,.6);border:1px solid rgba(255,255,255,.1);border-top:3px solid #5c9dff}.bzD.got{border-top-color:#7dffb0}.bzD.boss{border-top-color:#ff5fa2}
+.bzStage{position:relative;height:190px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,rgba(92,157,255,.3),transparent 62%),linear-gradient(180deg,#151b58,#0b1038);display:grid;place-items:center}
+.bzD.got .bzStage{background:radial-gradient(ellipse at 50% 100%,rgba(125,255,176,.34),transparent 62%),linear-gradient(180deg,#143a55,#0b1038)}.bzD.boss .bzStage{background:radial-gradient(ellipse at 50% 100%,rgba(255,95,162,.36),transparent 62%),linear-gradient(180deg,#3a1650,#0b1038)}
+.bzStage:after{content:'';position:absolute;top:0;bottom:0;width:70px;left:-90px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.14),transparent);animation:bzSw 3.6s ease-in-out infinite}@keyframes bzSw{0%,60%{left:-90px}100%{left:110%}}
+.bzStage canvas{width:220px;height:165px}.bzTag{position:absolute;left:10px;top:10px;font:800 10.5px 'Outfit',sans-serif;font-style:normal;letter-spacing:1px;color:#fff;padding:3px 9px;border-radius:999px;background:rgba(8,11,34,.7);border:1px solid rgba(255,255,255,.18)}
+.bzN{font:800 25px 'Outfit',sans-serif;color:#fff;margin-top:12px;line-height:1.1}
+.bzOk{margin-top:8px;font:800 13px 'Outfit',sans-serif;color:#06222b;background:#7dffb0;padding:7px 12px;border-radius:10px;text-align:center}.bzD.boss .bzOk{background:#ff9cc2;color:#3a0a22}
+.bzPr{margin-top:8px}.bzPr div{display:flex;justify-content:space-between;font:600 13px 'Outfit',sans-serif;color:#cfd4ff}.bzPr b{color:#fff}.bzPr .pb{width:100%;height:9px;margin-top:6px}
+.bzSt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.bzSt div{padding:8px 6px;border-radius:10px;background:rgba(255,255,255,.05);text-align:center}.bzSt small,.bzRow small{display:block;font:800 9.5px 'Outfit',sans-serif;letter-spacing:1px;color:var(--muted)}.bzSt b{font:800 17px 'Outfit',sans-serif;color:#fff}
+.bzRow{margin-top:9px}.bzRow span{font:500 13.5px/1.35 'Outfit',sans-serif;color:#dfe3ff}.bzRow span b{color:#ff9cc2}.bzHint{margin-top:auto;padding-top:10px;font:500 12px 'Outfit',sans-serif;color:var(--muted)}
+.touch .modal.bzM{padding:10px 12px}.touch .bzWrap{grid-template-columns:minmax(0,1fr) 230px;gap:8px;margin-top:8px}.touch .bzGrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.touch .bz{padding:3px 2px 4px}.touch .bz canvas{width:40px;height:35px}.touch .bz b{font-size:8.5px}.touch .bz .ok{font-size:7.5px;margin-top:1px}.touch .bz .pb{margin-top:3px;height:3px}
+.touch .bzD{padding:8px 10px}.touch .bzStage{height:96px}.touch .bzStage canvas{width:120px;height:90px}.touch .bzN{font-size:16px;margin-top:6px}.touch .bzSt{margin:6px 0 2px;gap:4px}.touch .bzSt div{padding:3px}.touch .bzSt b{font-size:12.5px}.touch .bzRow,.touch .bzHint{display:none}.touch .bzOk{font-size:10.5px;padding:4px 8px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -4524,9 +4546,32 @@ function showSelect(){
   <div class="heroGrid${HL.length+(moreN?1:0)>6?' many':''}" style="grid-template-columns:repeat(${Math.max(6,HL.length+(moreN?1:0))},minmax(0,1fr))">${heroes}</div><div class="selInfo ${own?'':'lockedInfo'}">${info}</div>${mast}<div class="secT">CHOOSE YOUR LAND <span>Every land has its own enemies, bosses and rule</span></div><div class="mapGrid">${maps}</div>${ascBox}
   <div class="mbtns"><button class="btn mbtn ghost" data-act="back">BACK</button>${startBtn}</div></div>`);
 }
-function showBeast(){MENU='beast';const keys=MONS.map(m=>UNIT[m].mon),n=keys.filter(k=>P.tame[k]).length;
-  const cards=keys.map(k=>{const d=ED[k],got=!!P.tame[k],c=Math.min(P.beast[k]||0,MON_NEED[k]),U=UNIT['m_'+k];return `<div class="bcard ${got?'got':''} ${d.boss?'bboss':''}" data-tip="${esc(U.name+(got?' — tamed. It can appear in shop slot 4'+(d.boss?' from wave 6':'')+' for '+U.cost+' gold.':' — defeat '+MON_NEED[k]+' to tame it.'))}"><img src="${EIMG[k]}"><div class="bn">${U.name}</div>${got?'<div class="bt">✓ TAMED</div>':`<div class="qbar"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></div><div class="bp">${c} / ${MON_NEED[k]}</div>`}</div>`;}).join('');
-  overlay(`<div class="modal" style="width:1240px"><h2>BESTIARY</h2><p>Defeat enough of a monster and it joins your side: tamed monsters can be hired in the shop. <b style="color:#7dffb0">${n} / ${keys.length} tamed</b></p><div class="bgrid">${cards}</div><div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);}
+/* Bestiary: tiles and the detail panel are live canvases that play the monster's sprite frames. An untamed monster is a
+   silhouette that brightens with its kill progress; tamed ones walk, and the selected one also attacks now and then. */
+let BSEL=null,BRUN=false,BPOP=0;
+function beastDraw(cv,now){const k=cv.dataset.k,sp=SPR[k];if(!sp)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height,big=cv.dataset.big==='1',got=!!P.tame[k],pr=got?1:clamp((P.beast[k]||0)/MON_NEED[k],0,1),t=now/1000;
+  c.clearRect(0,0,W,H);const fr0=sp.frames[0],sk=fr0.width/150,sc=Math.min(W*0.84/((ED[k].boss?120:84)*sk),H*0.74/((ED[k].h+16)*sk))*(big?Math.min(1,0.6+(now-BPOP)/260*0.4):1),gx=W/2,gy=H*0.9;
+  c.fillStyle=got?'rgba(125,255,176,.22)':'rgba(255,255,255,.07)';c.beginPath();c.ellipse(gx,gy,W*0.3,H*0.06,0,0,7);c.fill();
+  if(got&&big){c.strokeStyle='rgba(125,255,176,.8)';c.lineWidth=3;c.beginPath();c.ellipse(gx,gy,W*(0.3+0.03*Math.sin(t*3)),H*(0.06+0.006*Math.sin(t*3)),0,0,7);c.stroke();}
+  let f=0;if(got||big){const sp6=(t*7+(big?0:k.length))%6|0,atk=big&&got&&(t%3.2)>2.5;f=(atk?6:0)+sp6;}
+  const fr=sp.frames[f]||fr0,bob=(got||big)?Math.sin(t*3+k.length)*H*0.012:0;
+  c.save();c.translate(gx,gy+bob);c.scale(sc,sc);if(!got)c.filter=`brightness(${(0.16+0.5*pr).toFixed(2)}) saturate(${(pr*0.7).toFixed(2)})`;c.drawImage(fr,-sp.ox,-sp.oy);c.restore();c.filter='none';
+  if(got&&big)for(let i=0;i<6;i++){const ph=(t*0.5+i/6)%1;c.globalAlpha=(1-ph)*0.9;c.fillStyle=ED[k].boss?'#ff9cc2':'#7dffb0';c.beginPath();c.arc(gx+Math.sin(i*2.1+t)*W*0.32,gy-ph*H*0.75,2.5+2*(1-ph),0,7);c.fill();}c.globalAlpha=1;}
+function beastAnim(now){const L=document.querySelectorAll('canvas.bzCv');if(!L.length){BRUN=false;return;}L.forEach(cv=>beastDraw(cv,now));requestAnimationFrame(beastAnim);}
+function showBeast(){MENU='beast';const keys=MONS.map(m=>UNIT[m].mon),n=keys.filter(k=>P.tame[k]).length,pct=Math.round(n/keys.length*100);
+  if(!BSEL||!keys.includes(BSEL))BSEL=keys.find(k=>!P.tame[k]&&(P.beast[k]||0)>0)||keys[0];
+  const tiles=keys.map(k=>{const d=ED[k],got=!!P.tame[k],c=Math.min(P.beast[k]||0,MON_NEED[k]);return `<div class="bz ${got?'got':''} ${d.boss?'boss':''} ${BSEL===k?'sel':''}" data-act="bsel" data-arg="${k}"><canvas class="bzCv" width="132" height="116" data-k="${k}"></canvas><b>${UNIT['m_'+k].name}</b>${got?'<span class="ok">✓ TAMED</span>':`<span class="pb"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></span>`}</div>`;}).join('');
+  const k=BSEL,d=ED[k],U=UNIT['m_'+k],D=UDEF['m_'+k],got=!!P.tame[k],c=Math.min(P.beast[k]||0,MON_NEED[k]),lands=d.boss?(k==='demon'?['Wave 20, every land']:MAP_ORDER.filter(m=>(MAPS[m].bosses||[]).includes(k)).map(m=>MAPS[m].name)):MAP_ORDER.filter(m=>MAPS[m].roster&&MAPS[m].roster[k]).map(m=>MAPS[m].name),mv=d.boss&&BOSS_MOVE[d.base||k];
+  const det=`<div class="bzD ${got?'got':''} ${d.boss?'boss':''}"><div class="bzStage"><canvas class="bzCv" width="440" height="330" data-k="${k}" data-big="1"></canvas><i class="bzTag">${d.boss?'👑 BOSS':'MONSTER'}</i></div><div class="bzN">${U.name}</div>
+   ${got?`<div class="bzOk">✓ TAMED · joins your army for 🪙 ${U.cost} gold</div>`:`<div class="bzPr"><div><span>Defeat ${MON_NEED[k]} to tame it</span><b>${c} / ${MON_NEED[k]}</b></div><span class="pb"><i style="width:${Math.round(c/MON_NEED[k]*100)}%"></i></span></div>`}
+   <div class="bzSt"><div><small>HEALTH</small><b>${D.hp}</b></div><div><small>ATTACK</small><b>${D.atk}</b></div><div><small>STYLE</small><b>${D.role==='back'?'Ranged':'Melee'}</b></div></div>
+   <div class="bzRow"><small>FOUND IN</small><span>${lands.length?lands.join(' · '):'Mid-wave ambushes on every land'}</span></div>
+   ${mv?`<div class="bzRow"><small>SPECIAL MOVE</small><span><b>${mv[0]}</b> — ${mv[1]}</span></div>`:''}
+   <div class="bzHint">${got?(d.boss?'Tamed bosses appear in the shop from wave 6.':'Tamed monsters appear in shop slot 4.'):'Stats shown are for the tamed version.'}</div></div>`;
+  BPOP=performance.now();
+  overlay(`<div class="modal bzM"><div class="axHead"><div class="axRing" style="--p:${pct}"><b>${pct}%</b></div><div class="axHT"><h2>BESTIARY</h2><span>${n} of ${keys.length} tamed · defeat enough of a monster and it joins your side</span></div></div>
+  <div class="bzWrap"><div class="bzGrid">${tiles}</div>${det}</div><div class="mbtns"><button class="btn mbtn primary" data-act="back">BACK</button></div></div>`);
+  if(!BRUN){BRUN=true;requestAnimationFrame(beastAnim);}}
 let HSHOP=null;
 function showHeroShop(){MENU='heroshop';
   if(!HSHOP||!HEROES[HSHOP])HSHOP=HERO_ORDER.find(k=>!P.heroes[k])||'captain';
@@ -4768,6 +4813,7 @@ function doAct(a,arg){
   else if(a==='fshop')toggleFieldShop();
   else if(a==='heroshop')showHeroShop();
   else if(a==='beast')showBeast();
+  else if(a==='bsel'){BSEL=arg;AU.click&&AU.click();showBeast();}
   else if(a==='login'){claimLogin();if(MENU==='missions')showMissions();else showTitle();}
   else if(a==='title'){S.paused=false;toTitle();}
   else if(a==='share')shareRun();
