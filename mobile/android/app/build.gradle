@@ -16,8 +16,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing: set GW_KEYSTORE (path), GW_KEYSTORE_PASS, GW_KEY_ALIAS, GW_KEY_PASS.
+    // The keystore is never committed; without it a release build stays unsigned.
+    signingConfigs {
+        release {
+            def ks = System.getenv('GW_KEYSTORE')
+            if (ks && file(ks).exists()) {
+                storeFile file(ks)
+                storePassword System.getenv('GW_KEYSTORE_PASS')
+                keyAlias System.getenv('GW_KEY_ALIAS') ?: 'gatewarden'
+                keyPassword System.getenv('GW_KEY_PASS') ?: System.getenv('GW_KEYSTORE_PASS')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv('GW_KEYSTORE')) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

@@ -8,6 +8,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gatewarden">
 <link rel="canonical" href="https://gatewarden.fun/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gatewarden.fun/">
@@ -370,6 +375,18 @@ footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:3p
 @media (min-width:1041px){.roster{grid-template-columns:410px 1fr}.tabs{grid-template-columns:1fr 1fr;gap:10px;align-content:start}.tab{padding:8px 10px 8px 8px;gap:10px;border-radius:14px}.tab i{width:48px;height:48px;border-radius:10px}.tab b{font-size:17px}.tab span{font-size:10px;letter-spacing:.04em;display:block;line-height:1.25}.tab:hover{transform:none}}
 @media (max-width:1040px){.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.tab b{font-size:12.5px}}
 @media (max-width:620px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.dl>div{position:relative;display:flex;flex-direction:column;padding:28px 26px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));transition:transform .25s,border-color .25s}
+.dl>div:hover{transform:translateY(-4px);border-color:var(--teal)}
+.dl>div.me{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal),0 18px 50px rgba(62,242,208,.18)}
+.dl .meTag{display:none}.dl>div.me .meTag{display:block;position:absolute;top:-12px;right:20px;background:var(--teal);color:#052028;font-weight:800;font-size:12.5px;letter-spacing:.06em;padding:4px 11px;border-radius:99px;text-transform:uppercase}
+.dl i{font-style:normal;font-size:38px;display:block;margin-bottom:10px;line-height:1}
+.dl b{font-size:22px;display:block;margin-bottom:6px}
+.dl p{color:var(--mute);font-size:16.5px;margin:0 0 14px}
+.dl ol{color:var(--mute);font-size:15.5px;margin:0 0 18px;padding-left:20px}.dl ol li{margin:4px 0}
+.dl .btn{margin-top:auto;width:100%}
+.dl small{display:block;color:var(--mute);font-size:13.5px;margin-top:10px;text-align:center;opacity:.85}
+@media(max-width:900px){.dl{grid-template-columns:1fr}.dl>div.me{order:-1}}
 </style>
 </head>
 <body>
@@ -385,6 +402,7 @@ footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:3p
       <a href="#lands">Lands</a>
       <a href="#bestiary">Monsters</a>
       <a href="#screens">Screenshots</a>
+      <a href="#download">Download</a>
     </nav>
     <select id="lang" aria-label="Language"><option value="en">EN</option><option value="id">ID</option><option value="es">ES</option><option value="zh">中文</option></select>
     <a class="btn play sm" href="play">▶ Play free</a>
@@ -634,12 +652,26 @@ footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:3p
   <div class="wrap">
     <div class="head c rv">
       <span class="tag">Start in one minute</span>
-      <h2>No download. <em>Just play.</em></h2>
+      <h2>Ready in <em>one minute</em></h2>
     </div>
     <div class="steps rv">
-      <div><b>Press play</b><span>The game opens right here in your browser. Nothing to install: a free account takes one minute.</span></div>
+      <div><b>Press play</b><span>Play in your browser, or get the app for your phone. A free account takes one minute.</span></div>
       <div><b>Pick a hero</b><span>Start with Captain or Ranger and unlock ten more. Choose a land, a game mode and a difficulty that suits you.</span></div>
       <div><b>Hold the Gate</b><span>Survive ten waves, then keep going, try another mode, or take the Kingdom.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="head c rv">
+      <span class="tag">Download</span>
+      <h2>Play on <em>any device</em></h2>
+    </div>
+    <div class="dl rv">
+      <div data-dev="pc"><span class="meTag">Your device</span><i>💻</i><b>Computer</b><p>Play right in your browser. Nothing to install.</p><ol><li>Press the button.</li><li>Make a free account.</li><li>Pick a hero and play.</li></ol><a class="btn play" href="play">▶ Play now — free</a></div>
+      <div data-dev="android"><span class="meTag">Your device</span><i>🤖</i><b>Android</b><p>Get the app for Android phones and tablets.</p><ol><li>Tap the button to download the file.</li><li>Open it. If Android asks, allow installs from this browser.</li><li>Tap Install, then open Gatewarden.</li></ol><a class="btn play" href="download/gatewarden.apk" download="Gatewarden.apk">⬇ Download for Android</a><small>Free · About 11 MB · Android 7 or newer · Google Play coming soon</small></div>
+      <div data-dev="ios"><span class="meTag">Your device</span><i>🍎</i><b>iPhone &amp; iPad</b><p>Add the game to your Home Screen. It opens full screen like an app.</p><ol><li>Open this page in Safari.</li><li>Tap the Share button, then Add to Home Screen.</li><li>Open Gatewarden from your Home Screen.</li></ol><a class="btn wish" href="play">▶ Open the game</a><small>Free · App Store coming soon</small></div>
     </div>
   </div>
 </section>
@@ -653,7 +685,8 @@ footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:3p
     <div class="faq rv">
       <details open><summary>Is it really free?</summary><p>Yes. It runs in your browser with a free account, with no download and no ads. All eight lands and every game mode are included. Two heroes are free from the start. The other ten are unlocked with Diamonds, which you earn by playing or can buy.</p></details>
       <details><summary>What will the Steam version add?</summary><p>Steam achievements, Steam Cloud saves, offline play and full controller support on PC and Steam Deck.</p></details>
-      <details><summary>Where can I play?</summary><p>Right now, in any modern browser on a computer. Phones work with touch controls, but the game is made for a bigger screen. A Windows version is coming to Steam.</p></details>
+      <details><summary>Where can I play?</summary><p>In any modern browser on a computer, in the Android app, or on iPhone and iPad from your Home Screen. A Windows version is coming to Steam.</p></details>
+      <details><summary>Is the Android download safe?</summary><p>Yes. It comes only from this website and is signed by us. Android asks before installing apps from outside Google Play: allow it once for your browser. Your account and progress are the same as in the browser.</p></details>
       <details><summary>When is the Steam release, and what will it cost?</summary><p>The Steam page opens soon. The price and date will be announced there.</p></details>
       <details><summary>Is my progress saved?</summary><p>Yes. Progress is saved to your free account, so you can continue on another device. The Steam version will keep its own save.</p></details>
     </div>
@@ -689,6 +722,8 @@ footer .legal a{color:inherit;text-decoration:underline;text-underline-offset:3p
   var ART='assets'+'/art/',C=window.GW_CONFIG||{},url=C.steamUrl||'',$=function(s){return document.querySelector(s);},$$=function(s){return document.querySelectorAll(s);};
   var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   $('#yr').textContent=new Date().getFullYear();
+  /* highlight the download card for this device */
+  (function(){var u=navigator.userAgent||'',d=/android/i.test(u)?'android':(/iphone|ipad|ipod/i.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))?'ios':'pc';var c=document.querySelector('.dl [data-dev="'+d+'"]');if(c)c.classList.add('me');})();
   /* one anonymous visit count for the owner's daily numbers (no cookie, no account) */
   if(C.apiUrl&&location.protocol==='https:'){try{fetch(C.apiUrl+'/ev',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({e:'visit'})}).catch(function(){});}catch(e){}}
 
