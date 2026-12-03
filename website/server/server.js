@@ -391,9 +391,14 @@ function readBody(req) {
   });
 }
 
+const APP_ORIGINS = ['https://localhost', 'capacitor://localhost', 'http://localhost'];
 const server = http.createServer(async (req, res) => {
   const ip = (req.headers['x-real-ip'] || req.socket.remoteAddress || '').toString();
   const url = (req.url || '').split('?')[0].replace(/\/+$/, ''), query = (req.url || '').split('?')[1] || '';
+  /* The Android / iOS app (Capacitor) runs on its own origin and calls this API across origins. Only those origins are allowed. */
+  const origin = String(req.headers.origin || '');
+  if (APP_ORIGINS.includes(origin)) { res.setHeader('Access-Control-Allow-Origin', origin); res.setHeader('Vary', 'Origin'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization'); res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS'); res.setHeader('Access-Control-Max-Age', '86400'); }
+  if (req.method === 'OPTIONS') { res.writeHead(APP_ORIGINS.includes(origin) ? 204 : 403); return res.end(); }
   try {
     if (limited(ip, 'all', 900, 6e4)) return send(res, 429, { error: 'Too many requests. Try again in a minute.' });
     if (req.method === 'GET' && url === '/api/health') return send(res, 200, { ok: true, mail: MAIL_ON, pay: PAY_ON });
@@ -518,6 +523,18 @@ const server = http.createServer(async (req, res) => {
     const u = a.u;
     if (req.method === 'GET' && url === '/api/me') return send(res, 200, { user: pub(u) });
     if (req.method === 'POST' && url === '/api/logout') { delete DB.tokens[a.k]; persist(); return send(res, 200, { ok: true }); }
+    if (req.method === 'POST' && url === '/api/delete') {               // the player deletes their own account (required by the app stores)
+      if (limited(u.email, 'del', 10, 36e5)) return send(res, 429, { error: 'Too many attempts. Try again later.' });
+      const pw = String((await readBody(req)).password || '');
+      if (!u.hash || !pw || pw.length > 100 || !crypto.timingSafeEqual(Buffer.from(hashPw(pw, u.salt), 'hex'), Buffer.from(u.hash, 'hex'))) return send(res, 401, { error: 'Wrong password' });
+      const email = u.email;
+      for (const k in DB.tokens) if (DB.tokens[k].u === email) delete DB.tokens[k];
+      delete DB.ids[u.id]; delete DB.users[email];
+      for (const k in DB.orders) if (DB.orders[k].user === email) DB.orders[k].user = 'deleted:' + u.id;   // paid orders stay for the books, without the email
+      DB.deleted = (DB.deleted || 0) + 1; persist();
+      console.log('account deleted: ' + u.id);
+      return send(res, 200, { ok: true });
+    }
     if (req.method === 'POST' && url === '/api/name') {
       const name = cleanName((await readBody(req)).name);
       if (name.length < 2) return send(res, 400, { error: 'Name: 2-16 characters' });
